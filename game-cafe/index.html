@@ -89,6 +89,7 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
 .sheet .hint{font-size:13px;color:var(--dim);line-height:1.8;margin-bottom:12px;min-height:1.8em}
 .sheet .row{display:flex;align-items:center;gap:18px}
 .sheet svg{flex:none;width:120px;height:120px}
+#brew svg{width:150px;height:150px}   /* 板の絵は棚のカップと同じ生成りの丸に墨の線（2026-11-16 絵を揃える A） */
 .sheet .ctl{flex:1;display:flex;flex-direction:column;gap:10px}
 .big{padding:14px 16px;border:1px solid var(--shu);background:rgba(237,109,70,.08);font-size:16px;letter-spacing:.12em;text-align:center;touch-action:none}
 .big:active,.big.down{background:rgba(237,109,70,.28)}
@@ -578,9 +579,9 @@ function brew(){
     bh.textContent = 'ミルのハンドルを、指でぐるぐる回す（時計まわり）。';
     let turns = 0, ang = 0; const need = 5;
     const mill = a => svg.innerHTML =
-      `<circle cx="60" cy="30" r="22" fill="none" stroke="rgba(239,232,218,.18)" stroke-dasharray="3 4"/>
-       <rect x="34" y="52" width="52" height="56" fill="none" stroke="#efe8da" stroke-width="2"/>
-       <path d="M40 52 L46 30 H74 L80 52" fill="none" stroke="#efe8da" stroke-width="2"/>
+      `<circle cx="60" cy="60" r="58" fill="#efe8da" stroke="#24201c" stroke-width="2"/><circle cx="60" cy="30" r="22" fill="none" stroke="rgba(36,32,28,.3)" stroke-dasharray="3 4"/>
+       <rect x="34" y="52" width="52" height="56" fill="none" stroke="#24201c" stroke-width="2"/>
+       <path d="M40 52 L46 30 H74 L80 52" fill="none" stroke="#24201c" stroke-width="2"/>
        <g transform="rotate(${a} 60 30)"><line x1="60" y1="30" x2="60" y2="8" stroke="#ED6D46" stroke-width="3"/><circle cx="60" cy="8" r="5" fill="#ED6D46"/></g>
        <rect x="40" y="${104 - turns / need * 40}" width="40" height="${turns / need * 40}" fill="#6b4a33"/>`;
     mill(0); bm.innerHTML = `0<small>/ ${need} 周</small>`; bb.textContent = 'ぐるぐる回す'; bb.disabled = true;
@@ -607,9 +608,9 @@ function brew(){
     bh.textContent = 'お湯を少しだけ入れて四十秒蒸らした。';
     bh.classList.add('book');
     const drip = r => svg.innerHTML =
-      `<path d="M28 34 H92 L68 78 H52 Z" fill="none" stroke="#efe8da" stroke-width="2"/>
+      `<circle cx="60" cy="60" r="58" fill="#efe8da" stroke="#24201c" stroke-width="2"/><path d="M28 34 H92 L68 78 H52 Z" fill="none" stroke="#24201c" stroke-width="2"/>
        <ellipse cx="60" cy="${40 - r * 8}" rx="${26 + r * 2}" ry="${6 + r * 9}" fill="#6b4a33" opacity=".9"/>
-       <rect x="40" y="86" width="40" height="26" fill="none" stroke="#efe8da" stroke-width="2"/>`;
+       <rect x="40" y="86" width="40" height="26" fill="none" stroke="#24201c" stroke-width="2"/>`;
     drip(0); bm.innerHTML = `0<small>秒</small>`; bb.textContent = 'お湯を少しだけ入れる';
     await new Promise(r => bb.onclick = r);
     bb.textContent = 'ここで注ぎはじめる';
@@ -637,10 +638,10 @@ function brew(){
     const LO = 70, HI = 82;
     const server = (f, tilt) => { const k = tilt * 55, flow = tilt < .2 ? 0 : tilt <= .6 ? 1 + (tilt - .2) * 4 : 3 + (tilt - .6) * 14;
       svg.innerHTML =
-      `${flow ? `<line x1="58" y1="22" x2="60" y2="${108 - f * .78}" stroke="#d9e4ea" stroke-width="${flow}" opacity=".75" stroke-linecap="round"/>` : ''}
-       <g transform="rotate(${k} 30 16)"><path d="M8 6 H34 V24 H8 Z" fill="#2a2724" stroke="#efe8da" stroke-width="1.6"/>
-         <path d="M34 20 Q48 18 56 8" fill="none" stroke="#efe8da" stroke-width="2"/><path d="M10 6 Q21 -4 32 6" fill="none" stroke="#efe8da" stroke-width="1.4"/></g>
-       <path d="M30 40 V108 H90 V40" fill="none" stroke="#efe8da" stroke-width="2"/>
+      `<circle cx="60" cy="60" r="58" fill="#efe8da" stroke="#24201c" stroke-width="2"/>${flow ? `<line x1="58" y1="22" x2="60" y2="${108 - f * .78}" stroke="#16304a" stroke-width="${flow}" opacity=".55" stroke-linecap="round"/>` : ''}
+       <g transform="rotate(${k} 30 16)"><path d="M8 6 H34 V24 H8 Z" fill="#efe8da" stroke="#24201c" stroke-width="1.6"/>
+         <path d="M34 20 Q48 18 56 8" fill="none" stroke="#24201c" stroke-width="2"/><path d="M10 6 Q21 -4 32 6" fill="none" stroke="#24201c" stroke-width="1.4"/></g>
+       <path d="M30 40 V108 H90 V40" fill="none" stroke="#24201c" stroke-width="2"/>
        <rect x="32" y="${108 - f * .78}" width="56" height="${f * .78}" fill="#5a3a24"/>
        <line x1="26" y1="${108 - LO * .78}" x2="94" y2="${108 - LO * .78}" stroke="#ED6D46" stroke-dasharray="3 3"/>
        <line x1="26" y1="${108 - HI * .78}" x2="94" y2="${108 - HI * .78}" stroke="#ED6D46" stroke-dasharray="3 3"/>
@@ -687,13 +688,14 @@ function brew(){
 // ── 鯉の餌やり。水面を押すと団子を投げる。金色の鯉は欲ばりで、よーしよーしで順番を守らせる ──
 // 結果 {fed:[…], even, goldHog} を返す（fed[0] が金色の鯉）
 const KOI = [
-  {base:'#d6a943', spots:[['#f3d27a', .22, 0, .14]], scale:1.35, gold:true},          // 金色の錦鯉（ひときわ威厳がある）
-  {base:'#f1ebe0', spots:[['#e0573a', .30, 0, .16], ['#e0573a', -.05, .35, .13]]},      // 紅白
-  {base:'#f1ebe0', spots:[['#e0573a', .10, -.2, .2]]},
-  {base:'#f1ebe0', spots:[['#e0573a', .32, 0, .1], ['#e0573a', 0, -.25, .12], ['#e0573a', -.22, .15, .09]]},
-  {base:'#5d5852', spots:[['#efe8da', .30, 0, .12], ['#efe8da', -.12, .2, .07]]},      // 墨
-  {base:'#9fb0b8', spots:[['#e0573a', .08, .4, .1]]},                                   // 浅黄
-  {base:'#e9e4da', spots:[['#2a2826', -.08, .25, .08], ['#2a2826', .2, -.3, .06]]},     // 白に墨
+  // 色は地図・棚のアイコンと同じ（金・生成り・朱・墨）。影やつやは描かない（オーナー 2026-11-16 絵を揃える A）
+  {base:'#f2c94a', spots:[['#fbe7a1', .22, 0, .12]], scale:1.35, gold:true},          // 金色の錦鯉（ひときわ威厳がある）
+  {base:'#efe8da', spots:[['#ED6D46', .30, 0, .16], ['#ED6D46', -.05, .35, .13]]},      // 紅白
+  {base:'#efe8da', spots:[['#ED6D46', .10, -.2, .2]]},
+  {base:'#efe8da', spots:[['#ED6D46', .32, 0, .1], ['#ED6D46', 0, -.25, .12], ['#ED6D46', -.22, .15, .09]]},
+  {base:'#3a332c', spots:[['#efe8da', .30, 0, .12], ['#efe8da', -.12, .2, .07]]},      // 墨
+  {base:'#a39c90', spots:[['#ED6D46', .08, .4, .1]]},                                   // 浅黄（灰）
+  {base:'#efe8da', spots:[['#24201c', -.08, .25, .08], ['#24201c', .2, -.3, .06]]},     // 白に墨
 ];
 const DANGO = 14;
 function koiGame(){
@@ -761,33 +763,29 @@ function koiGame(){
       ctx.closePath();
     };
     ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a);
-    // 尾びれと胸びれ（半透明）
-    ctx.fillStyle = f.k.base; ctx.globalAlpha = .55;
+    // 尾びれと胸びれ（平らな塗り＋墨の線）
+    const ink = L * .028; ctx.strokeStyle = '#24201c'; ctx.lineWidth = ink; ctx.lineJoin = 'round';
+    ctx.fillStyle = f.k.base; ctx.globalAlpha = .85;
     ctx.beginPath(); ctx.moveTo(tail[0] + L * .04, tail[1]);
     ctx.quadraticCurveTo(tail[0] - L * .12, tail[1] - L * (.14 + tw * .05), tail[0] - L * .2, tail[1] - L * .12 + tw * L * .06);
     ctx.quadraticCurveTo(tail[0] - L * .1, tail[1], tail[0] - L * .2, tail[1] + L * .12 + tw * L * .06);
     ctx.quadraticCurveTo(tail[0] - L * .12, tail[1] + L * (.14 - tw * .05), tail[0] + L * .04, tail[1]);
-    ctx.fill();
+    ctx.fill(); ctx.stroke();
     const fp = lf[3], fq = rt[3], fl = Math.sin(f.phase * 1.3) * .3;
-    ctx.beginPath(); ctx.ellipse(fp[0] - L * .04, fp[1] + L * .05, L * .07, L * .035, .9 + fl, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(fq[0] - L * .04, fq[1] - L * .05, L * .07, L * .035, -.9 - fl, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(fp[0] - L * .04, fp[1] + L * .05, L * .07, L * .035, .9 + fl, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(fq[0] - L * .04, fq[1] - L * .05, L * .07, L * .035, -.9 - fl, 0, 7); ctx.fill(); ctx.stroke();
     ctx.globalAlpha = 1;
-    // 体（水底に落ちる影つき）
-    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = L * .12; ctx.shadowOffsetX = L * .05; ctx.shadowOffsetY = L * .09;
+    // 体（平らな塗り）
     ctx.fillStyle = f.k.base; body(); ctx.fill();
-    ctx.shadowColor = 'transparent';
     ctx.save(); body(); ctx.clip();
     f.k.spots.forEach(([c, sx, sy, r]) => {
       const u = .5 - sx, w = wd(Math.min(1, Math.max(0, u)));
       ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(sx * L, sy * w + (sp[Math.round(u * n)] || [0, 0])[1], r * L * 1.3, r * L, 0, 0, 7); ctx.fill();
     });
-    // 背の光
-    const g = ctx.createLinearGradient(0, -L * .13, 0, L * .13);
-    g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(.5, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(0,0,0,.25)');
-    ctx.fillStyle = g; ctx.fillRect(-L, -L, 2 * L, 2 * L);
     ctx.restore();
+    body(); ctx.stroke();   // 墨の輪郭
     // 目と口
-    ctx.fillStyle = '#1a1714';
+    ctx.fillStyle = '#24201c';
     const ew = wd(.08) * .6;
     ctx.beginPath(); ctx.arc(L * .4, ew, L * .015, 0, 7); ctx.arc(L * .4, -ew, L * .015, 0, 7); ctx.fill();
     if (f.eat > 0){ ctx.beginPath(); ctx.ellipse(L * .5, 0, L * .03, L * .045, 0, 0, 7); ctx.fill(); }
@@ -1274,32 +1272,32 @@ function makeKawa(){
 
   function drawRiver(){
     // 木々の岸
-    ctx.fillStyle = '#20301f'; ctx.fillRect(0, 0, W, vh);
+    ctx.fillStyle = '#141210'; ctx.fillRect(0, 0, W, vh);
     for (let i = 0; i < 26; i++){
       const x = (i * 97.3) % W, y = (i * 53.7 + 20) % vh, side = x < W / 2 ? -1 : 1;
       if (Math.abs(x - cx(y / vh)) < hw() + 30) continue;
-      ctx.fillStyle = i % 3 ? '#2b4428' : '#355230'; ctx.beginPath(); ctx.arc(x, y, 34 + (i % 5) * 7, 0, 7); ctx.fill();
+      ctx.fillStyle = i % 3 ? '#1d1b19' : '#24201c'; ctx.beginPath(); ctx.arc(x, y, 34 + (i % 5) * 7, 0, 7); ctx.fill();
     }
     // 水の帯（川底の砂が透ける）
     ctx.beginPath();
     for (let y = 0; y <= vh; y += 10) ctx.lineTo(cx(y / vh) - hw(), y);
     for (let y = vh; y >= 0; y -= 10) ctx.lineTo(cx(y / vh) + hw(), y);
-    ctx.closePath(); ctx.fillStyle = '#8f8a6c'; ctx.fill();
+    ctx.closePath(); ctx.fillStyle = '#16304a'; ctx.fill(); ctx.strokeStyle = 'rgba(239,232,218,.5)'; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.save(); ctx.clip();
-    ctx.fillStyle = 'rgba(70,120,130,.45)'; ctx.fillRect(0, 0, W, vh);
+    ctx.fillStyle = 'rgba(22,48,74,.25)'; ctx.fillRect(0, 0, W, vh);
     // 掘ったあと
-    digs.forEach(d => { const [x, y] = toXY(d.u, d.v); ctx.fillStyle = 'rgba(60,52,36,.55)'; ctx.beginPath(); ctx.ellipse(x, y, 20, 13, 0, 0, 7); ctx.fill(); });
+    digs.forEach(d => { const [x, y] = toXY(d.u, d.v); ctx.fillStyle = 'rgba(14,13,12,.5)'; ctx.beginPath(); ctx.ellipse(x, y, 20, 13, 0, 0, 7); ctx.fill(); });
     // 石（動かしたら、下の暗い砂が見える）
     stones.forEach(s => {
       const [x, y] = toXY(s.u, s.v);
-      if (s.off > 0){ ctx.fillStyle = 'rgba(58,50,34,.6)'; ctx.beginPath(); ctx.ellipse(x, y, s.s * .9, s.s * .6, s.a, 0, 7); ctx.fill(); }
+      if (s.off > 0){ ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.beginPath(); ctx.ellipse(x, y, s.s * .9, s.s * .6, s.a, 0, 7); ctx.fill(); }
       const ox = x + s.dir * s.off * s.s * 2.2;
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(ox + 3, y + 4, s.s, s.s * .7, s.a, 0, 7); ctx.fill();
-      ctx.fillStyle = '#7d7b72'; ctx.beginPath(); ctx.ellipse(ox, y, s.s, s.s * .7, s.a, 0, 7); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(ox - s.s * .25, y - s.s * .2, s.s * .45, s.s * .25, s.a, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.beginPath(); ctx.ellipse(ox + 3, y + 4, s.s, s.s * .7, s.a, 0, 7); ctx.fill();
+      ctx.fillStyle = '#a39c90'; ctx.strokeStyle = '#24201c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(ox, y, s.s, s.s * .7, s.a, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.beginPath(); ctx.ellipse(ox - s.s * .25, y - s.s * .2, s.s * .45, s.s * .25, s.a, 0, 7); ctx.fill();
     });
     // 流れ
-    ctx.strokeStyle = 'rgba(230,240,240,.35)'; ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(239,232,218,.35)'; ctx.lineWidth = 1.4;
     for (let i = 0; i < 40; i++){
       const u = ((i * .37) % 1.6) - .8, v = ((i * .173 + t * .09) % 1.1) - .05, [x, y] = toXY(u, v);
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(t * 2 + i) * 2, y + 16 + (i % 4) * 5); ctx.stroke();
@@ -1310,52 +1308,52 @@ function makeKawa(){
     if (bird.t < 0 && bird.x < 0){ bird.x = 0; bird.y = rnd(.15, .6) * vh; }
     if (bird.x >= 0){
       bird.x += W / 110; const bx = bird.x, by = bird.y + Math.sin(bird.x / 30) * 6;
-      ctx.fillStyle = '#2f8fb3'; ctx.beginPath(); ctx.ellipse(bx, by, 9, 4, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#e07a3a'; ctx.beginPath(); ctx.ellipse(bx + 1, by + 2, 5, 2, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#1d1d1d'; ctx.beginPath(); ctx.moveTo(bx + 9, by - 1); ctx.lineTo(bx + 17, by); ctx.lineTo(bx + 9, by + 1); ctx.fill();
+      ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.ellipse(bx, by, 9, 4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ED6D46'; ctx.beginPath(); ctx.ellipse(bx + 1, by + 2, 5, 2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#24201c'; ctx.beginPath(); ctx.moveTo(bx + 9, by - 1); ctx.lineTo(bx + 17, by); ctx.lineTo(bx + 9, by + 1); ctx.fill();
       if (bird.x > W + 20){ bird.x = -1; bird.t = rnd(8, 16); }
     }
   }
   function drawNet(){
     const wy = vh * .58;
-    ctx.fillStyle = '#2a3a2a'; ctx.fillRect(0, 0, W, wy);
-    ctx.fillStyle = '#3f6a70'; ctx.fillRect(0, wy, W, vh - wy);
-    ctx.fillStyle = '#7d7660'; ctx.fillRect(0, vh * .9, W, vh * .1);
+    ctx.fillStyle = '#141210'; ctx.fillRect(0, 0, W, wy);
+    ctx.fillStyle = '#16304a'; ctx.fillRect(0, wy, W, vh - wy); ctx.strokeStyle = 'rgba(239,232,218,.25)'; ctx.lineWidth = 1.4; for (let i = 0; i < 9; i++){ const yy = wy + 16 + i * (vh - wy) / 9; ctx.beginPath(); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, yy + Math.sin(x / 22 + t * 2 + i) * 3); ctx.stroke(); }
+    ctx.fillStyle = '#a39c90'; ctx.fillRect(0, vh * .9, W, vh * .1);
     // 濁り（ゆすると水に泥が出る）
     if (net.splash > 0){ const g = ctx.createRadialGradient(W / 2, wy + 30, 10, W / 2, wy + 30, W * .5);
-      g.addColorStop(0, `rgba(120,100,60,${net.splash * .6})`); g.addColorStop(1, 'rgba(120,100,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, wy, W, vh - wy); }
+      g.addColorStop(0, `rgba(163,156,144,${net.splash * .6})`); g.addColorStop(1, 'rgba(163,156,144,0)'); ctx.fillStyle = g; ctx.fillRect(0, wy, W, vh - wy); }
     const tl = net.drag ? net.fx : Math.sin(net.ph), a = tl * .2, L = Math.min(W * .84, 560);   // 指で持っているあいだは指の傾き
     ctx.save(); ctx.translate(W / 2, wy + 6); ctx.rotate(a);
-    ctx.fillStyle = 'rgba(20,20,20,.25)'; ctx.fillRect(-L / 2, -6, L, 16);
+    ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.fillRect(-L / 2, -6, L, 16);
     // 網の中の砂と泥
-    ctx.fillStyle = '#6e5a3c'; ctx.beginPath(); ctx.ellipse(0, -8, L * (.18 + net.mud * .2), 8 + net.mud * 12, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#a89878'; ctx.beginPath(); ctx.ellipse(0, -4, L * .16, 6, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#a39c90'; ctx.strokeStyle = '#24201c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -8, L * (.18 + net.mud * .2), 8 + net.mud * 12, 0, Math.PI, 0); ctx.fill();
+    ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.ellipse(0, -4, L * .16, 6, 0, Math.PI, 0); ctx.fill();
     // 枠と網目
-    ctx.strokeStyle = '#c9b48f'; ctx.lineWidth = 5; ctx.strokeRect(-L / 2, -4, L, 10);
+    ctx.strokeStyle = '#24201c'; ctx.lineWidth = 8; ctx.strokeRect(-L / 2, -4, L, 10); ctx.strokeStyle = '#efe8da'; ctx.lineWidth = 4.5; ctx.strokeRect(-L / 2, -4, L, 10);
     ctx.strokeStyle = 'rgba(230,220,200,.45)'; ctx.lineWidth = 1;
     for (let x = -L / 2; x < L / 2; x += 8){ ctx.beginPath(); ctx.moveTo(x, -4); ctx.lineTo(x + 4, 6); ctx.stroke(); }
     // 両はしを抱える腕
-    ctx.fillStyle = '#e9c9a8'; ctx.fillRect(-L / 2 - 14, -10, 16, 10); ctx.fillRect(L / 2 - 2, -10, 16, 10);
+    ctx.fillStyle = '#efe8da'; ctx.fillRect(-L / 2 - 14, -10, 16, 10); ctx.fillRect(L / 2 - 2, -10, 16, 10);
     ctx.restore();
     ctx.font = '600 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#efe8da';
     ctx.fillText('僕', W / 2 - L / 2, wy - 46 - tl * L * .1); ctx.fillText('義男', W / 2 + L / 2, wy - 46 + tl * L * .1);
     // こぼれた砂
-    net.spill.forEach(p => { ctx.fillStyle = `rgba(168,152,120,${1 - p.t})`; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); });
+    net.spill.forEach(p => { ctx.fillStyle = `rgba(163,156,144,${1 - p.t})`; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); });
     // 拍子の目盛り（両はしの朱のところで、ゆする）
     const gx = W / 2, gy = vh * .14, gw = Math.min(W * .7, 320);   // 朱の幅は |sin| > .75 のところ
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(gx - gw / 2, gy - 8, gw, 16);
+    ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.fillRect(gx - gw / 2, gy - 8, gw, 16); ctx.strokeStyle = 'rgba(239,232,218,.5)'; ctx.lineWidth = 1; ctx.strokeRect(gx - gw / 2, gy - 8, gw, 16);
     ctx.fillStyle = 'rgba(237,109,70,.55)'; ctx.fillRect(gx - gw / 2, gy - 8, gw * .125, 16); ctx.fillRect(gx + gw / 2 - gw * .125, gy - 8, gw * .125, 16);
     ctx.fillStyle = '#efe8da'; ctx.fillRect(gx + tl * gw / 2 - 2, gy - 12, 4, 24);
   }
   function drawPan(withGlint){
     const c = [W / 2, vh / 2], r = R();
-    ctx.fillStyle = '#3f6a70'; ctx.fillRect(0, 0, W, vh);
+    ctx.fillStyle = '#16304a'; ctx.fillRect(0, 0, W, vh);
     ctx.strokeStyle = 'rgba(230,240,240,.2)'; ctx.lineWidth = 1.2;
     for (let i = 0; i < 18; i++){ const y = ((i * 47 + t * 30) % (vh + 40)) - 20; ctx.beginPath(); ctx.moveTo((i * 71) % W, y); ctx.lineTo((i * 71) % W + 10, y + 14); ctx.stroke(); }
     // 皿（黒い樹脂のパンニング皿。底に溝）
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(c[0] + 6, c[1] + 8, r * 1.06, 0, 7); ctx.fill();
-    ctx.fillStyle = '#1f2321'; ctx.beginPath(); ctx.arc(c[0], c[1], r * 1.06, 0, 7); ctx.fill();
-    ctx.fillStyle = '#2a302d'; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.fill();
+    
+    ctx.fillStyle = '#24201c'; ctx.strokeStyle = '#efe8da'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c[0], c[1], r * 1.06, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3a332c'; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 2;
     [.35, .55, .75].forEach(k => { ctx.beginPath(); ctx.arc(c[0], c[1], r * k, 0, 7); ctx.stroke(); });
     // 水の渦
@@ -1372,7 +1370,7 @@ function makeKawa(){
     pan.spray.forEach(p => { ctx.fillStyle = `rgba(200,190,160,${1 - p.t})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill(); });
     if (mode === 'pan' && sh.classList.contains('on')){   // 回す速さの目盛り
       const gx = W / 2, gy = vh * .07, gw = Math.min(W * .7, 300), k = clamp(Math.abs(pan.w) / 20, 0, 1);
-      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(gx - gw / 2, gy - 6, gw, 12);
+      ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.fillRect(gx - gw / 2, gy - 6, gw, 12); ctx.strokeStyle = 'rgba(239,232,218,.5)'; ctx.lineWidth = 1; ctx.strokeRect(gx - gw / 2, gy - 6, gw, 12);
       ctx.fillStyle = 'rgba(237,109,70,.5)'; ctx.fillRect(gx - gw / 2 + gw * .12, gy - 6, gw * .7, 12);
       ctx.fillStyle = '#efe8da'; ctx.fillRect(gx - gw / 2 + gw * k - 2, gy - 10, 4, 20);
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,232,218,.7)';
@@ -1387,15 +1385,15 @@ function makeKawa(){
   }
   function drawHome(){
     const g = ctx.createRadialGradient(W / 2, vh * .3, 10, W / 2, vh * .3, Math.max(W, vh) * .8);
-    g.addColorStop(0, '#4a3a2a'); g.addColorStop(1, '#16110d'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, vh);
+    g.addColorStop(0, '#3a332c'); g.addColorStop(1, '#0e0d0c'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, vh);
     if (mode !== 'burner') return;
     const c = [W / 2, vh * .55], r = Math.min(W, vh) * .3;
-    ctx.fillStyle = '#2a2018'; ctx.fillRect(0, c[1] + r * .5, W, vh);
+    ctx.fillStyle = '#1d1b19'; ctx.fillRect(0, c[1] + r * .5, W, vh);
     if (burn.on){   // 青い炎
       for (let i = 0; i < 3; i++){ ctx.fillStyle = `rgba(${90 + i * 40},${140 + i * 30},255,${.35 + i * .15})`;
         ctx.beginPath(); ctx.moveTo(c[0] - 12 + i * 4, c[1] + r * .9); ctx.quadraticCurveTo(c[0] + Math.sin(t * 30 + i) * 6, c[1] + r * .2, c[0] + 12 - i * 4, c[1] + r * .9); ctx.fill(); }
     }
-    ctx.fillStyle = '#3a3a3a'; ctx.fillRect(c[0] - 10, c[1] + r * .88, 20, r * .5);
+    ctx.fillStyle = '#3a332c'; ctx.fillRect(c[0] - 10, c[1] + r * .88, 20, r * .5);
     // 陶器（熱くなると赤らむ）
     const hk = burn.heat / 1600;
     ctx.fillStyle = `rgb(${232 + hk * 23},${226 - hk * 90},${214 - hk * 150})`; ctx.beginPath(); ctx.ellipse(c[0], c[1], r, r * .42, 0, 0, 7); ctx.fill();
@@ -1638,7 +1636,7 @@ function makeUmi(){
   const bulge = x => { const k = light.stage === 3 ? Math.min(1, light.st / 1.5) : 1; return -k * 26 * Math.exp(-Math.pow((x - light.x) / 70, 2)); };
   function drawPier(){
     const g = G();
-    ctx.fillStyle = '#4a4a46'; ctx.fillRect(0, g.sy - 22, g.px, vh); ctx.fillStyle = '#5c5c57'; ctx.fillRect(0, g.sy - 26, g.px, 6);
+    ctx.fillStyle = '#3a332c'; ctx.fillRect(0, g.sy - 22, g.px, vh); ctx.fillStyle = '#a39c90'; ctx.fillRect(0, g.sy - 26, g.px, 4);
     // 釣り人（僕）と竿
     const bx = g.px * .55, by = g.sy - 26;
     ctx.fillStyle = '#0d0f12';
@@ -1688,7 +1686,7 @@ function makeUmi(){
     splash.forEach(p => { ctx.fillStyle = `rgba(220,235,245,${1 - p.t})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill(); });
     // 投げる強さ
     if (f.st === 'charge'){ const bw = Math.min(W * .6, 260), bx = W / 2 - bw / 2, by = vh * .06;
-      ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(bx, by, bw, 12); ctx.fillStyle = '#ED6D46'; ctx.fillRect(bx, by, bw * f.pow, 12);
+      ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.fillRect(bx, by, bw, 12); ctx.strokeStyle = 'rgba(239,232,218,.5)'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, 12); ctx.fillStyle = '#ED6D46'; ctx.fillRect(bx, by, bw * f.pow, 12);
       if (light.on){ const k = (light.x - g.px - 40) / (g.far - g.px - 40); ctx.fillStyle = '#fff6dc'; ctx.fillRect(bx + bw * k - 1.5, by - 5, 3, 22); } }
     // 球体
     if (light.stage >= 4){
@@ -1708,7 +1706,7 @@ function makeUmi(){
     const ey = vh * .78;
     ctx.fillStyle = '#0f2236'; ctx.fillRect(0, 0, W, ey);
     for (let i = 0; i < 40; i++){ ctx.fillStyle = `rgba(243,236,216,${.08 + .08 * Math.sin(t * 2 + i)})`; ctx.fillRect((i * 83 + t * 8) % W, (i * 41) % ey, 18, 1.2); }
-    ctx.fillStyle = '#4a4a46'; ctx.fillRect(0, ey, W, vh - ey); ctx.fillStyle = '#5c5c57'; ctx.fillRect(0, ey, W, 5);
+    ctx.fillStyle = '#3a332c'; ctx.fillRect(0, ey, W, vh - ey); ctx.fillStyle = '#a39c90'; ctx.fillRect(0, ey, W, 4);
     // 懐中電灯の明かり
     const bx = joe.bx;
     if (joe.stage < 2){ const lg = ctx.createRadialGradient(bx, ey - 50, 5, bx, ey - 50, 80); lg.addColorStop(0, 'rgba(255,240,200,.5)'); lg.addColorStop(1, 'rgba(255,240,200,0)');
@@ -1720,7 +1718,7 @@ function makeUmi(){
       ctx.fillStyle = 'rgba(2,4,8,.75)'; ctx.beginPath(); ctx.ellipse(joe.x, joe.y, 62, 26, Math.sin(t) * .15, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.ellipse(joe.x - 60 * Math.sign(joe.vx || 1), joe.y, 18, 8, 0, 0, 7); ctx.fill();
       // 影を照らしている度合い
-      const bw = Math.min(W * .6, 260); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(W / 2 - bw / 2, 14, bw, 10); ctx.fillStyle = '#ED6D46'; ctx.fillRect(W / 2 - bw / 2, 14, bw * joe.lit, 10);
+      const bw = Math.min(W * .6, 260); ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.fillRect(W / 2 - bw / 2, 14, bw, 10); ctx.strokeStyle = 'rgba(239,232,218,.5)'; ctx.lineWidth = 1; ctx.strokeRect(W / 2 - bw / 2, 14, bw, 10); ctx.fillStyle = '#ED6D46'; ctx.fillRect(W / 2 - bw / 2, 14, bw * joe.lit, 10);
     }
     if (joe.stage >= 1){   // 噴水と、浮かび上がる大男
       const k = Math.min(1, joe.st / 1.2);
@@ -1952,10 +1950,10 @@ function makeChase(){
   const PLACE = {shotengai:'三崎・商店街', kado:'三崎', bridge:'城ヶ島大橋', nada:'城ヶ島・灘が崎', ikesu:'城ヶ島・活け簀の堤防', bridge2:'城ヶ島大橋', shitamachi:'三崎下町', port:'三崎本港', umetate:'埋立て地', end:'埋立て地'};
   // ぶつかるもの（四角）。段ボール・大型トラック・埋立て地の岩
   const OBS = [
-    {x:-23, y:-230, w:18, h:18, c:'#b08a5a'}, {x:23, y:-420, w:18, h:18, c:'#b08a5a'}, {x:-24, y:-560, w:16, h:22, c:'#6a7a8a'},   // 店先の段ボールと自転車（道の端）
-    {x:250, y:-3632, w:92, h:34, c:'#d8d4cc', truck:1}, {x:340, y:-3566, w:92, h:34, c:'#c9cfd4', truck:1}, {x:450, y:-3634, w:92, h:34, c:'#d8d4cc', truck:1},
-    {x:545, y:-3564, w:92, h:34, c:'#c9cfd4', truck:1}, {x:650, y:-3630, w:92, h:34, c:'#d8d4cc', truck:1},
-    {x:700, y:-3760, w:30, h:26, c:'#6b5a44'}, {x:820, y:-3880, w:34, h:28, c:'#6b5a44'}, {x:730, y:-3960, w:28, h:24, c:'#6b5a44'},
+    {x:-23, y:-230, w:18, h:18, c:'#c9b48f'}, {x:23, y:-420, w:18, h:18, c:'#c9b48f'}, {x:-24, y:-560, w:16, h:22, c:'#a39c90'},   // 店先の段ボールと自転車（道の端）
+    {x:250, y:-3632, w:92, h:34, c:'#efe8da', truck:1}, {x:340, y:-3566, w:92, h:34, c:'#efe8da', truck:1}, {x:450, y:-3634, w:92, h:34, c:'#efe8da', truck:1},
+    {x:545, y:-3564, w:92, h:34, c:'#efe8da', truck:1}, {x:650, y:-3630, w:92, h:34, c:'#efe8da', truck:1},
+    {x:700, y:-3760, w:30, h:26, c:'#c9b48f'}, {x:820, y:-3880, w:34, h:28, c:'#c9b48f'}, {x:730, y:-3960, w:28, h:24, c:'#c9b48f'},
   ];
   // 道ばたの人（観光客・商店街の人）と猫。近づくとよける
   const PEO = [];
@@ -2052,38 +2050,39 @@ function makeChase(){
     ctx.save(); ctx.translate(W / 2 + sx, vh * (TOUCH ? .4 : .55) + sy); ctx.scale(sc, sc); ctx.translate(-cx0, -cy0);   // スマホは車を上寄せにして、下を親指の場所に
     const x0 = cx0 - W / sc, x1 = cx0 + W / sc, y0 = cy0 - vh / sc, y1 = cy0 + vh / sc;
     // 海と陸（三崎の陸・城ヶ島・向こう岸）
-    ctx.fillStyle = '#2f5566'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-    ctx.strokeStyle = 'rgba(220,235,240,.18)'; ctx.lineWidth = 1.5;
+    ctx.fillStyle = '#16304a'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.strokeStyle = 'rgba(239,232,218,.25)'; ctx.lineWidth = 1.5;
     for (let i = 0; i < 60; i++){ const wx = Math.floor(x0 / 90) * 90 + (i % 10) * 90 + ((t * 12) % 90), wy = Math.floor(y0 / 70) * 70 + Math.floor(i / 10) * 70 * 2; ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 10, wy - 5, wx + 20, wy); ctx.stroke(); }
-    ctx.fillStyle = '#3a3d36';
+    ctx.fillStyle = '#141210';
     [[-2000, -880, 4000, 3000], [-2000, -2330, 4000, 760], [-2000, -6000, 4000, 2930]].forEach(([x, y, w, h]) => ctx.fillRect(x, y, w, h));
     ctx.fillStyle = 'rgba(255,255,255,.05)';
     // 道
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    SEG.forEach(g => { ctx.strokeStyle = g.z === 'umetate' || g.z === 'end' ? '#6b6250' : g.z.startsWith('bridge') ? '#55595c' : '#4c4f52';
+    SEG.forEach(g => { ctx.strokeStyle = 'rgba(239,232,218,.45)'; ctx.lineWidth = g.w + 4; ctx.beginPath(); ctx.moveTo(g.x0, g.y0); ctx.lineTo(g.x1, g.y1); ctx.stroke(); });   // 道のふちに生成りの線
+    SEG.forEach(g => { ctx.strokeStyle = g.z === 'umetate' || g.z === 'end' ? '#3a332c' : '#2a2622';
       ctx.lineWidth = g.w; ctx.beginPath(); ctx.moveTo(g.x0, g.y0); ctx.lineTo(g.x1, g.y1); ctx.stroke(); });
     // 橋の欄干
-    SEG.filter(g => g.z.startsWith('bridge')).forEach(g => { ctx.strokeStyle = '#c9c4b8'; ctx.lineWidth = 3;
+    SEG.filter(g => g.z.startsWith('bridge')).forEach(g => { ctx.strokeStyle = '#efe8da'; ctx.lineWidth = 3;
       [-1, 1].forEach(k => { ctx.beginPath(); ctx.moveTo(g.x0 + k * g.w / 2, g.y0 - 20); ctx.lineTo(g.x1 + k * g.w / 2, g.y1 + 20); ctx.stroke(); }); });
     // 中央線
-    ctx.setLineDash([16, 18]); ctx.strokeStyle = 'rgba(240,220,160,.55)'; ctx.lineWidth = 2;
+    ctx.setLineDash([16, 18]); ctx.strokeStyle = 'rgba(239,232,218,.4)'; ctx.lineWidth = 2;
     SEG.forEach(g => { if (g.z === 'umetate' || g.z === 'end' || g.z === 'shotengai') return; ctx.beginPath(); ctx.moveTo(g.x0, g.y0); ctx.lineTo(g.x1, g.y1); ctx.stroke(); });
     ctx.setLineDash([]);
     // 商店街の店（両側）
-    for (let y = -20; y > -640; y -= 54){ [[-1, '#7a5a3a'], [1, '#5a6a7a']].forEach(([k, c], j) => {
-      ctx.fillStyle = c; ctx.fillRect(k > 0 ? 34 : -34 - 60, y - 48, 60, 48);
-      ctx.fillStyle = ['#e8c34a', '#ED6D46', '#d8d0c0', '#6a9a8a'][Math.abs(Math.round(y / 54) + j) % 4]; ctx.fillRect(k > 0 ? 34 : -40, y - 48, 6, 48); }); }
+    for (let y = -20; y > -640; y -= 54){ [[-1, '#1d1b19'], [1, '#1d1b19']].forEach(([k, c], j) => {
+      ctx.fillStyle = c; ctx.fillRect(k > 0 ? 34 : -34 - 60, y - 48, 60, 48); ctx.strokeStyle = 'rgba(239,232,218,.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(k > 0 ? 34 : -34 - 60, y - 48, 60, 48);
+      ctx.fillStyle = ['#f2c94a', '#ED6D46', '#efe8da', '#a39c90'][Math.abs(Math.round(y / 54) + j) % 4]; ctx.fillRect(k > 0 ? 34 : -40, y - 48, 6, 48); }); }
     // 電線
-    ctx.strokeStyle = 'rgba(20,20,20,.5)'; ctx.lineWidth = 1; for (let y = -60; y > -640; y -= 120){ ctx.beginPath(); ctx.moveTo(-60, y); ctx.lineTo(60, y - 30); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(239,232,218,.2)'; ctx.lineWidth = 1; for (let y = -60; y > -640; y -= 120){ ctx.beginPath(); ctx.moveTo(-60, y); ctx.lineTo(60, y - 30); ctx.stroke(); }
     // 活け簀と水たまり
-    IKESU.forEach(k => { ctx.strokeStyle = '#a89a7a'; ctx.lineWidth = 3; ctx.strokeRect(k.x - 22, k.y - 18, 44, 36); ctx.fillStyle = 'rgba(80,140,150,.6)'; ctx.fillRect(k.x - 20, k.y - 16, 40, 32); });
-    PUD.forEach(p => { ctx.fillStyle = 'rgba(110,150,170,.5)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 22, 9, 0, 0, 7); ctx.fill(); });
+    IKESU.forEach(k => { ctx.strokeStyle = '#efe8da'; ctx.lineWidth = 3; ctx.strokeRect(k.x - 22, k.y - 18, 44, 36); ctx.fillStyle = 'rgba(22,48,74,.9)'; ctx.fillRect(k.x - 20, k.y - 16, 40, 32); });
+    PUD.forEach(p => { ctx.fillStyle = 'rgba(22,48,74,.75)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 22, 9, 0, 0, 7); ctx.fill(); });
     // 国道の渋滞（まっすぐ先はふさがっている）
-    ctx.strokeStyle = '#4c4f52'; ctx.lineWidth = 90; ctx.beginPath(); ctx.moveTo(480, -3140); ctx.lineTo(480, -3420); ctx.stroke();
-    for (let i = 0; i < 6; i++) drawCar(480 + (i % 2 ? 18 : -18), -3170 - i * 50, 0, ['#d8d4cc', '#8a9aa8', '#c94a3a', '#e9e6dc'][i % 4]);
+    ctx.strokeStyle = '#2a2622'; ctx.lineWidth = 90; ctx.beginPath(); ctx.moveTo(480, -3140); ctx.lineTo(480, -3420); ctx.stroke();
+    for (let i = 0; i < 6; i++) drawCar(480 + (i % 2 ? 18 : -18), -3170 - i * 50, 0, ['#efe8da', '#a39c90', '#efe8da', '#a39c90'][i % 4]);
     ctx.fillStyle = '#efe8da'; ctx.font = '600 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('国道　渋滞', 480, -3132);
     // 三崎下町の家並み
-    for (let y = -3140; y > -3580; y -= 50){ ctx.fillStyle = '#5c5048'; ctx.fillRect(170, y - 44, 50, 44); ctx.fillRect(20, y - 44, 58, 44); }
+    for (let y = -3140; y > -3580; y -= 50){ ctx.fillStyle = '#1d1b19'; ctx.fillRect(170, y - 44, 50, 44); ctx.fillRect(20, y - 44, 58, 44); }
     // 本港（マグロの水揚げ）と、埋立て地の柵
     ctx.fillStyle = '#efe8da'; ctx.font = '600 13px sans-serif'; ctx.fillText('三崎本港', 300, -3700); ctx.fillText('立入禁止', 760, -4080);
     ctx.strokeStyle = '#c9c4b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(650, -4060); ctx.lineTo(870, -4060); ctx.stroke();
@@ -2092,23 +2091,23 @@ function makeChase(){
     ctx.fillStyle = 'rgba(239,232,218,.35)'; ctx.font = '600 22px sans-serif';
     [['三崎', 120, -300], ['城ヶ島', -60, -2120], ['城ヶ島大橋', 260, -1250], ['城ヶ島大橋', 590, -2700], ['三崎', 300, -3300]].forEach(([s, x, y]) => ctx.fillText(s, x, y));
     // ぶつかるもの
-    OBS.forEach(o => { if (o.x < x0 - 100 || o.x > x1 + 100) return; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(o.x - o.w / 2 + 3, o.y - o.h / 2 + 4, o.w, o.h);
+    OBS.forEach(o => { if (o.x < x0 - 100 || o.x > x1 + 100) return; 
       ctx.fillStyle = o.c; ctx.fillRect(o.x - o.w / 2, o.y - o.h / 2, o.w, o.h);
-      if (o.truck){ ctx.fillStyle = '#3a6a8a'; ctx.fillRect(o.x + o.w / 2 - 20, o.y - o.h / 2, 20, o.h); ctx.fillStyle = '#23272b'; ctx.font = '700 10px sans-serif'; ctx.fillText('冷凍マグロ', o.x - 10, o.y + 4); } });
+      if (o.truck){ ctx.fillStyle = '#16304a'; ctx.fillRect(o.x + o.w / 2 - 20, o.y - o.h / 2, 20, o.h); ctx.fillStyle = '#23272b'; ctx.font = '700 10px sans-serif'; ctx.fillText('冷凍マグロ', o.x - 10, o.y + 4); } });
     // 人と猫
     PEO.forEach(p => {
       const d = Math.hypot(car.x - p.x, car.y - p.y);
       if (d < 120) p.dx += (Math.sign(p.x - car.x || 1) * 34 - p.dx) * .08;   // 道をあける
       const x = p.x + p.dx, y = p.y;
       if (p.kind === 'neko'){ ctx.fillStyle = '#1a1714'; ctx.beginPath(); ctx.ellipse(x, y, 6, 4, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x + 6, y - 2, 3, 0, 7); ctx.fill(); }
-      else { ctx.fillStyle = p.tour ? ['#e8c34a', '#ED6D46', '#6a9a8a'][Math.abs(Math.round(p.y)) % 3] : '#b9ad98'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#2a2520'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+      else { ctx.fillStyle = p.tour ? ['#f2c94a', '#efe8da', '#a39c90'][Math.abs(Math.round(p.y)) % 3] : '#a39c90'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#2a2520'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
         if (p.tour){ ctx.fillStyle = '#efe8da'; ctx.fillRect(x + 4, y - 7, 5, 4); } }   // スマホを向ける
     });
     // 黒いセダンとベントレー
-    if (mode === 'drive' || mode === 'arrive'){ const e = at(sedan.s); drawCar(e.x, e.y, e.a, '#121418', {sedan:1}); }
+    if (mode === 'drive' || mode === 'arrive'){ const e = at(sedan.s); drawCar(e.x, e.y, e.a, '#24201c', {sedan:1}); }
     // 水飛沫
     if (zone === 'ikesu' && car.v > 60) PUD.forEach(p => { if (Math.hypot(car.x - p.x, car.y - p.y) < 30) for (let i = 0; i < 4; i++) sparks.push({x:car.x + rnd(-14, 14), y:car.y, vx:rnd(-160, 160), vy:rnd(-80, 80), t:0, w:1}); });
-    if (mode !== 'run' && mode !== 'boat') drawCar(car.x, car.y, car.a, '#2c3e3a', {me:1});
+    if (mode !== 'run' && mode !== 'boat') drawCar(car.x, car.y, car.a, '#efe8da', {me:1});
     sparks.forEach(p => { ctx.fillStyle = p.w ? `rgba(220,235,245,${1 - p.t})` : `rgba(255,200,120,${1 - p.t})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fill(); });
     ctx.restore();
   }
@@ -2117,12 +2116,10 @@ function makeChase(){
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
     if (o.me || o.sedan){ const g = ctx.createLinearGradient(0, -L / 2, 0, -L / 2 - 90); g.addColorStop(0, 'rgba(255,236,190,.35)'); g.addColorStop(1, 'rgba(255,236,190,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-8, -L / 2); ctx.lineTo(-26, -L / 2 - 90); ctx.lineTo(26, -L / 2 - 90); ctx.lineTo(8, -L / 2); ctx.fill(); }
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-Wd / 2 + 3, -L / 2 + 4, Wd, L);
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-Wd / 2, -L / 2 + 5); ctx.quadraticCurveTo(-Wd / 2, -L / 2, -Wd / 2 + 5, -L / 2); ctx.lineTo(Wd / 2 - 5, -L / 2); ctx.quadraticCurveTo(Wd / 2, -L / 2, Wd / 2, -L / 2 + 5);
-    ctx.lineTo(Wd / 2, L / 2 - 4); ctx.lineTo(-Wd / 2, L / 2 - 4); ctx.closePath(); ctx.fill(); ctx.fillRect(-Wd / 2, L / 2 - 5, Wd, 5);
-    ctx.fillStyle = 'rgba(20,26,32,.8)'; ctx.fillRect(-Wd / 2 + 3, -L * .2, Wd - 6, L * .12); ctx.fillRect(-Wd / 2 + 3, L * .22, Wd - 6, L * .1);
-    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(-Wd / 2 + 3, -L * .07, Wd - 6, L * .28);
-    if (o.me){ ctx.fillStyle = '#c9b48f'; ctx.fillRect(-2, -L / 2, 4, 6); ctx.strokeStyle = 'rgba(237,109,70,.9)'; ctx.lineWidth = 1.4; ctx.strokeRect(-Wd / 2, -L / 2, Wd, L); }
+    ctx.lineTo(Wd / 2, L / 2); ctx.lineTo(-Wd / 2, L / 2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = o.sedan ? '#efe8da' : '#24201c'; ctx.lineWidth = 1.8; ctx.stroke();   // 平らな塗り＋線（ベントレーは生成りに墨、セダンは墨に生成り）
+    ctx.fillStyle = o.sedan ? 'rgba(239,232,218,.35)' : '#24201c'; ctx.fillRect(-Wd / 2 + 3, -L * .2, Wd - 6, L * .12); ctx.fillRect(-Wd / 2 + 3, L * .22, Wd - 6, L * .1);
+    if (o.me){ ctx.fillStyle = '#c9b48f'; ctx.fillRect(-2, -L / 2, 4, 6); ctx.fillStyle = '#ED6D46'; ctx.fillRect(-Wd / 2 + 3, -L / 2 + 1, Wd - 6, 3); }
     ctx.fillStyle = '#fff3cf'; ctx.fillRect(-Wd / 2 + 2, -L / 2, 5, 2); ctx.fillRect(Wd / 2 - 7, -L / 2, 5, 2);
     ctx.restore();
   }
@@ -2132,20 +2129,20 @@ function makeChase(){
   let runCaught = () => {};
   function drawRun(){
     const gy = vh * .66, k = (W - 60) / (run.need + 60), ox = 30 + 50 * k;
-    ctx.fillStyle = '#5a4e3c'; ctx.fillRect(0, 0, W, vh); ctx.fillStyle = '#2f5566'; ctx.fillRect(0, 0, W, vh * .28);
-    ctx.fillStyle = '#6b6250'; ctx.fillRect(0, gy, W, vh - gy);
+    ctx.fillStyle = '#141210'; ctx.fillRect(0, 0, W, vh); ctx.fillStyle = '#16304a'; ctx.fillRect(0, 0, W, vh * .28);
+    ctx.fillStyle = '#3a332c'; ctx.fillRect(0, gy, W, vh - gy);
     // 白石漁港の船
     const bx = ox + run.need * k; ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.moveTo(bx - 30, vh * .28 - 4); ctx.lineTo(bx + 34, vh * .28 - 4); ctx.lineTo(bx + 24, vh * .28 + 10); ctx.lineTo(bx - 22, vh * .28 + 10); ctx.fill();
-    ctx.fillStyle = '#c9c4b8'; ctx.fillRect(bx - 6, vh * .28 - 22, 16, 18);
+    ctx.fillStyle = '#a39c90'; ctx.fillRect(bx - 6, vh * .28 - 22, 16, 18);
     ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#efe8da'; ctx.fillText('白石漁港', bx, vh * .28 - 30);
     // 乗り捨てたベントレー
-    ctx.fillStyle = '#2c3e3a'; ctx.fillRect(ox - 60, gy - 22, 52, 18);
+    ctx.fillStyle = '#efe8da'; ctx.fillRect(ox - 60, gy - 22, 52, 18);
     const fig = (x, col, ph) => { ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.arc(x, gy - 48, 6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(x, gy - 40); ctx.lineTo(x, gy - 20);
       ctx.moveTo(x, gy - 20); ctx.lineTo(x + Math.sin(ph) * 9, gy); ctx.moveTo(x, gy - 20); ctx.lineTo(x - Math.sin(ph) * 9, gy);
       ctx.moveTo(x, gy - 36); ctx.lineTo(x + Math.cos(ph) * 9, gy - 26); ctx.stroke(); };
     // 会長・大谷さん・僕と、黒ずくめの男たち
-    fig(ox + run.x * k, '#ED6D46', run.x / 9); fig(ox + run.x * k - 16, '#c9b48f', run.x / 9 + 1); fig(ox + run.x * k - 30, '#d8d0c0', run.x / 9 + 2);
+    fig(ox + run.x * k, '#ED6D46', run.x / 9); fig(ox + run.x * k - 16, '#efe8da', run.x / 9 + 1); fig(ox + run.x * k - 30, '#a39c90', run.x / 9 + 2);
     for (let i = 0; i < 4; i++) fig(ox + run.men * k - i * 14, '#050608', t * 9 + i);
   }
   // 船で港を出る（上から）
@@ -2154,26 +2151,26 @@ function makeChase(){
     if (boat.v > 40) for (let i = 0; i < 2; i++) sparks.push({x:rnd(-8, 8), y:boat.y - 26, vx:rnd(-40, 40), vy:-boat.v * .2, t:0, w:1}); }
   function drawBoat(){
     const k = vh / 700, bx = W / 2, by = vh * .7;
-    ctx.fillStyle = '#2f5566'; ctx.fillRect(0, 0, W, vh);
+    ctx.fillStyle = '#16304a'; ctx.fillRect(0, 0, W, vh);
     ctx.save(); ctx.translate(bx, by); ctx.scale(k, k);
     ctx.translate(0, boat.y);
     // 堤防と、立っている黒ずくめの男たち
-    ctx.fillStyle = '#8a8478'; ctx.fillRect(-260, -60, 200, 26); ctx.fillRect(60, -60, 200, 26); ctx.fillRect(-260, -60, 26, 300);
+    ctx.fillStyle = '#a39c90'; ctx.fillRect(-260, -60, 200, 26); ctx.fillRect(60, -60, 200, 26); ctx.fillRect(-260, -60, 26, 300);
     for (let i = 0; i < 4; i++){ ctx.fillStyle = '#050608'; ctx.beginPath(); ctx.arc(-150 + i * 22, -47, 7, 0, 7); ctx.fill(); }
     ctx.restore();
     // 白波
     ctx.save(); ctx.translate(bx, by); ctx.scale(k, k);
     sparks.forEach(p => { ctx.fillStyle = `rgba(235,245,250,${(1 - p.t) * .8})`; ctx.beginPath(); ctx.arc(p.x, p.y - boat.y + 30 + p.t * 40, 3, 0, 7); ctx.fill(); });
     ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.moveTo(0, -40); ctx.quadraticCurveTo(16, -18, 14, 26); ctx.lineTo(-14, 26); ctx.quadraticCurveTo(-16, -18, 0, -40); ctx.fill();
-    ctx.fillStyle = '#c9c4b8'; ctx.fillRect(-8, -4, 16, 18);
+    ctx.fillStyle = '#a39c90'; ctx.fillRect(-8, -4, 16, 18);
     ctx.restore();
   }
   // 腰越からの帰り。相模湾を真っ赤に染める夕焼け（横から）
   function drawYuyake(){
     const hz = vh * .52, g = ctx.createLinearGradient(0, 0, 0, hz);
-    g.addColorStop(0, '#3a2a4a'); g.addColorStop(.55, '#d8603a'); g.addColorStop(1, '#f4b25a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
-    ctx.fillStyle = '#ffdf9a'; ctx.beginPath(); ctx.arc(W * .6, hz - 6, 26, Math.PI, 0); ctx.fill();
-    const sg = ctx.createLinearGradient(0, hz, 0, vh); sg.addColorStop(0, '#c84a2a'); sg.addColorStop(1, '#3a1a1a'); ctx.fillStyle = sg; ctx.fillRect(0, hz, W, vh - hz);
+    g.addColorStop(0, '#24201c'); g.addColorStop(.55, '#ED6D46'); g.addColorStop(1, '#f2c94a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+    ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(W * .6, hz - 6, 26, Math.PI, 0); ctx.fill();
+    const sg = ctx.createLinearGradient(0, hz, 0, vh); sg.addColorStop(0, '#ED6D46'); sg.addColorStop(1, '#24201c'); ctx.fillStyle = sg; ctx.fillRect(0, hz, W, vh - hz);
     for (let i = 0; i < 16; i++){ ctx.fillStyle = `rgba(255,220,150,${.4 - i * .02})`; ctx.fillRect(W * .6 - 40 + Math.sin(t * 2 + i) * 20, hz + 6 + i * 10, 80 - i * 4, 2); }
     // 漁船と、並んで跳ねる小魚
     const bx = W * .35, by = hz + 40 + Math.sin(t * 1.5) * 2;
@@ -2191,7 +2188,7 @@ function makeChase(){
       ctx.fillStyle = `rgba(239,232,218,${joy.on ? .14 : .08})`; ctx.strokeStyle = `rgba(239,232,218,${joy.on ? .55 : .3})`; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(bx, by, JR, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = joy.on ? 'rgba(237,109,70,.9)' : 'rgba(237,109,70,.45)'; ctx.beginPath(); ctx.arc(kx, ky, 24, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(kx, ky, 24, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#24201c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(kx, ky, 24, 0, 7); ctx.stroke();
       if (!joy.on){ ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(239,232,218,.6)'; ctx.fillText('指を置いて、行く向きへ倒す', bx + JR + 10, by + 4); }
     }
     // 字幕（本文）
