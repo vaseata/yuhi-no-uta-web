@@ -388,12 +388,16 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
   <!-- 紙皿に盛る -->
   <section id="feed" class="sheet" aria-label="紙皿に盛る">
     <h3>紙皿に盛る</h3>
-    <p class="hint">ぜんぶ選んだら、おにゃんどんの前に置く。</p>
+    <p class="hint" id="fh">おにゃんどんが食べられるものだけを選んで、前に置く。</p>
     <div class="items">
-      <button data-k="pan">冷凍のパンを牛乳にしたす</button>
-      <button data-k="ham">ハム</button>
-      <button data-k="anc">アンチョビ</button>
-      <button data-k="oil">オリーブオイルをかける</button>
+      <button data-k="pan" data-ok="1">冷凍のパンを牛乳にしたす</button>
+      <button data-k="ham" data-ok="1">ハム</button>
+      <button data-k="anc" data-ok="1">アンチョビ</button>
+      <button data-k="oil" data-ok="1">オリーブオイルをかける</button>
+      <button data-k="kasu">コーヒーの豆のカス</button>
+      <button data-k="tama">玉ねぎ</button>
+      <button data-k="choco">チョコレート</button>
+      <button data-k="shio">イカの塩辛</button>
     </div>
     <button class="big" id="fb" disabled>紙皿を置く</button>
   </section>
@@ -503,7 +507,7 @@ const SCENES = {
   beer: {img:'img021.jpg', tint:'asa',  clock:'午前十時'},
   hiru: {img:'img028.jpg', tint:'hiru', clock:'午後二時',   label:'昼下がり', sub:'午後二時'},
   yu:   {img:'img025.jpg', tint:'yu',   clock:'午後五時',   label:'夕暮れ',   sub:'午後五時', glow:true},
-  yoru: {img:'img024.jpg', tint:'yoru', clock:'午後九時',   label:'閉店',     sub:'夜九時'},
+  yoru: {img:'img024.jpg', tint:'',      clock:'午後九時',   label:'閉店',     sub:'夜九時'},
 };
 async function scene(key, withBanner = true){
   const s = SCENES[key], pic = $('#pic');
@@ -1198,12 +1202,19 @@ function makeYard(){
 }
 
 // ── 紙皿に盛る ──
+// 紙皿に盛る。猫が食べられないもの（豆のカス・玉ねぎ・チョコレート・イカの塩辛）も混ぜてあり、選ぶと失敗（オーナー 2026-11-16）。
+// 並びは毎回まぜる。{ok, wrong:[名前], missing:数} を返す
 function feed(){
-  const sh = $('#feed'), fb = $('#fb'), items = [...sh.querySelectorAll('.items button')];
+  const sh = $('#feed'), fb = $('#fb'), box = sh.querySelector('.items');
+  const items = [...box.querySelectorAll('button')].sort(() => Math.random() - .5); items.forEach(b => box.appendChild(b));
   clear(); items.forEach(b => b.classList.remove('on')); fb.disabled = true; sh.classList.add('on');
   return new Promise(res => {
-    items.forEach(b => b.onclick = () => { b.classList.toggle('on'); fb.disabled = !items.every(x => x.classList.contains('on')); });
-    fb.onclick = () => { sh.classList.remove('on'); setTimeout(res, 350); };
+    items.forEach(b => b.onclick = () => { b.classList.toggle('on'); fb.disabled = !items.some(x => x.classList.contains('on')); });
+    fb.onclick = () => {
+      const on = items.filter(b => b.classList.contains('on'));
+      const wrong = on.filter(b => !b.dataset.ok).map(b => b.textContent), missing = items.filter(b => b.dataset.ok && !b.classList.contains('on')).length;
+      sh.classList.remove('on'); setTimeout(() => res({ok:!wrong.length && !missing, wrong, missing}), 350);
+    };
   });
 }
 
@@ -2314,7 +2325,11 @@ const PARTS = {
   await say('僕', '「にゃーじゃわかんないだろう、しゃべれるのか？」', true);
   await say('おにゃんどん', '「じつはしゃべれます……」', true);
   await say('僕', '「ちょっとまて、パンとかハムとかならあるから」', true);
-  await feed();
+  for (;;){
+    const f = await feed(); if (f.ok) break;
+    if (f.wrong.length) await say('おにゃんどん', `「${f.wrong[0]}は、たべられないのです、にゃー」`);
+    else await say('おにゃんどん', '「もうすこし、ありませんか」');
+  }
   await say('おにゃんどん', '「おいしいです、にゃー」', true);
   await N('あっという間にガジガジと食べ終えた。', true);
 
@@ -2811,11 +2826,14 @@ const GAMES = [
      await scene('hiru', false); const s = await brew();
      return {big:s, unit:'／ 4', sub:['……', 'うすい。', 'まずまず。', '悪くない。', '香りが、立った。'][s], score:s, rec:`${s} ／ 4`};
    }},
-  {id:'neko', name:'夜の路地で、おにゃんどん', how:'紙皿に盛って、なでる', icon:NEKO_ICON, place:'三崎・銀座通り',
+  {id:'neko', name:'夜の路地で、おにゃんどん', how:'食べられるものだけ盛って、なでる', icon:NEKO_ICON, place:'三崎・銀座通り',
    a:{p:'p.47', t:['ゴミ箱の蓋を開けて生ごみを捨てようとしたら灯りの消えた路地から声が聞こえた。', '「なにかたべるものはありませんか」']},
    b:{p:'p.50〜51', t:['「あたまをなでてもらったり、あごをなでてもらったり、ひざにのせてもらったりするとしあわせです」', 'おまえらゴロゴロいうもんなあ。']},
    play: async () => {
-     await scene('yoru', false); clear(); await feed();
+     await scene('yoru', false); clear(); const f = await feed();
+     if (!f.ok){ await say('おにゃんどん', f.wrong.length ? `「${f.wrong[0]}は、たべられないのです、にゃー」` : '「もうすこし、ありませんか」'); clear();
+       return {big:'ぷいっ', unit:'', sub:f.wrong.length ? `${f.wrong.join('、')}は、猫には毒。おにゃんどんは横を向いた。` : '足りなかった。おにゃんどんは、まだおなかがすいている。', score:0, rec:''}; }
+     await say('おにゃんどん', '「おいしいです、にゃー」', true);
      clear(); $('#txt').textContent = '（絵の上をなでる）'; await pet(); clear();
      return {big:'ゴロゴロ', unit:'', sub:'おにゃんどんが、しあわせそうにしている。', score:null, rec:''};
    }},
