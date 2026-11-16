@@ -2829,8 +2829,8 @@ function showShelf(){
   $('#start').classList.add('hide'); $('#tomap').hidden = true; $('#skip').hidden = true;
   $('#tiles').innerHTML = GAMES.map(g => `<button class="tile" type="button" data-q="${g.id}">${tileIcon(g)}<b>${g.name}</b><small>${g.how}</small><span class="best">${bests[g.id] ? 'いちばん ' + bests[g.id].rec : ''}</span></button>`).join('');
   $('#tiles').querySelectorAll('.tile').forEach(b => b.onclick = () => playQuick(b.dataset.q));
-  // 背景の写真（オーナー 2026-11-16「池の写真を何パターンか」「セピアの赤は要らない、写真の色は変えない」）。?bg=0〜4 で選ぶ、?bg=mix は開くたびに替わる
-  const bq = new URLSearchParams(location.search).get('bg'), bi = bq === 'mix' ? Math.floor(Math.random() * SHELF_BG.length) : Math.min(SHELF_BG.length - 1, Math.max(0, +bq || 0));
+  // 背景の写真（オーナー 2026-11-16「池の写真を何パターンか」「セピアの赤は要らない、写真の色は変えない」）。ふだんは開くたびに5枚のどれかに替わる（オーナー決定 2026-11-16・判断シートのF）。?bg=0〜4 で1枚に固定
+  const bq = new URLSearchParams(location.search).get('bg'), bi = (bq === null || bq === 'mix') ? Math.floor(Math.random() * SHELF_BG.length) : Math.min(SHELF_BG.length - 1, Math.max(0, +bq || 0));
   $('#pic').classList.add('out'); $('#bg').style.backgroundImage = 'none'; $('#tint').className = ''; $('#glow').classList.remove('on');
   $('#shelf').style.setProperty('--shelfbg', `url(assets/${SHELF_BG[bi]})`);
   $('#shelf').classList.remove('hide');
