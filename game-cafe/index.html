@@ -84,6 +84,7 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
 .sheet{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:18px max(16px,calc(50% - 360px)) calc(20px + env(safe-area-inset-bottom));
   background:#161412;border-top:1px solid var(--shu);transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .sheet.on{transform:none}
+#brew{touch-action:none}   /* ミルを回す・ケトルを傾ける指の動きで、画面が動かないように */
 .sheet h3{font-weight:600;font-size:15px;letter-spacing:.2em;color:var(--shu);margin-bottom:4px}
 .sheet .hint{font-size:13px;color:var(--dim);line-height:1.8;margin-bottom:12px;min-height:1.8em}
 .sheet .row{display:flex;align-items:center;gap:18px}
@@ -109,8 +110,10 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
 #pond::before{content:"";position:absolute;inset:-12px;background:url(assets/img007.jpg) center 80%/cover;filter:brightness(.42) contrast(1.15) blur(2px)}
 #pond canvas{position:absolute;inset:0;width:100%;height:100%}
 .kd{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.kd i{width:30px;height:30px;border:1px solid var(--line);display:grid;place-items:center;font:12px var(--mincho);font-style:normal;color:var(--dim);transition:color .3s}
+.kd i{min-width:40px;height:30px;padding:0 6px;border:1px solid var(--line);border-radius:15px;display:flex;align-items:center;gap:5px;font:13px var(--mincho);font-style:normal;color:var(--dim);transition:color .3s,border-color .3s}
+.kd i b{width:16px;height:9px;border-radius:5px 8px 8px 5px;flex:none}
 .kd i.ok{color:var(--paper)}
+.kd i.pop{border-color:var(--shu)}
 .krow{display:flex;align-items:center;gap:16px}
 .krow .big{flex:1}
 .krow .meter{min-width:5.5em}
@@ -141,6 +144,7 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
 #umi.on{display:block}
 #umi canvas{position:absolute;inset:0;width:100%;height:100%}
 #ib.atari{background:rgba(237,109,70,.45);animation:atari .18s 4 alternate}
+#ib.stop{background:rgba(120,140,170,.45);border-color:#9fb4d0}
 @keyframes atari{to{transform:translateX(3px)}}
 #ika .drow2 .btn{flex:1}
 #ika [hidden]{display:none!important}
@@ -225,6 +229,36 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
 #skip + #tomap{margin-left:8px}
 #tomap{flex:none;margin-left:14px;font-size:12px;letter-spacing:.12em;border:1px solid var(--line);padding:4px 10px;color:var(--dim)}
 
+/* あそびの棚（藤沢さん 11/14：いきなり遊べる・遊ぶことに特化・本文を縦書きで部分的に＋ページ数）。いちばん初めの画面 */
+#shelf .mhead{margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(760px,100%)}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border:1px solid var(--line);background:rgba(239,232,218,.03);text-align:center;transition:border-color .2s,background .2s}
+.tile:hover,.tile:focus-visible{border-color:var(--shu);background:rgba(237,109,70,.08);outline:none}
+.tile svg{width:64px;height:64px;margin-bottom:4px}
+.tile b{font-weight:600;font-size:15px;letter-spacing:.1em}
+.tile small{font-size:11.5px;color:var(--dim);line-height:1.6}
+.tile .best{font-size:11px;color:var(--shu);min-height:1.5em}
+.tomap2{margin-top:22px;font-size:13px;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--shu);padding-bottom:2px}
+.toshelf{display:inline-block;margin-bottom:10px;font-size:12px;letter-spacing:.1em;color:var(--dim);border:1px solid var(--line);padding:4px 10px}
+/* 本文の栞（文庫のページを一枚ちぎったような紙に、縦書きで数行。ページ数つき） */
+.shiori{position:relative;background:#f4eee1;color:#24201c;box-shadow:0 10px 30px rgba(0,0,0,.55);writing-mode:vertical-rl;
+  font-family:var(--mincho);font-size:15px;line-height:2;letter-spacing:.08em;padding:22px 20px 34px;max-height:min(52vh,360px);text-align:start}
+.shiori p{margin:0 0 0 .3em}
+.shiori .pg{writing-mode:horizontal-tb;position:absolute;left:10px;bottom:8px;font-size:11px;letter-spacing:.04em;color:#8a7f70}
+.shiori .from{writing-mode:horizontal-tb;position:absolute;right:12px;bottom:8px;font-size:10px;letter-spacing:.06em;color:#8a7f70}
+#shi .acts,#res .acts{display:flex;gap:10px;width:min(360px,100%);margin-top:20px}
+#shi .acts .big,#res .acts .big{flex:1;min-width:0}
+#res .acts .btn{white-space:nowrap}
+#shi .gname{font-size:13px;letter-spacing:.3em;color:var(--dim);margin-bottom:14px}
+#res{overflow:auto;justify-content:flex-start;padding-top:32px}
+#res .rt{font-size:13px;letter-spacing:.3em;color:var(--dim)}
+#res .rbig{font-size:46px;letter-spacing:.04em;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.3}
+#res .rbig small{font-size:15px;color:var(--dim);margin-left:6px;letter-spacing:.1em}
+#res .rsub{font-size:14px;color:var(--paper);margin-top:4px}
+#res .rbest{font-size:12px;color:var(--shu);margin:6px 0 18px;min-height:1.5em}
+#res .tsz{font-size:13px;color:var(--dim);margin-top:14px;line-height:1.8}
+#res .tsz a{color:var(--shu)}
+#res .acts .btn{flex:1;text-align:center}
 @media (min-width:900px){ :root{--boxh:30vh} }
 /* スマホ（読者の7割）。親指で押しやすい大きさに、板は低めにして絵を広く */
 @media (max-width:600px){
@@ -363,9 +397,38 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
     <button class="big" id="fb" disabled>紙皿を置く</button>
   </section>
 
+  <!-- あそびの棚（いちばん初めの画面） -->
+  <section id="shelf" class="cover mapscr hide">
+    <div class="mhead">
+      <svg class="yk" aria-hidden="true"><use href="#yk"/></svg>
+      <p class="from">梶町よん『夕日の歌』より</p>
+      <h1>あそぶ</h1>
+      <p class="lede">押すと、すぐはじまります。</p>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <button class="tomap2" id="tomap2" type="button">地図から、物語といっしょに遊ぶ ›</button>
+  </section>
+  <!-- 遊ぶ前の本文の栞 -->
+  <section id="shi" class="cover hide">
+    <p class="gname" id="shin"></p>
+    <div class="shiori" id="shis"></div>
+    <div class="acts"><button class="big" id="shigo" type="button">遊ぶ</button></div>
+  </section>
+  <!-- 遊び終わり -->
+  <section id="res" class="cover hide">
+    <p class="rt" id="rt"></p>
+    <div class="rbig" id="rbig"></div>
+    <p class="rsub" id="rsub"></p>
+    <p class="rbest" id="rbest"></p>
+    <div class="shiori" id="rshi"></div>
+    <p class="tsz" id="rtsz"></p>
+    <div class="acts"><button class="big" id="ragain" type="button">もう一回</button><button class="btn" id="rshelf" type="button">ほかのあそび</button></div>
+  </section>
+
   <!-- はじめ -->
   <section id="start" class="cover mapscr">
     <div class="mhead">
+      <button class="toshelf" id="toshelf" type="button">‹ あそびの棚へ</button><br>
       <svg class="yk" aria-hidden="true"><use href="#yk"/></svg>
       <p class="from">梶町よん『夕日の歌』より</p>
       <h1>あそびの地図</h1>
@@ -505,20 +568,33 @@ function brew(){
   return new Promise(async done => {
     let score = 0;
 
-    // 一　挽く
+    // 一　挽く（ハンドルを指でぐるぐる回す。板のどこをなぞってもよい。時計まわりに5周）
     setStep(1); bt.textContent = '一　豆を挽く';
-    bh.textContent = 'ミルのハンドルを回す。';
-    let turns = 0; const need = 8;
+    bh.textContent = 'ミルのハンドルを、指でぐるぐる回す（時計まわり）。';
+    let turns = 0, ang = 0; const need = 5;
     const mill = a => svg.innerHTML =
-      `<rect x="34" y="52" width="52" height="56" fill="none" stroke="#efe8da" stroke-width="2"/>
+      `<circle cx="60" cy="30" r="22" fill="none" stroke="rgba(239,232,218,.18)" stroke-dasharray="3 4"/>
+       <rect x="34" y="52" width="52" height="56" fill="none" stroke="#efe8da" stroke-width="2"/>
        <path d="M40 52 L46 30 H74 L80 52" fill="none" stroke="#efe8da" stroke-width="2"/>
        <g transform="rotate(${a} 60 30)"><line x1="60" y1="30" x2="60" y2="8" stroke="#ED6D46" stroke-width="3"/><circle cx="60" cy="8" r="5" fill="#ED6D46"/></g>
-       <rect x="40" y="${104 - turns * 5}" width="40" height="${turns * 5}" fill="#6b4a33"/>`;
-    mill(0); bm.innerHTML = `0<small>/ ${need}</small>`; bb.textContent = 'ハンドルを回す'; bb.disabled = false;
-    await new Promise(r => { bb.onclick = () => {
-      turns++; mill(turns * 135); bm.innerHTML = `${turns}<small>/ ${need}</small>`;
-      if (turns >= need){ bb.onclick = null; r(); }
-    }; });
+       <rect x="40" y="${104 - turns / need * 40}" width="40" height="${turns / need * 40}" fill="#6b4a33"/>`;
+    mill(0); bm.innerHTML = `0<small>/ ${need} 周</small>`; bb.textContent = 'ぐるぐる回す'; bb.disabled = true;
+    await new Promise(r => {
+      let prev = null;
+      const ctr = () => { const b = svg.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height * .25]; };
+      const at = e => { const [cx, cy] = ctr(); return Math.atan2(e.clientY - cy, e.clientX - cx); };
+      const down = e => { e.preventDefault(); prev = at(e); try { sh.setPointerCapture(e.pointerId); } catch (x) {} };
+      const move = e => { if (prev === null) return; const q = at(e); let d = q - prev; prev = q;
+        while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+        if (d > 0) ang += d; else ang += d * .2;   // 逆まわしは、ほとんど進まない
+        ang = Math.max(0, ang); turns = Math.min(need, ang / (2 * Math.PI));
+        mill(ang * 180 / Math.PI); bm.innerHTML = `${Math.floor(turns)}<small>/ ${need} 周</small>`;
+        if (turns >= need){ off(); r(); } };
+      const up = () => { prev = null; };
+      const off = () => { sh.removeEventListener('pointerdown', down); sh.removeEventListener('pointermove', move); sh.removeEventListener('pointerup', up); sh.removeEventListener('pointercancel', up); };
+      sh.addEventListener('pointerdown', down); sh.addEventListener('pointermove', move); sh.addEventListener('pointerup', up); sh.addEventListener('pointercancel', up);
+    });
+    bb.disabled = false;
     await sleep(300);
 
     // 二　蒸らす（画面の 1 秒が 10 秒）
@@ -549,37 +625,52 @@ function brew(){
     bh.textContent = d <= 4 ? '粉が、ふっくらと膨らんだ。' : secs < 40 ? 'すこし、早かったかもしれない。' : '蒸らしすぎたかもしれない。';
     await sleep(1100);
 
-    // 三　注ぐ（押しているあいだ注ぐ。二杯分の線で止める）
+    // 三　注ぐ（ケトルを指で下へ傾ける。傾け加減で湯の太さが変わる。細く一定に、二杯分の線まで）
     setStep(3); bt.textContent = '三　注ぐ';
     bh.textContent = 'そしてお湯を一定の速度で中央に垂らした。';
     bh.classList.add('book');
     const LO = 70, HI = 82;
-    const server = (f, pouring) => svg.innerHTML =
-      `${pouring ? '<line x1="60" y1="0" x2="60" y2="30" stroke="#efe8da" stroke-width="2" opacity=".7"/>' : ''}
-       <path d="M30 30 V108 H90 V30" fill="none" stroke="#efe8da" stroke-width="2"/>
+    const server = (f, tilt) => { const k = tilt * 55, flow = tilt < .2 ? 0 : tilt <= .6 ? 1 + (tilt - .2) * 4 : 3 + (tilt - .6) * 14;
+      svg.innerHTML =
+      `${flow ? `<line x1="58" y1="22" x2="60" y2="${108 - f * .78}" stroke="#d9e4ea" stroke-width="${flow}" opacity=".75" stroke-linecap="round"/>` : ''}
+       <g transform="rotate(${k} 30 16)"><path d="M8 6 H34 V24 H8 Z" fill="#2a2724" stroke="#efe8da" stroke-width="1.6"/>
+         <path d="M34 20 Q48 18 56 8" fill="none" stroke="#efe8da" stroke-width="2"/><path d="M10 6 Q21 -4 32 6" fill="none" stroke="#efe8da" stroke-width="1.4"/></g>
+       <path d="M30 40 V108 H90 V40" fill="none" stroke="#efe8da" stroke-width="2"/>
        <rect x="32" y="${108 - f * .78}" width="56" height="${f * .78}" fill="#5a3a24"/>
        <line x1="26" y1="${108 - LO * .78}" x2="94" y2="${108 - LO * .78}" stroke="#ED6D46" stroke-dasharray="3 3"/>
        <line x1="26" y1="${108 - HI * .78}" x2="94" y2="${108 - HI * .78}" stroke="#ED6D46" stroke-dasharray="3 3"/>
-       <text x="96" y="${108 - (LO + HI) / 2 * .78 + 4}" fill="#ED6D46" font-size="9">二杯</text>`;
-    let fill = 0; server(0); bm.innerHTML = `0<small>％</small>`; bb.textContent = '押しているあいだ注ぐ';
+       <text x="96" y="${108 - (LO + HI) / 2 * .78 + 4}" fill="#ED6D46" font-size="9">二杯</text>`; };
+    let fill = 0, gush = 0, poured = 0; server(0, 0);
+    const flowName = t => t < .2 ? '' : t <= .6 ? '　<small style="color:#9fd0a8">細く一定</small>' : '　<small style="color:#ED6D46">どぼどぼ</small>';
+    bm.innerHTML = `0<small>％</small>`; bb.textContent = '注ぎ終える';
+    bh.textContent = 'ケトルを指で下へなぞって傾ける。細く一定に、朱の線のあいだまで。';
     fill = await new Promise(r => {
-      let raf, last, on = false;
+      let raf, last = performance.now(), tilt = 0, y0 = null, alive = true;
       const loop = now => {
-        fill = Math.min(100, fill + (now - last) / 1000 * 24); last = now;
-        server(fill, true); bm.innerHTML = `${Math.floor(fill)}<small>％</small>`;
-        if (fill >= 100){ stop(); return; }
-        raf = requestAnimationFrame(loop);
+        const dt = (now - last) / 1000; last = now;
+        if (y0 === null) tilt = Math.max(0, tilt - dt * 3);   // 指を離すと、ケトルは戻る
+        const rate = tilt < .2 ? 0 : tilt <= .6 ? 8 + (tilt - .2) * 30 : 20 + (tilt - .6) * 90;
+        fill = Math.min(100, fill + rate * dt);
+        if (rate){ poured += dt; if (tilt > .6) gush += dt; }
+        server(fill, tilt); bm.innerHTML = `${Math.floor(fill)}<small>％</small>${flowName(tilt)}`;
+        if (fill >= 100){ end(); return; }
+        if (alive) raf = requestAnimationFrame(loop);
       };
-      const start = e => { e.preventDefault(); if (on) return; on = true; bb.classList.add('down'); last = performance.now(); raf = requestAnimationFrame(loop); };
-      const stop = () => { if (!on) return; on = false; bb.classList.remove('down'); cancelAnimationFrame(raf); server(fill);
-        bb.onpointerdown = bb.onpointerup = bb.onpointerleave = bb.onpointercancel = null; r(fill); };
-      bb.onclick = null;
-      bb.onpointerdown = start; bb.onpointerup = bb.onpointerleave = bb.onpointercancel = stop;
+      const down = e => { if (e.target === bb) return; e.preventDefault(); y0 = e.clientY - tilt * 110; try { sh.setPointerCapture(e.pointerId); } catch (x) {} };
+      const move = e => { if (y0 === null) return; tilt = Math.max(0, Math.min(1, (e.clientY - y0) / 110)); };
+      const up = () => { y0 = null; };
+      const end = () => { alive = false; cancelAnimationFrame(raf); server(fill, 0);
+        sh.removeEventListener('pointerdown', down); sh.removeEventListener('pointermove', move); sh.removeEventListener('pointerup', up); sh.removeEventListener('pointercancel', up);
+        bb.onclick = null; r(fill); };
+      sh.addEventListener('pointerdown', down); sh.addEventListener('pointermove', move); sh.addEventListener('pointerup', up); sh.addEventListener('pointercancel', up);
+      bb.onclick = () => { if (fill > 0) end(); };
+      raf = requestAnimationFrame(loop);
     });
     bh.classList.remove('book');
     const inBand = fill >= LO && fill <= HI;
-    score += inBand ? 2 : (fill >= LO - 12 && fill < 100) ? 1 : 0;
-    bh.textContent = fill >= 100 ? 'あふれてしまった。' : inBand ? 'ちょうど、二杯分。' : fill < LO ? 'すこし、少ない。' : 'すこし、多い。';
+    const rough = poured > 0 && gush / poured > .35;   // どぼどぼが多いと、味が荒れる
+    score += inBand ? (rough ? 1 : 2) : (fill >= LO - 12 && fill < 100) ? 1 : 0;
+    bh.textContent = fill >= 100 ? 'あふれてしまった。' : inBand ? (rough ? '二杯分。でも、すこし勢いが強かった。' : 'ちょうど、二杯分。') : fill < LO ? 'すこし、少ない。' : 'すこし、多い。';
     bm.innerHTML = ['……', 'うすい', 'まずまず', '悪くない', '香りが、立った'][score];
     bb.textContent = 'カップに注いで出す';
     await new Promise(r => bb.onclick = r);
@@ -605,7 +696,7 @@ function koiGame(){
   const km = $('#km'), kb = $('#kb'), kh = $('#kh'), kd = $('#kdots');
   clear(); sh.classList.add('on'); pond.classList.add('on');
   kh.classList.remove('book');
-  kh.textContent = '水面を押すと、そこへ餌の団子を投げる。どの鯉にも、まんべんなく。';
+  kh.textContent = '水面を押すと、そこへ餌の団子を投げる。どの鯉にも、まんべんなく（鯉の上の数が、食べた数）。';
   const DPR = Math.min(2, devicePixelRatio || 1);
   let W = 1, H = 1;
   const fit = () => {
@@ -622,8 +713,10 @@ function koiGame(){
   const foods = [], rips = [];
   let left = DANGO, calm = 0, cd = 0, over = false, last = performance.now(), raf;
 
-  kd.innerHTML = fish.map(f => `<i style="border-top:4px solid ${f.k.base}">0</i>`).join('');
+  // 下の札：その鯉の模様の色と、食べた数
+  kd.innerHTML = fish.map(f => `<i><b style="background:${f.k.spots.length ? `radial-gradient(circle at 35% 50%,${f.k.spots[0][0]} 0 3px,transparent 3.5px),` : ''}${f.k.base}"></b><span>0</span></i>`).join('');
   const dots = [...kd.children];
+  const pops = [];   // 食べた鯉の上に「＋１」
   const meter = () => km.innerHTML = `${left}<small>団子</small>`;
   meter(); kb.textContent = 'よーしよーし'; kb.disabled = false;
 
@@ -736,7 +829,8 @@ function koiGame(){
         if (Math.hypot(tgt.x - hx, tgt.y - hy) < L * .22){
           foods.splice(foods.indexOf(tgt), 1); f.fed++; f.eat = .45; f.cool = f.k.gold ? .3 : .8;
           rips.push({x:tgt.x, y:tgt.y, t:0, small:true});
-          dots[f.i].textContent = f.fed; dots[f.i].classList.add('ok');
+          dots[f.i].querySelector('span').textContent = f.fed; dots[f.i].classList.add('ok', 'pop'); setTimeout(() => dots[f.i].classList.remove('pop'), 600);
+          pops.push({x:hx, y:hy, t:0});
         }
       }
     });
@@ -760,6 +854,17 @@ function koiGame(){
       }
     });
     fish.slice().sort((p, q) => (p.k.gold ? 1 : 0) - (q.k.gold ? 1 : 0)).forEach(drawKoi);   // 金色の鯉はいちばん上
+    // 鯉ごとに、食べた数の丸い札（背の上。まだ食べていない鯉は朱の輪）
+    const fs = Math.max(11, U * .03);
+    ctx.font = `600 ${fs}px "Shippori Mincho",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fish.forEach(f => {
+      const L = U * .2 * (f.k.scale || 1), bx = f.x, by = f.y - L * .32, r = fs * .85;
+      ctx.fillStyle = 'rgba(14,13,12,.72)'; ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = f.fed === 0 ? '#ED6D46' : 'rgba(239,232,218,.5)'; ctx.stroke();
+      ctx.fillStyle = f.fed === 0 ? '#ED6D46' : '#efe8da'; ctx.fillText(f.fed, bx, by + 1);
+    });
+    for (let j = pops.length - 1; j >= 0; j--){ const q = pops[j]; q.t += dt; if (q.t > 1){ pops.splice(j, 1); continue; }
+      ctx.fillStyle = `rgba(237,109,70,${1 - q.t})`; ctx.fillText('＋１', q.x, q.y - 10 - q.t * 30); }
     if (!over && left <= 0 && foods.length === 0) finish();
     raf = requestAnimationFrame(loop);
   };
@@ -1256,10 +1361,10 @@ function makeKawa(){
     if (mode === 'pan' && sh.classList.contains('on')){   // 回す速さの目盛り
       const gx = W / 2, gy = vh * .07, gw = Math.min(W * .7, 300), k = clamp(Math.abs(pan.w) / 20, 0, 1);
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(gx - gw / 2, gy - 6, gw, 12);
-      ctx.fillStyle = 'rgba(237,109,70,.5)'; ctx.fillRect(gx - gw / 2 + gw * .2, gy - 6, gw * .35, 12);
+      ctx.fillStyle = 'rgba(237,109,70,.5)'; ctx.fillRect(gx - gw / 2 + gw * .12, gy - 6, gw * .7, 12);
       ctx.fillStyle = '#efe8da'; ctx.fillRect(gx - gw / 2 + gw * k - 2, gy - 10, 4, 20);
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,232,218,.7)';
-      ctx.fillText('ゆっくり', gx - gw / 2 + gw * .08, gy + 22); ctx.fillText('ちょうど', gx - gw / 2 + gw * .37, gy + 22); ctx.fillText('はやすぎ', gx + gw / 2 - gw * .15, gy + 22);
+      ctx.fillText('ゆっくり', gx - gw / 2 + gw * .08, gy + 22); ctx.fillText('ちょうど', gx - gw / 2 + gw * .47, gy + 22); ctx.fillText('はやすぎ', gx + gw / 2 - gw * .07, gy + 22);
     }
     if (mode === 'pick'){   // 瓶
       const jx = W - 46, jy = vh - 64;
@@ -1302,12 +1407,12 @@ function makeKawa(){
     net.spill.forEach(p => { p.t += dt * 1.4; p.y += 60 * dt; }); net.spill = net.spill.filter(p => p.t < 1);
     if (mode === 'furui' && !net.drag) net.ph += dt * Math.PI / .75;
     if (mode === 'pan' || mode === 'pick'){
-      if (!pan.drag) pan.w *= Math.exp(-1.6 * dt);
+      if (!pan.drag) pan.w *= Math.exp(-.7 * dt);
       pan.rot = (pan.rot || 0) + pan.w * dt;
       const w2 = pan.w * pan.w, c = [W / 2, vh / 2], r = R();
-      pan.sand.forEach(p => { p.a += pan.w * dt * (1 - .3 * p.r); p.r = Math.max(0, p.r + (w2 * .004 * p.k - .02) * dt); });
+      pan.sand.forEach(p => { p.a += pan.w * dt * (1 - .3 * p.r); p.r = Math.max(0, p.r + (w2 * .007 * p.k - .02) * dt); });
       pan.sand = pan.sand.filter(p => { if (p.r < 1) return true; pan.spray.push({x:c[0] + Math.cos(p.a) * r, y:c[1] + Math.sin(p.a) * r, t:0}); return false; });
-      pan.gold.forEach(p => { if (p.got) return; p.a += pan.w * dt * (1 - .5 * p.r); const nr = p.r + (w2 * .0002 - .03) * dt; p.r = nr < p.r ? Math.max(nr, Math.min(p.r, p.r0)) : nr; });   // 重い粒は底の溝（r0）まで沈む
+      pan.gold.forEach(p => { if (p.got) return; p.a += pan.w * dt * (1 - .5 * p.r); const nr = p.r + (w2 * .0001 - .03) * dt; p.r = nr < p.r ? Math.max(nr, Math.min(p.r, p.r0)) : nr; });   // 重い粒は底の溝（r0）まで沈む
       pan.gold = pan.gold.filter(p => { if (p.got || p.r < 1) return true; pan.lost++; pan.spray.push({x:c[0] + Math.cos(p.a) * r, y:c[1] + Math.sin(p.a) * r, t:0}); return false; });
       pan.spray.forEach(p => p.t += dt * 2); pan.spray = pan.spray.filter(p => p.t < 1);
       fly.forEach(f => f.t += dt * 2.4); const n = fly.filter(f => f.t >= 1).length; if (n){ jar += n; fly = fly.filter(f => f.t < 1); }
@@ -1359,14 +1464,14 @@ function makeKawa(){
     // 二　ふるう。義男と二人で網をゆする。端に来たときに押すと泥が抜ける。外すと砂がこぼれる
     furui(gold){
       mode = 'furui'; setStep(2); pt.textContent = '二　フルイ網をゆする';
-      pn.textContent = '網を指で左右にゆする（大きく、ゆったり往復）。網が朱のところに来たときに、画面か「ゆする」を押してもいい。';
+      pn.textContent = '網を指で左右にゆする（左右に往復）。網が朱のところに来たときに、画面か「ゆする」を押してもいい。';
       net.mud = 1; net.ph = 0; net.used = 0; net.drag = false; net.fx = 0; pb.textContent = 'ゆする'; pb.disabled = false; sheet(true);
       const meter = () => pm.innerHTML = `${Math.round(net.mud * 100)}<small>％ 泥</small>`; meter();
       return new Promise(res => {
         pb.onclick = () => {
           const sd = Math.sin(net.ph), side = sd > 0 ? 1 : -1, k = Math.floor((net.ph + Math.PI / 2) / Math.PI);
-          if (Math.abs(sd) > .75 && net.used !== k){ net.used = k; net.mud = Math.max(0, net.mud - .17); net.splash = 1; pn.textContent = side < 0 ? 'せーの。' : '「いいすね、兄貴」'; }
-          else { net.mud = Math.max(0, net.mud - .03); gold -= Math.ceil(gold * .05);
+          if (Math.abs(sd) > .5 && net.used !== k){ net.used = k; net.mud = Math.max(0, net.mud - .25); net.splash = 1; pn.textContent = side < 0 ? 'せーの。' : '「いいすね、兄貴」'; }
+          else { net.mud = Math.max(0, net.mud - .05); gold -= Math.ceil(gold * .03);
             for (let i = 0; i < 8; i++) net.spill.push({x:W / 2 + side * Math.min(W * .42, 280) + rnd(-8, 8), y:vh * .58 - 10, t:rnd(0, .3)});
             pn.textContent = 'ばしゃっ。網のはしから、砂がこぼれた。'; }
           meter();
@@ -1380,14 +1485,14 @@ function makeKawa(){
           if (!net.drag) return;
           moved = Math.max(moved, Math.abs(x - x0));
           net.fx = clamp((x - W / 2) / (W * .3), -1, 1);   // 画面の左に指があれば左が下がる
-          const sd = net.fx > .6 ? 1 : net.fx < -.6 ? -1 : 0;
+          const sd = net.fx > .45 ? 1 : net.fx < -.45 ? -1 : 0;
           if (sd && sd !== sideNow){
             const now = performance.now() / 1000, gapT = now - lastStroke;
             if (sideNow !== 0){
-              if (gapT < .22){ gold -= Math.ceil(gold * .05); net.mud = Math.max(0, net.mud - .03);
+              if (gapT < .12){ gold -= Math.ceil(gold * .03); net.mud = Math.max(0, net.mud - .03);
                 for (let i = 0; i < 8; i++) net.spill.push({x:W / 2 + sd * Math.min(W * .42, 280) + rnd(-8, 8), y:vh * .58 - 10, t:rnd(0, .3)});
                 pn.textContent = 'ばしゃっ。乱暴すぎて、網のはしから砂がこぼれた。'; }
-              else { net.mud = Math.max(0, net.mud - (gapT < 1.6 ? .13 : .07)); net.splash = 1; pn.textContent = sd < 0 ? 'せーの。' : '「いいすね、兄貴」'; }
+              else { net.mud = Math.max(0, net.mud - (gapT < 2.2 ? .25 : .15)); net.splash = 1; pn.textContent = sd < 0 ? 'せーの。' : '「いいすね、兄貴」'; }
               meter();
               if (net.mud <= 0){ finish(); return; }
             }
@@ -1419,9 +1524,9 @@ function makeKawa(){
         const iv = setInterval(() => {
           const w = Math.abs(pan.w);
           pm.innerHTML = `${Math.round(100 - pan.sand.length / 1.4)}<small>％ 流した</small>`;
-          if (w > 13 && pan.drag) pn.textContent = '速すぎる。砂金まで飛んでしまう。';
-          else if (w > 4 && pan.drag) pn.textContent = '泥や砂が、縁から流れていく。';
-          if (pan.sand.length < 8){ clearInterval(iv); down = move = up = null; pan.drag = false; res({gold:pan.gold.length, lost:pan.lost}); }
+          if (w > 17 && pan.drag) pn.textContent = '速すぎる。砂金まで飛んでしまう。';
+          else if (w > 2.4 && pan.drag) pn.textContent = '泥や砂が、縁から流れていく。';
+          if (pan.sand.length < 14){ clearInterval(iv); down = move = up = null; pan.drag = false; res({gold:pan.gold.length, lost:pan.lost}); }
         }, 120);
       });
     },
@@ -1664,7 +1769,7 @@ function makeUmi(){
       if (inWater && f.jerk > 0 && d < (nearLight ? 260 : 170) && q.gone <= 0 && Math.random() < (night === 'minato' ? .02 : .08)) q.want = 1;
       q.gone = Math.max(0, q.gone - dt);
       if (q.want && inWater){ const sp = 60; q.a = Math.atan2(dy, dx) + Math.PI; /* 腕を餌木に向けて寄る */ if (d > 12){ q.x += dx / d * sp * dt; q.y += dy / d * sp * dt; }
-        else if (f.jerk <= 0 && f.st !== 'atari'){ q.bite += dt; if (q.bite > (nearLight ? .25 : night === 'minato' ? 1.6 : .7)){ q.bite = 0; atari(q); } } }
+        else if (f.jerk <= 0 && f.st !== 'atari'){ q.bite += dt; if (q.bite > (nearLight ? .2 : night === 'minato' ? 1.1 : .5)){ q.bite = 0; atari(q); } } }
       else { q.want = 0; q.x += Math.cos(q.a) * 14 * dt; q.y += Math.sin(t * .7 + q.s * 9) * 6 * dt; if (q.x < g.px + 40) q.a = 0; if (q.x > W - 10) q.a = Math.PI; q.y = clamp(q.y, g.sy + 40, g.fy - 20); }
     });
     // 釣り
@@ -1681,18 +1786,18 @@ function makeUmi(){
     }
     if (f.st === 'atari'){ f.atari -= dt; if (f.atari <= 0){ f.st = 'sink'; ib.classList.remove('atari'); if (f.cand){ f.cand.want = 0; f.cand.gone = 3; f.cand.a = Math.PI * Math.random(); } setHint('……離れていった。'); } }
     if (f.st === 'fight'){
-      f.jetIn -= dt; if (f.jetIn <= 0 && f.jet <= 0){ f.jet = rnd(.5, .9); f.jetIn = rnd(1.2, 2.4); inks.push({x:f.lx + 20, y:f.ly, t:0}); setHint('イカが走った！ 巻くのを止める。'); }
-      if (f.jet > 0){ f.jet -= dt; f.lx = Math.min(g.far, f.lx + 60 * dt); f.ly = Math.min(g.fy - 10, f.ly + 25 * dt); f.stress += held.ib ? dt * 1.5 : -dt * .2; if (f.jet <= 0) setHint('いまだ、巻く。'); }
-      else { if (held.ib){ f.lx -= 75 * dt; f.ly -= 30 * dt; } f.stress = Math.max(0, f.stress - dt * .35); }
+      f.jetIn -= dt; if (f.jetIn <= 0 && f.jet <= 0){ f.jet = rnd(.4, .7); f.jetIn = rnd(2.2, 3.6); inks.push({x:f.lx + 20, y:f.ly, t:0}); ib.textContent = '離す！'; ib.classList.add('stop'); setHint('イカが走った！ 指を離す。'); }
+      if (f.jet > 0){ f.jet -= dt; f.lx = Math.min(g.far, f.lx + 60 * dt); f.ly = Math.min(g.fy - 10, f.ly + 25 * dt); f.stress += held.ib ? dt * .6 : -dt * .5; if (f.jet <= 0){ ib.textContent = '巻く（押しているあいだ）'; ib.classList.remove('stop'); setHint('いまだ、巻く。'); } }
+      else { if (held.ib){ f.lx -= 125 * dt; f.ly -= 50 * dt; } f.stress = Math.max(0, f.stress - dt * .5); }
       f.ly = Math.max(g.sy + 4, f.ly);
       im.innerHTML = `${f.count}<small>杯</small>　<span style="font-size:13px;color:${f.stress > .6 ? '#ED6D46' : 'var(--dim)'}">${'●'.repeat(Math.ceil(f.stress * 5)) || '○'}</span>`;
-      if (f.stress >= 1){ f.st = 'sink'; const q = f.hooked; f.hooked = null; q.gone = 4; q.want = 0; q.a = 0; q.x += 30; f.stress = 0; ib.textContent = 'しゃくる'; setHint('身切れ。逃げられた。'); inks.push({x:f.lx, y:f.ly, t:0}); }
-      if (f.lx < g.px + 24){ const q = f.hooked; f.hooked = null; squids.splice(squids.indexOf(q), 1); f.count++; f.st = 'ready'; f.stress = 0;
+      if (f.stress >= 1){ f.st = 'sink'; const q = f.hooked; f.hooked = null; q.gone = 4; q.want = 0; q.a = 0; q.x += 30; f.stress = 0; ib.textContent = 'しゃくる'; ib.classList.remove('stop'); setHint('身切れ。逃げられた。'); inks.push({x:f.lx, y:f.ly, t:0}); }
+      if (f.lx < g.px + 24){ const q = f.hooked; f.hooked = null; squids.splice(squids.indexOf(q), 1); f.count++; f.st = 'ready'; f.stress = 0; ib.classList.remove('stop');
         setHint(f.count === 1 ? 'ぬき上げた！ アオリイカ。' : 'また一杯。'); spawn(1, light.on ? light.x : null); ib.textContent = '投げる'; meter(); }
     }
   }
   function atari(q){
-    f.st = 'atari'; f.cand = q; f.atari = night === 'minato' ? .55 : .9; f.twitch = .5;
+    f.st = 'atari'; f.cand = q; f.atari = night === 'minato' ? 1.3 : 1.6; f.twitch = .5;
     ib.textContent = '合わせる！'; ib.classList.add('atari'); setHint(night === 'minato' ? '竿先が、かすかに……小さな魚信。' : '竿先が、ピクッ。');
   }
   const setHint = s => { ih.textContent = s; };
@@ -1701,7 +1806,7 @@ function makeUmi(){
   ib.onpress = () => {
     if (f.st === 'ready'){ f.st = 'charge'; f.pow = 0; f.powDir = 1; ib.textContent = '離して、投げる'; return; }
     if (f.st === 'sink' || f.st === 'bottom'){ f.jerk = .32; f.st = 'sink'; f.vy = -1; return; }
-    if (f.st === 'atari'){ ib.classList.remove('atari'); f.st = 'fight'; f.hooked = f.cand; f.stress = 0; f.jet = 0; f.jetIn = rnd(.8, 1.5); f.twitch = 0; ib.textContent = '巻く（押しているあいだ）'; setHint('乗った！ 押しているあいだ巻く。イカが走ったら離す。'); return; }
+    if (f.st === 'atari'){ ib.classList.remove('atari'); f.st = 'fight'; f.hooked = f.cand; f.stress = 0; f.jet = 0; f.jetIn = rnd(.7, 1.2); f.twitch = 0; ib.textContent = '巻く（押しているあいだ）'; setHint('乗った！ 押しているあいだ巻く。イカが走ったら離す。'); return; }
   };
   ib.onrelease = () => {
     if (f.st === 'charge'){ const g = G(); f.st = 'fly'; f.tries++;
@@ -1734,7 +1839,7 @@ function makeUmi(){
       it.textContent = o.title; setHint(o.hint); ib.textContent = '投げる'; ib.disabled = false; ib.hidden = false; f.st = 'ready'; f.tries = 0; ix.hidden = false; il.hidden = ir.hidden = true; meter(); sheet(true);
       const t0 = t;
       await wait(() => (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom') && o.until({count:f.count, secs:t - t0, tries:f.tries}));
-      sheet(false); ib.classList.remove('atari');
+      sheet(false); ib.classList.remove('atari', 'stop');
       f.st = 'idle'; f.hooked = null; squids = [];   // 釣りはここでおしまい（裏で動かさない）
       return f.count;
     },
@@ -2345,24 +2450,20 @@ const PARTS = {
     const got = r.gold > 0 ? await k.pick() : 0;
     total += got; return got;
   };
-  const g1 = await round(true);
+  const g1 = await round(true, '川の中を押して、スコップで砂を掘る（三杯）。大きな石を押すと、石を動かしてその下を掘る＝砂金が多い。');
   if (g1 > 0){
     await say('僕', '「これが砂金かー、それにしても小さいなあ」', true);
     await say('義男', '「こんなもんですよ、これが二百個位で一グラムなんですよ」', true);
     await say('僕', '「気が遠くなるなあ……」', true);
   } else await say('義男', '「最初はそんなもんすよ、兄貴」');
   await N('少しずつ場所を移動しながら日没まで作業を続けた。', true);
-  k.show('river'); k.setLight(2); $('#clock').textContent = '夕方';
-  await N(`ここまでで、瓶の砂金は${kan(Math.min(99, total)) || '零'}粒${total > 99 ? 'あまり' : ''}。`);
-  await round(false);
   k.show('river'); k.setLight(3); $('#clock').textContent = '日没';
-  await N('日が沈み、沢は暗くなった。');
+  await N(`瓶の砂金は${kan(Math.min(99, total)) || '零'}粒${total > 99 ? 'あまり' : ''}。日が沈み、沢は暗くなった。`);
 
   // 二日め：川を少しずつ登る
   k.show('river'); k.setLight(1); $('#clock').textContent = '翌日';
   await N('翌日から砂金採りが本格的に始まった。', true);
   await N('河原近くに車を停めて道なき道を分け入って砂金を採りながら川を少しずつ登って行った。', true);
-  await round(false, '川の中を押して掘る。大きな石を押すと、石を動かしてその下を掘る。');
   await N('川底の石を動かして底の砂を掘り起こすと砂金が多いことがわかった。', true);
   await say('義男', '「うおーっ！」', true);
   await N('少し離れた場所で作業をしていた義男が大声をあげた。', true);
@@ -2375,7 +2476,7 @@ const PARTS = {
   k.show('home'); $('#clock').textContent = '数日後'; $('#place').textContent = '三崎の家';
   await N('自宅に戻り数日間の成果である瓶詰めの砂金を陶器に乗せてバーナーで炙った。', true);
   await N('金は一六〇〇度まで温度が上がると溶け始めるらしいのだ。', true);
-  const grams = Math.min(15, Math.max(1, Math.round(total * 8 / 200) + 2));   // 遊んだ分を数日ぶんに＋義男の塊（石の下ばかり掘ると十グラム前後）
+  const grams = Math.min(15, Math.max(1, Math.round(total * 24 / 200) + 2));   // 遊んだ1回分を数日ぶんに＋義男の塊（石の下を掘ると十グラム前後）
   k.show('burner'); clear(); await k.burner(total);
   await N('顔をくっつけて見つめていると、いくつかの小さな砂金が陶器の上を滑るように動き出してひとつの塊になった。', true);
   await N(`僅か${kan(grams)}グラムほどだったけれど換金すると${kan(grams)}万円になるという。`, grams === 10);
@@ -2647,13 +2748,118 @@ $('#skip').onclick = e => { e.stopPropagation();
   SKIP.on = true; $('#skip').classList.add('on'); $('#skip').textContent = '■ やめる'; $('#skip').setAttribute('aria-pressed', 'true');
   step(); setTimeout(step, 80);   // いま待っている文も進める
 };
-$('#tomap').onclick = () => { location.href = location.pathname + location.search.replace(/[?&]ba=[^&]*/, ''); };
+$('#tomap').onclick = () => { if ($('#tomap').textContent === '棚') return reload(''); const q = location.search.replace(/[?&]ba=[^&]*/, ''); location.href = location.pathname + (q ? q : '?map'); };
 
-showMap();
+// ── あそびの棚（藤沢さん 11/14：いきなり遊べる・遊ぶことに特化・本文を縦書きで部分的に＋ページ数）──
+// 棚から入ると、台詞の場面は無し。遊ぶ前に本文の栞（a）、終わりに記録と次の場面の書き出しの栞（b）。
+// 栞の文は校了PDF（261013）の本文そのまま。p は印刷のページ（PDF は見開きなので、PDF の n 枚目＝p.2(n-1)〜2n-1）。
+// 「もう一回」「ほかのあそび」は読み込みなおす（?q=id）。ゲームの部品を作りなおすたびに指の受け口が重ならないように。
+const NEKO_ICON = `<g transform="translate(-11 9) scale(1.6)">${NEKO}</g>`;
+const CHASE_ICON = `<g transform="translate(4 0) scale(.8)">${ICONS.car}</g>` + `<path d="M-20 -4 H-14 M-21 2 H-15 M-20 8 H-14" stroke="${SHU}" stroke-width="1.6" stroke-linecap="round"/>`;
+const GAMES = [
+  {id:'ika', name:'夜のイカ釣り', how:'投げて、しゃくって、巻く', icon:ICONS.ika, place:'城ヶ島・真夜中',
+   a:{p:'p.58', t:['ある夜、夜釣りの仲間たち数人で城ヶ島で沖に向かって並んでイカ釣りをしていた。', '岸壁から二十メートル程先に海底でチカッと光るものがあり、その周辺に仕掛けを投げ込むと面白いようにイカがつれた。']},
+   b:{p:'p.58', t:['夜明け近くになってその光がゆっくりと回転を始めた。', '「なななんだ？」'], more:'海の底の光は、このあと……'},
+   play: async () => {
+     const u = makeUmi(); u.open('jogashima'); clear(); const t0 = performance.now();
+     const c = await u.fish({title:'光をめがけて投げる', hint:'海底の光のあたりに投げる（強さの棒の白い印）。光のそばは、すぐに乗る。', light:true, squids:2, until:s => s.count >= 5 || s.secs > 100});
+     const secs = Math.round((performance.now() - t0) / 1000); u.close();
+     return {big:c, unit:'杯', sub:c >= 5 ? `五杯、${secs}秒で釣りあげた。` : c ? 'アオリイカが、クーラーに。' : '今夜は、乗らなかった。', score:c * 1000 - secs, rec:`${c}杯`};
+   }},
+  {id:'koi', name:'鯉の餌やり', how:'七匹に、まんべんなく', icon:ICONS.koi, place:'鎌倉山・御代川邸',
+   a:{p:'p.20', t:['早朝に資材置き場の冷蔵庫の中から練り餌をバケツに移して、手のひらで団子状に丸めて池のほとりから一匹一五〇万円の鯉にまんべんなく食べさせるのだ。']},
+   b:{p:'p.21', t:['僕は御代川会長に雇われているのではなくこの鯉たちに雇われていると思った。']},
+   play: async () => {
+     await scene('koi', false); const k = await koiGame();
+     const n = k.fed.filter(x => x > 0).length, spread = Math.max(...k.fed) - Math.min(...k.fed);
+     return {big:n, unit:'匹 ／ 七匹が食べた', sub:k.even ? 'どの鯉も、ちゃんと食べた。' : k.goldHog ? '金色の鯉ばかりが、よく食べた。' : 'すこし、かたよった。', score:n * 100 - spread, rec:`${n}匹`};
+   }},
+  {id:'oppama', name:'車を指定の場所へ', how:'バックは禁止', icon:ICONS.car, place:'追浜・車両集積所',
+   a:{p:'p.10', t:['真冬の追浜海岸には横殴りの粉雪が舞っていた。', '社員さんから紙切れを渡された。そこには今から自分が運転する車両の位置と、それを移動させる場所の番号が記入されていた。']},
+   b:{p:'p.12', t:['日が暮れて集積所全体に明かりが灯ってもまだ車両移動の仕事は続いた。']},
+   play: async () => {
+     const y = makeYard(); y.open(); clear(); let n = 0, ok = false;
+     for (; n < 3; n++){ const r = await y.drive(n); if (r.ok){ ok = true; break; } if (n < 2){ clear(); await y.reset(); } }
+     y.close();
+     return ok ? {big:n + 1, unit:'台目で、停めた', sub:n ? '今度は間違えないで停められた。' : '一台目で、ミッション完了。', score:10 - n, rec:`${n + 1}台目`}
+               : {big:'×', unit:'', sub:'三台とも、停められなかった。', score:0, rec:''};
+   }},
+  {id:'chase', name:'ベントレーで逃げる', how:'黒いセダンを、まく', icon:CHASE_ICON, place:'三崎・商店街から',
+   a:{p:'p.96', t:['店の戸締まりをして急いでベントレーに乗り込むと商店街の入り口付近に停まっていた黒いセダンも動き始めた。', '「あの車、六本木からずっと後ろを走っていました」']},
+   b:{p:'p.99', t:['漁船は白波をあげてフルスロットルで港を離れた。', '追って来た黒いセダンの男たちは堤防に立っていた。']},
+   play: async () => {
+     const c = makeChase(); c.open(); c.reset(); clear();
+     const r = await c.drive(); c.show('run'); await c.run(); c.show('boat'); await c.boat(); c.close();
+     return {big:r.catches, unit:'回、追いつかれた', sub:r.catches ? `こすったのは${r.bumps}回。` : '一度も、追いつかれなかった。', score:-(r.catches * 100 + r.bumps), rec:`追いつかれ${r.catches}回`};
+   }},
+  {id:'sakin', name:'砂金採り', how:'掘る・ゆする・回す・拾う', icon:ICONS.kin, place:'大楠山の沢',
+   a:{p:'p.138', t:['スコップで川砂を掘って、畳一畳ほどのフルイ網に入れて膝までの深さの川に入って二人で両側を抱えてフルイ始めた。']},
+   b:{p:'p.139', t:['川底の石を動かして底の砂を掘り起こすと砂金が多いことがわかった。'], more:'義男のパンニング皿の底には……'},
+   play: async () => {
+     const k = makeKawa(); k.open('river'); k.show('river'); k.setLight(0); clear();
+     let g = await k.dig('川の中を押して、スコップで砂を掘る（三杯）。大きな石を押すと、石を動かしてその下を掘る＝砂金が多い。');
+     g = await k.furui(g); k.show('pan');
+     const r = await k.pan(g); $('#pan').classList.remove('on');
+     const got = r.gold > 0 ? await k.pick() : 0; k.close(); $('#box').style.visibility = '';
+     return {big:got, unit:'粒', sub:got ? 'キラッと光る粒が、瓶のなかに。' : '底には、なにも残らなかった。', score:got, rec:`${got}粒`};
+   }},
+  {id:'cafe', name:'コーヒーを淹れる', how:'挽く・蒸らす・注ぐ', icon:ICONS.cup, place:'黄色いテントの喫茶店',
+   a:{p:'p.54', t:['お湯を少しだけ入れて四十秒蒸らした。', 'そしてお湯を一定の速度で中央に垂らした。']},
+   b:{p:'p.54', t:['窓際の席で外を眺めていたご夫婦はコーヒーカップを手にとって薫りをかいで口に含んだ瞬間に驚いたような表情で見つめあった。'], more:'ご夫婦のひとことは……'},
+   play: async () => {
+     await scene('hiru', false); const s = await brew();
+     return {big:s, unit:'／ 4', sub:['……', 'うすい。', 'まずまず。', '悪くない。', '香りが、立った。'][s], score:s, rec:`${s} ／ 4`};
+   }},
+  {id:'neko', name:'夜の路地で、おにゃんどん', how:'紙皿に盛って、なでる', icon:NEKO_ICON, place:'三崎・銀座通り',
+   a:{p:'p.47', t:['ゴミ箱の蓋を開けて生ごみを捨てようとしたら灯りの消えた路地から声が聞こえた。', '「なにかたべるものはありませんか」']},
+   b:{p:'p.50〜51', t:['「あたまをなでてもらったり、あごをなでてもらったり、ひざにのせてもらったりするとしあわせです」', 'おまえらゴロゴロいうもんなあ。']},
+   play: async () => {
+     await scene('yoru', false); clear(); await feed();
+     clear(); $('#txt').textContent = '（絵の上をなでる）'; await pet(); clear();
+     return {big:'ゴロゴロ', unit:'', sub:'おにゃんどんが、しあわせそうにしている。', score:null, rec:''};
+   }},
+];
+const BEST_KEY = 'yuhi-game-best';
+const bests = (() => { try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch (e) { return {}; } })();
+const tileIcon = g => `<svg viewBox="-26 -26 52 52" aria-hidden="true"><circle r="23" fill="${KAMI}" stroke="${INK}" stroke-width="1.4"/>${g.icon}</svg>`;
+const shioriHTML = s => s.t.map(l => `<p>${l}</p>`).join('') + `<span class="pg">${s.p}</span><span class="from">『夕日の歌』</span>`;
+function showShelf(){
+  $('#start').classList.add('hide'); $('#tomap').hidden = true; $('#skip').hidden = true;
+  $('#tiles').innerHTML = GAMES.map(g => `<button class="tile" type="button" data-q="${g.id}">${tileIcon(g)}<b>${g.name}</b><small>${g.how}</small><span class="best">${bests[g.id] ? 'いちばん ' + bests[g.id].rec : ''}</span></button>`).join('');
+  $('#tiles').querySelectorAll('.tile').forEach(b => b.onclick = () => playQuick(b.dataset.q));
+  $('#pic').src = 'assets/img007.jpg'; $('#bg').style.backgroundImage = 'url(assets/img007.jpg)'; $('#tint').className = 'yu';
+  $('#shelf').classList.remove('hide');
+}
+const reload = q => { location.href = location.pathname + (q ? '?q=' + q : ''); };
+async function playQuick(id){
+  const g = GAMES.find(x => x.id === id); if (!g) return showShelf();
+  $('#shelf').classList.add('hide'); $('#start').classList.add('hide');
+  $('#tomap').hidden = false; $('#tomap').textContent = '棚'; $('#skip').hidden = true; $('#place').textContent = g.place; $('#clock').textContent = '';
+  // 遊ぶ前：本文の栞
+  $('#shin').textContent = g.name; $('#shis').innerHTML = shioriHTML(g.a); $('#shi').classList.remove('hide');
+  await new Promise(r => { $('#shigo').onclick = r; }); $('#shi').classList.add('hide'); await sleep(300);
+  const r = await g.play(); clear();
+  // 記録（いちばん良かった回は、その人の端末の中だけに）
+  let best = bests[id], isNew = false;
+  if (r.score !== null && (!best || r.score > best.score)){ isNew = !!r.rec; best = bests[id] = {score:r.score, rec:r.rec}; try { localStorage.setItem(BEST_KEY, JSON.stringify(bests)); } catch (e) {} }
+  $('#rt').textContent = g.name; $('#rbig').innerHTML = `${r.big}<small>${r.unit}</small>`; $('#rsub').textContent = r.sub;
+  $('#rbest').textContent = r.score === null ? '' : isNew ? 'いちばんの記録！' : best && best.rec ? `いちばん ${best.rec}` : '';
+  $('#rshi').innerHTML = shioriHTML(g.b);
+  $('#rtsz').innerHTML = `${g.b.more ? g.b.more + '<br>' : ''}つづきは本で。<a href="https://kajimachiyon.com/" target="_blank" rel="noopener">『夕日の歌』のこと</a>`;
+  $('#ragain').onclick = () => reload(id); $('#rshelf').onclick = () => reload('');
+  $('#res').classList.remove('hide');
+}
+$('#tomap2').onclick = () => { $('#shelf').classList.add('hide'); showMap(); };
+$('#toshelf').onclick = () => reload('');
+
 // ?ba=koi / asa / hiru / yu / yoru で地図をとばし、その場面から通しで始める（確認用）。?ba=oppama は追浜だけ
-const baKey = new URLSearchParams(location.search).get('ba'), ba = ORDER.indexOf(baKey);
-if (['oppama', 'sakin', 'ika', 'chase'].includes(baKey)) playOne(baKey);
-else if (ba >= 0){ $('#start').classList.add('hide'); $('#tomap').hidden = false; $('#skip').hidden = false; day(ba); }
+// ?q=ika などで、棚のそのゲームから（「もう一回」もこれ）。?map / ?map=rosen は地図から。なにも無ければ、あそびの棚
+const QS = new URLSearchParams(location.search), baKey = QS.get('ba'), ba = ORDER.indexOf(baKey);
+if (['oppama', 'sakin', 'ika', 'chase'].includes(baKey)){ showMap(); playOne(baKey); }
+else if (ba >= 0){ showMap(); $('#start').classList.add('hide'); $('#tomap').hidden = false; $('#skip').hidden = false; day(ba); }
+else if (QS.has('q')) playQuick(QS.get('q'));
+else if (QS.has('map')) showMap();
+else showShelf();
 })();
 </script>
 </body>
