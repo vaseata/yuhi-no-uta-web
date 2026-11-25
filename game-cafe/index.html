@@ -1213,6 +1213,9 @@ function makeYard(){
       if (!joy.on){   // 説明は2行（1行だと画面からはみ出した。オーナー 2026-11-19）
         ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(239,232,218,.75)';
         const tx0 = bx + JR + 10, tw = W - tx0 - 8;
+        // 白い車や路面の字の上でも読めるように、字の下に暗い敷き（2026-11-26）
+        const pw = Math.min(tw, Math.max(ctx.measureText('指を置いて、行く向きへ倒す').width, ctx.measureText('（手前に倒すとブレーキ）').width)) + 12;
+        ctx.fillStyle = 'rgba(14,13,12,.72)'; ctx.fillRect(tx0 - 6, by - 21, pw, 42); ctx.fillStyle = 'rgba(239,232,218,.92)';
         ctx.fillText('指を置いて、行く向きへ倒す', tx0, by - 8, tw); ctx.fillText('（手前に倒すとブレーキ）', tx0, by + 10, tw);
       }
     }
