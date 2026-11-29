@@ -1759,6 +1759,12 @@ function makeUmi(){
   const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:34, back:14}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:26, back:14},
     gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:45, back:8}};   // 外道は小さいので、イカの半分ほどで上がる
   let squids = [], inks = [], splash = [], glows = [], fauna = [], drawingHooked = false;
+  // 不思議なこと（11/29 矢貫「餌を垂れているとランダムで、城ヶ島にUFOらしき光が飛んできたり、小説の不思議な現象を」）。本文 p.57〜58 あたり
+  let mys = null;
+  const MYS = {
+    ufo:{dur:4.2, t:['赤い大きな発光体が、糸を引きながら城ヶ島の先に消えた。'], after:['気象庁に問い合わせると「それは火球ですね」と軽く言われた。「かきゅう？…」']},
+    chika:{dur:1.6, t:['海底で、チカッと光るものがあった。']},
+    kage:{dur:4, t:['足元で大きな影が横切った。なんだ？なんだ？今のは。']}};
   // 魚影（11/29 矢貫「イカ以外に魚、タコなども」）：ネンブツダイの群れ・フグ・タコ（底を這う）・ゴンズイの群れ（底）・ダツ（表層）。
   //   餌木の近くにいる魚ほど外道として掛かりやすい（見えている魚影と、掛かる物をつなぐ）
   // 深さは海の深さの割合（dy：0＝水面・1＝海底）で持つ（始まった瞬間は画面の高さが決まっていないため）
@@ -1829,6 +1835,12 @@ function makeUmi(){
     ctx.lineTo(W, g.sy); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = full ? 'rgba(243,236,216,.28)' : 'rgba(200,210,230,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(W * .38, g.sy);
     [[.44, 7], [.5, 12], [.57, 16], [.64, 13], [.7, 18], [.78, 15], [.85, 19], [.92, 12], [.98, 9], [1.02, 4]].forEach(([k, h]) => ctx.lineTo(W * k, g.sy - h)); ctx.stroke();
+    if (mys && mys.k === 'ufo'){   // 赤い大きな発光体が、糸を引きながら城ヶ島の先へ
+      const k = Math.min(1, mys.t / 3.4), ux = W * .05 + (W * .92 - W * .05) * k, uy = g.sy * .5 + (g.sy - 14 - g.sy * .5) * (k * k);   /* 文字の箱より下の空を通る */
+      mys.trail.push({x:ux, y:uy}); if (mys.trail.length > 70) mys.trail.shift();
+      ctx.strokeStyle = 'rgba(255,170,120,.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); mys.trail.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+      if (k < 1){ const ug = ctx.createRadialGradient(ux, uy, 1, ux, uy, 22); ug.addColorStop(0, 'rgba(255,220,180,1)'); ug.addColorStop(.3, 'rgba(240,90,60,.8)'); ug.addColorStop(1, 'rgba(240,90,60,0)');
+        ctx.fillStyle = ug; ctx.beginPath(); ctx.arc(ux, uy, 22, 0, 7); ctx.fill(); } }
     const lhx = W * .43, lhy = g.sy - 11; ctx.fillStyle = 'rgba(14,18,26,.95)'; ctx.fillRect(lhx - 1.5, lhy, 3, 8);
     const beam = Math.max(0, Math.sin(t * 1.6)); ctx.fillStyle = `rgba(255,240,190,${.35 + beam * .65})`; ctx.beginPath(); ctx.arc(lhx, lhy, 1.8 + beam * 1.4, 0, 7); ctx.fill();
     if (beam > .7){ ctx.fillStyle = `rgba(255,240,190,${(beam - .7) * .5})`; ctx.beginPath(); ctx.moveTo(lhx, lhy); ctx.lineTo(lhx - 60, lhy - 6); ctx.lineTo(lhx - 60, lhy + 4); ctx.fill(); }
@@ -2072,6 +2084,13 @@ function makeUmi(){
       ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(242,201,74,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(light.x, g.sy + 4, 46, 12, 0, 0, 7); ctx.stroke(); ctx.restore();
       ctx.strokeStyle = 'rgba(242,201,74,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(light.x, g.sy + 16); ctx.lineTo(light.x, light.y - 8); ctx.stroke();
       chip(ctx, light.x, g.sy - 34, 'ここに投げて底へ', {dpr:DPR, w:W, col:PAL.kin}); }
+    if (mys && mys.k === 'chika' && light.on){ const a = Math.sin(Math.min(1, mys.t / MYS.chika.dur) * Math.PI);
+      const cg = ctx.createRadialGradient(light.x, light.y, 2, light.x, light.y, 140); cg.addColorStop(0, `rgba(255,250,220,${.9 * a})`); cg.addColorStop(1, 'rgba(255,250,220,0)');
+      ctx.fillStyle = cg; ctx.fillRect(light.x - 150, light.y - 150, 300, 300);
+      ctx.strokeStyle = `rgba(255,240,200,${.7 * a})`; ctx.lineWidth = 1.6; for (let i = 0; i < 4; i++){ const r0 = 16 + i * 6, a0 = t * 6 + i * 1.7; ctx.beginPath(); ctx.ellipse(light.x, light.y, r0, r0 * .35, 0, a0, a0 + 1.8); ctx.stroke(); } }
+    if (mys && mys.k === 'kage'){ const k = mys.t / MYS.kage.dur, kx = W + 80 - (W + 200) * k, ky = g.sy + 34 + Math.sin(mys.t * 2) * 4;   // 畳一畳ほどの黒い影が、足元を右から左へ
+      ctx.fillStyle = 'rgba(2,4,8,.7)'; ctx.beginPath(); ctx.ellipse(kx, ky, 62, 22, Math.sin(mys.t) * .1, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(kx + 62, ky, 18, 8, 0, 0, 7); ctx.fill();
+      if (Math.random() < .3) glow(kx + rnd(-40, 40), g.sy + 4, 1, 4); }
     fauna.forEach(z => { ctx.save(); ctx.globalAlpha = .78; ctx.translate(z.x, fy_(z)); ctx.scale(.85, .85);
       const ang = z.crawl ? 0 : z.k === 'フグ' ? (z.dir > 0 ? Math.PI : 0) : (z.dir > 0 ? 0 : Math.PI);   // フグは尾が＋x、ほかの魚は頭が＋x
       drawGedo(z.k, 0, 0, ang); ctx.restore(); });
@@ -2245,6 +2264,10 @@ function makeUmi(){
     if (f.o.big && f.st !== 'intro' && f.st !== 'idle' && !squids.some(q => q.kind === 'big')){ f.bigIn -= dt; if (f.bigIn <= 0){ spawnBig(); f.bigIn = rnd(28, 40); } }
     inks.forEach(k => k.t += dt * .6); inks = inks.filter(k => k.t < 1);
     glows.forEach(p => p.t += dt); glows = glows.filter(p => p.t < p.life);
+    if (f.goal && !mys && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom')){ f.mysIn -= dt;
+      if (f.mysIn <= 0){ const ks = Object.keys(MYS).filter(k => k !== f.mysLast), k = ks[Math.floor(Math.random() * ks.length)];
+        mys = {k, t:0, trail:[]}; f.mysLast = k; f.mysIn = rnd(25, 45); if (typeof rpgSay === 'function') rpgSay({t:MYS[k].t, p:''}); } }
+    if (mys){ mys.t += dt; if (mys.t > MYS[mys.k].dur){ const a = MYS[mys.k].after; mys = null; if (a && typeof rpgSay === 'function') rpgSay({t:a, p:''}); } }
     fauna.forEach(z => { z.ph += dt;
       if (z.ball != null){ z.x += Math.cos(z.ph * 2) * 10 * dt; z.dy += Math.sin(z.ph * 2.6) * .015 * dt; z.x += (z.ball - z.x) * .5 * dt; return; }   // ゴンズイ玉
       z.x += z.dir * z.sp * dt; if (!z.crawl) z.dy += Math.sin(z.ph * 1.3) * .012 * dt;
@@ -2454,6 +2477,7 @@ function makeUmi(){
     // 釣る。until() が true になったら（いまイカと格闘していなければ）終わる
     async fish(o){
       f.tight = 0; f.bigCaught = false; f.widowSeen = false;
+      f.mysIn = rnd(14, 24); f.mysLast = null; mys = null;
       pickSea(Object.assign({}, o.sea, window.__umi && window.__umi.forceSea)); f.stopAt = rnd(40, 60); f.wasStop = false;   // forceSea は確認用（?dbg）
       const g = G(); squids = []; spawn(o.squids || 3);
       if (o.light){ light.on = true; light.stage = 0; light.spin = 0; light.x = g.px + (g.far - g.px) * .58; light.y = g.fy - 6; spawn(3, light.x); }
