@@ -2241,7 +2241,7 @@ function makeUmi(){
     const fitText = (txt, px, yy, col) => { let sz = px; ctx.font = `${sz}px "DotGothic16",sans-serif`; while (sz > 10 && ctx.measureText(txt).width > cw - 28){ sz -= 1; ctx.font = `${sz}px "DotGothic16",sans-serif`; } ctx.fillStyle = col; ctx.fillText(txt, 0, yy); };
     const ex = Math.max(0, (c.note || []).filter(Boolean).length - 1) * 18;
     fitText(c.sub || '', 15, big ? 24 : ch / 2 - 52 - ex, '#24201c');
-    (c.note || []).forEach((l, i) => fitText(l, 13, (big ? 50 : ch / 2 - 28 - ex) + i * 18, '#6a6258'));
+    (c.note || []).filter(Boolean).forEach((l, i) => fitText(l, 13, (big ? 50 : ch / 2 - 28 - ex) + i * 18, '#6a6258'));
     ctx.restore();
     if (c.tap && c.t > .8) chip(ctx, cx, cy + ch / 2 - 26, 'つぎへ', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
     // 自動で閉じる札は、閉じるまでの細い線（待てば次へ）
@@ -2261,7 +2261,7 @@ function makeUmi(){
     if (f.o.finale) f.clearedOnce = true;   // 一晩め（三崎港）は今まで通り、すぐ物語へ
     f.endSecs = Math.round(t - f.t0); f.st = 'end'; held.ib = false; f.flash = 0;
     const ok = f.count >= f.goal, cols = [PAL.shu, PAL.kin, '#efe8da', '#6faa6f', '#8cc8e6']; SFX.play(ok ? 'clear' : 'end');
-    f.card = ok ? {kind:'clear', t:0, tap:true, title:`${f.goal}杯、達成！`, sub:`アオリイカ ${f.count}杯 釣りあげた`, note:[`緩めずに寄せた ${Math.min(f.count, f.tight || 0)}杯`, f.o.finale ? '海の底の光が、気になる…' : '面白いようにイカがつれた。'],
+    f.card = ok ? {kind:'clear', t:0, tap:true, title:`${f.goal}杯、達成！`, sub:`アオリイカ ${f.count}杯 釣りあげた`, note:[Math.min(f.count, f.tight || 0) ? `緩めずに寄せた ${Math.min(f.count, f.tight || 0)}杯` : '', f.o.finale ? '海の底の光が、気になる…' : '面白いようにイカがつれた。'],
         conf:Array.from({length:46}, (_, i) => ({x:rnd(0, W), y:rnd(-vh * .5, 0), vx:rnd(-30, 30), vy:rnd(20, 90), r:rnd(0, 6), vr:rnd(-6, 6), c:cols[i % 5]}))}
       : {kind:'timeup', t:0, tap:true, title:'時間切れ', sub:f.count ? `アオリイカ ${f.count}杯 釣りあげた` : '今夜は、乗らなかった', note:['光のそばに投げて、緑の張りで寄せる'], conf:[]};
   }
@@ -4481,15 +4481,21 @@ function makeCycle(){
     else { nori.look -= dt; nori.x += (0 - nori.x) * dt * 2; if (nori.look <= 0) nori.phone = true; }
     // 信号：黄 → 赤で、典子は止まる線の手前で止まる。青になっても、スマホを見ていると気づかない
     SIG.forEach(sg => {
-      if (sg.sch && !sg.done && sg.st === 'g' && me.z > sg.s - 62){ sg.st = 'y'; sg.T = 2.5; }
+      if (sg.sch && !sg.done && sg.st === 'g' && me.z > sg.s - 62){ sg.st = 'y'; sg.T = 3; }
+      if (sg.st === 'r' && !sg.ext && nori.v < .4 && Math.abs(sg.s - 1.2 - nori.z) < 2.5){ sg.ext = true; sg.T = Math.max(sg.T, 7.5); }   // 典子が止まってから、少なくとも7秒半は赤
       if (sg.st !== 'g'){ sg.T -= dt; if (sg.T <= 0){ if (sg.st === 'y'){ sg.st = 'r'; sg.T = 9.5; } else { sg.st = 'g'; sg.done = true; sg.go = t + (nori.phone ? 3.2 : .5); } } }
       const dn = sg.s - 1.2 - nori.z;
-      if (dn > -.5 && dn < 30){ if (sg.st !== 'g') vt = Math.min(vt, Math.sqrt(Math.max(0, 2 * 2.6 * Math.max(0, dn)))); else if (sg.go > t && dn < 1.5) vt = 0; }
+      // 黄で止まれる所にいれば止まる（止まれないほど近ければ通る）。赤では必ず止まる線の手前で止まる（11/30 前は勢いで通り過ぎていた）
+      if (sg.st === 'g') sg.hold = false;
+      else if (dn > -.3 && dn < 40 && (sg.hold || sg.st === 'r' || dn > nori.v * nori.v / 9)) sg.hold = true;
+      if (sg.hold){ const lim = Math.sqrt(2 * 3 * Math.max(0, dn)); vt = Math.min(vt, lim); nori.v = Math.min(nori.v, lim + .2); if (dn < .05) nori.v = 0; }
+      else if (sg.st === 'g' && sg.go > t && dn > -.5 && dn < 1.5) vt = 0;
       if (sg.st === 'r' && !sg.ran && me.z > sg.s && me.z < sg.s + 3){ sg.ran = true; st.shingo++; say('信号無視！ 赤は止まる', 2); }
     });
     if (!st.started) vt = 0;   // 典子は、僕がこぎだすまで待っている
     if (nori.z > END - 4){ vt = Math.min(vt, Math.max(0, (END + 5 - nori.z) * 1.2)); nori.phone = false; }   // 公園の入口で止まる
     nori.v += (vt - nori.v) * dt * (vt < nori.v ? 2.2 : 1.1); nori.z += Math.max(0, nori.v) * dt; nori.ph += nori.v * dt * 1.1;
+    SIG.forEach(sg => { if (sg.hold && nori.z > sg.s - 1.2) nori.z = sg.s - 1.2; });
     if (nori.v < .3) nori.x *= Math.pow(.3, dt);
     // 危ない：道の端（縁石・ガードレール）と、車道へふらつく
     if (Math.abs(nori.x) > .72 && nori.v > 1){ nori.dang += dt; if (nori.dang > 2.2){ st.hiyari++; nori.dang = -1.5; nori.x *= .5; nori.wob = 0;
@@ -4526,7 +4532,7 @@ function makeCycle(){
         // 追い抜き（11/30 矢貫「対向車がない時は、自転車と一定の距離を取るように避けて追い抜く」）：
         //   前の自転車（僕・典子）に近づいたら、対向車が来ていなければ道のまん中まで出て（自転車から約2m）抜く。来ていれば自転車のうしろで待つ
         let vt = Math.max(me.v + 5.5, 12);
-        SIG.forEach(g => { const dd = g.s - 3 - c.s; if (g.st !== 'g' && dd > -1 && dd < 30) vt = Math.min(vt, Math.sqrt(Math.max(0, 2 * 4 * dd))); });
+        SIG.forEach(g => { const dd = g.s - 3 - c.s; if (g.st !== 'g' && dd > -1 && dd < 40){ const lim = Math.sqrt(Math.max(0, 2 * 4 * dd)); vt = Math.min(vt, lim); c.v = Math.min(c.v, lim + .3); if (dd < .1) c.v = 0; } });
         const bikes = [[me.z, me.v], [nori.z, nori.v]].concat(cars.filter(o => o.bus && o.bst === 'stop' && o !== c).map(o => [o.s - 4, 0])).filter(b => b[0] - c.s > -6 && b[0] - c.s < 28);
         const opp = cars.some(o => o.dir < 0 && o.s > c.s - 6 && o.s < c.s + 75)
           || at(c.s).g.br || at(c.s + 20).g.br || SIG.some(g => g.s - c.s > -8 && g.s - c.s < 38);   // 追い越してはいけない所（黄色い線・信号と横断歩道の手前）
@@ -4738,8 +4744,8 @@ function makeCycle(){
     const stop = nori.v < .3, lean = stop ? -.06 : (nori.phone ? Math.sin(t * 3) * .05 + nori.x * .08 : 0);
     ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(px, px);
     const ph = nori.ph, cy = -30;
-    const pedL = [-11, cy + 16 * Math.sin(ph)], pedR = [11, cy - 16 * Math.sin(ph)];
-    const footL = stop ? [-27, 0] : pedL, footR = stop ? [11, cy - 4] : pedR;
+    const pedL = [-8, cy + 15 * Math.sin(ph)], pedR = [8, cy - 15 * Math.sin(ph)];
+    const footL = stop ? [-19, 0] : pedL, footR = stop ? [8, cy - 4] : pedR;
     // 前かごと、ハンドルの端（からだの向こう）
     F2('#73777b', -21, -120, 42, 13, 3); F2('#8b8f93', -31, -113, 62, 4, 2); F2('#141210', -35, -115, 8, 8, 3); F2('#141210', 27, -115, 8, 8, 3);
     // うしろの車輪・泥よけ・荷台・反射板
@@ -4749,32 +4755,33 @@ function makeCycle(){
     F2('#ED6D46', -2.4, -96, 4.8, 30, 2);                     // 立ての管（赤いフレーム）
     PG('#ED6D46', [[-2, -70], [-9, -36], [-6, -35], [1, -68]]); PG('#ED6D46', [[2, -70], [9, -36], [6, -35], [-1, -68]]);
     // 脚（ペダルをこぐ・信号では左足をつく）
-    const leg = (hipX, foot, c1, s) => { const hip = [hipX, -96], kn = [hipX + s * 6 + (foot[0] - hipX) * .3, (hip[1] + foot[1]) / 2 - 10 + (stop && s < 0 ? 8 : 0)];
-      const th = (p, q, w) => { const dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1, nx = -dy / n * w, ny = dx / n * w; PG(c1, [[p[0] + nx, p[1] + ny], [q[0] + nx, q[1] + ny], [q[0] - nx, q[1] - ny], [p[0] - nx, p[1] - ny]]); };
-      th(hip, kn, 5.5); th(kn, foot, 4.6); F2('#efe8da', foot[0] - 5, foot[1] - 4, 10, 6, 3); };
+    //   うしろから見ると、膝はペダルの真上をまっすぐ上下する（外へ開かない）。太ももから足首へ細くなる脚
+    const leg = (hipX, foot, c1, s) => { const hip = [hipX, -97], kn = [hipX + (foot[0] - hipX) * .45 - s * .6, hip[1] + (foot[1] - hip[1]) * .46];
+      const th = (p, q, w1, w2) => { const dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1, ux = -dy / n, uy = dx / n; PG(c1, [[p[0] + ux * w1, p[1] + uy * w1], [q[0] + ux * w2, q[1] + uy * w2], [q[0] - ux * w2, q[1] - uy * w2], [p[0] - ux * w1, p[1] - uy * w1]]); };
+      th(hip, kn, 4.6, 3.4); th(kn, foot, 3.3, 2.2); F2('#efe8da', foot[0] - 3.5, foot[1] - 3.5, 7, 5, 2.5); };
     // 服は挿絵 img031 のとおり：黒っぽいレギンス・白い靴・白い半袖・黒いリュック・ポニーテール（11/30 矢貫「典子の衣装は挿絵に寄せて」）
     const back = Math.sin(ph) > 0;   // うしろへ下がっている脚を先に
     const LEG = '#24201c';
-    if (back){ leg(-7, footL, LEG, -1); } else leg(7, footR, LEG, 1);
+    if (back){ leg(-5, footL, LEG, -1); } else leg(5, footR, LEG, 1);
     F2('#141210', -9, -100, 18, 6, 3);                       // サドル
-    if (back) leg(7, footR, LEG, 1); else leg(-7, footL, LEG, -1);
-    const bend = nori.phone ? 4 : 0;
+    if (back) leg(5, footR, LEG, 1); else leg(-5, footL, LEG, -1);
+    const bend = nori.phone ? 2 : 0;   // 背すじは伸びたまま（11/30 矢貫「姿勢良く」）
     // 腕（はだ）：前のハンドルへ。スマホを見ているときは、右手を顔の前へ
     const arm = (p, q, w, c) => { const dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1, nx = -dy / n * w, ny = dx / n * w; PG(c, [[p[0] + nx, p[1] + ny], [q[0] + nx, q[1] + ny], [q[0] - nx, q[1] - ny], [p[0] - nx, p[1] - ny]]); };
-    arm([-18, -136 + bend], [-30, -114], 3.6, '#c9b48f');
-    if (nori.phone){ arm([18, -136 + bend], [12, -128], 3.6, '#c9b48f'); F2('#c9b48f', 8, -134, 7, 7, 3); F2('#efe8da', 11, -148, 4, 13, 1); }
-    else arm([18, -136], [30, -114], 3.6, '#c9b48f');
+    arm([-16, -137 + bend], [-29, -114], 3, '#c9b48f');
+    if (nori.phone){ arm([16, -137 + bend], [12, -128], 3, '#c9b48f'); F2('#c9b48f', 8, -134, 7, 7, 3); F2('#efe8da', 11, -148, 4, 13, 1); }
+    else arm([16, -137], [29, -114], 3, '#c9b48f');
     F2('#c9b48f', -34, -117, 7, 7, 3); if (!nori.phone) F2('#c9b48f', 27, -117, 7, 7, 3);
     // 白い半袖のTシャツ（うつむくと背中が丸くなる）
-    PG('#efe8da', [[-19, -147 + bend], [19, -147 + bend], [24, -134 + bend], [17, -130 + bend], [18, -104], [-18, -104], [-17, -130 + bend], [-24, -134 + bend]]);
-    PG('#d8d0c0', [[-18, -104], [18, -104], [18.5, -100], [-18.5, -100]]);   // すそ
+    PG('#efe8da', [[-17, -148 + bend], [17, -148 + bend], [22, -136 + bend], [15.5, -132 + bend], [13.5, -116], [15.5, -103], [-15.5, -103], [-13.5, -116], [-15.5, -132 + bend], [-22, -136 + bend]]);
+    PG('#d8d0c0', [[-15.5, -103], [15.5, -103], [16, -99.5], [-16, -99.5]]);   // すそ
     // 黒いリュックと肩ひも
-    F2('#24201c', -16.5, -146 + bend, 5, 14, 2); F2('#24201c', 11.5, -146 + bend, 5, 14, 2);
-    F2('#141210', -14, -144 + bend, 28, 34, 9); F2('#24201c', -10, -124 + bend, 20, 12, 4); F2('#3a342d', -6, -139 + bend, 12, 2.5, 1);
+    F2('#24201c', -14.5, -147 + bend, 4.5, 14, 2); F2('#24201c', 10, -147 + bend, 4.5, 14, 2);
+    F2('#141210', -12.5, -145 + bend, 25, 32, 9); F2('#24201c', -9, -126 + bend, 18, 11, 4); F2('#3a342d', -6, -139 + bend, 12, 2.5, 1);
     // 頭と髪（ポニーテール。こぐと左右にゆれる）
-    const hy = nori.phone ? -160 : -168, sw = Math.sin(t * 4 + nori.z) * 2.5 + Math.sin(ph) * 1.5;
+    const hy = nori.phone ? -163 : -169, sw = Math.sin(t * 4 + nori.z) * 2.5 + Math.sin(ph) * 1.5;
     F2('#c9b48f', -5, -152 + (nori.phone ? 3 : 0), 10, 8, 3);       // 首
-    F2('#141210', -11.5, hy - 13, 23, 24, 11);
+    F2('#141210', -10.5, hy - 12, 21, 22, 10);
     F2('#3a342d', -3, hy + 2, 6, 3.5, 1.5);                                  // 髪どめ
     PG('#141210', [[-4, hy + 4], [4, hy + 4], [3 + sw, hy + 24], [sw, hy + 28], [-3 + sw, hy + 24]]);   // ポニーテール
     if (nori.phone){ ctx.fillStyle = 'rgba(242,201,74,.22)'; ctx.beginPath(); ctx.arc(12, -153, 9 + Math.sin(t * 7) * 1.2, 0, 7); ctx.fill(); }   // スマホの光（顔の前から、ほのかに）
