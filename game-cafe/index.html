@@ -2451,7 +2451,8 @@ function makeUmi(){
     if (giant){ giant.ph += dt; giant.x += giant.dir * 7 * dt; if (giant.x < -160){ giant.dir = 1; giant.dy = rnd(.6, .8); } if (giant.x > W + 160){ giant.dir = -1; giant.dy = rnd(.6, .8); } }   // 巨大な魚影は、ゆっくり
     fauna.forEach(z => { z.ph += dt;
       if (z.orbit && light.on && light.stage < 4){ const o = z.orbit, a = o.off + z.ph * o.sp; z.x = light.x + Math.cos(a) * o.r; z.dy = (light.y - G().sy) / (G().fy - G().sy) + Math.sin(a) * o.dy - .08; z.dir = Math.sin(a) * o.sp > 0 ? -1 : 1; return; }   // 光のまわりを回る
-      if (z.orbit && light.stage >= 3){ z.x += 60 * dt * (z.x > light.x ? 1 : -1); return; }   // 光が浮かぶと、散っていく
+      /* 11/29 矢貫「海面まで群がっていた魚が逃げる時は、元の位置（海底）へ逃げて」：横へ散りながら、もとの深さ（底）へ潜っていく */
+      if (z.orbit && light.stage >= 3){ const s = z.x > light.x ? 1 : -1, home = z.k === 'フグ' ? .92 : .9; z.x = clamp(z.x + 35 * dt * s, G().px + 30, W - 10); z.dy += (home - z.dy) * Math.min(1, dt * 1.1); z.dir = s; return; }
       if (z.ball != null){ z.x += Math.cos(z.ph * 2) * 10 * dt; z.dy += Math.sin(z.ph * 2.6) * .015 * dt; z.x += (z.ball - z.x) * .5 * dt; return; }   // ゴンズイ玉
       z.x += z.dir * z.sp * dt; if (!z.crawl) z.dy += Math.sin(z.ph * 1.3) * .012 * dt;
       if (z.x < g.px + 30){ z.dir = 1; } if (z.x > W - 10){ z.dir = -1; } z.dy = clamp(z.dy, .02, .98); });
