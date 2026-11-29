@@ -4286,7 +4286,7 @@ function makeCycle(){
   // ── 人と車 ──
   const me = {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9, bob:0};
   const nori = {z:12, bu:-2.4, v:6.5, x:0, phone:false, pt:6, drift:1, look:0, wob:0, dang:0, ph:0, hid:0, seen:true};
-  const st = {tags:[], streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null, good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, say:0, msg:'', msgT:0, place:'', placeT:0, pi:0, carT:14, oppT:7, auto:false};
+  const st = {tags:[], badBell:0, streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null, good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, say:0, msg:'', msgT:0, place:'', placeT:0, pi:0, carT:14, oppT:7, auto:false};
   let cars = [];
   const CARC = ['#efe8da', '#a39c90', '#141210', '#16304a', '#c9b48f', '#8b8f93'];
   // ── 音（Web Audio・小さめ。イカ釣りの 🔈 の設定に合わせる）──
@@ -4352,7 +4352,10 @@ function makeCycle(){
   function say(m, s = 1.6){ st.msg = m; st.msgT = s; }
   function sigSay(m){ if (Math.abs(SIG.find(g => g.s > me.z - 3)?.s - me.z) > 95) return; st.sigMsg = m; st.sigT = 1.8; SFX.play('warn'); }
   function shout(){
-    st.say = 1.8; st.shouts++; SFX.play('shout'); st.bellT = .4;
+    SFX.play('shout'); st.bellT = .4;
+    // 11/30 矢貫「典子がうつむいていないのにベルを鳴らしたらペナルティー」：むだなベルとして数え、記録から減点
+    if (!nori.phone){ st.badBell++; say('うつむいていないのにベル！ 典子がむっとした', 1.8); SFX.play('warn'); return; }
+    st.say = 1.8; st.shouts++;
     const d = nori.z - me.z;
     if (d > 28){ say('……聞こえていない'); return; }   // 声が届くのは28mまで
     if (nori.phone){ st.lookT = 1.3; SFX.play('look'); }
@@ -4374,7 +4377,7 @@ function makeCycle(){
     const good = st.run ? Math.round(st.good / st.run * 100) : 0, cols = [PAL.shu, PAL.kin, '#efe8da', '#6faa6f', '#8cc8e6'];
     if (ok){ SFX.play('clear');
       st.card = {kind:'clear', t:0, next:'arrive', good, title:good >= 70 ? 'ぴったりの間！' : good >= 45 ? '宮川公園に着いた！' : 'なんとか、着いた', sub:'いい間（6〜15m）にいた時間',
-        note:[`「前みれー」${st.shouts}回・危なかった${st.hiyari}回${st.shingo ? `・信号無視${st.shingo}回` : ''}`, `いい間がつづいた最長 ${Math.round(st.best)}秒`, '70%以上で◎・45%以上で○', st.fujiSeen ? '富士山も見えた' : ''].filter(Boolean),
+        note:[`「前みれー」${st.shouts}回・危なかった${st.hiyari}回${st.shingo ? `・信号無視${st.shingo}回` : ''}`, st.badBell ? `むだなベル ${st.badBell}回` : '', `いい間がつづいた最長 ${Math.round(st.best)}秒`, '70%以上で◎・45%以上で○', st.fujiSeen ? '富士山も見えた' : ''].filter(Boolean),
         conf:Array.from({length:44}, (_, i) => ({x:rnd(0, W), y:rnd(-vh * .5, 0), vx:rnd(-30, 30), vy:rnd(20, 90), r:rnd(0, 6), vr:rnd(-6, 6), c:cols[i % 5]}))}; }
     else st.card = {kind:'lost', t:0, next:'lost', good, title:'見失った…', sub:'典子の赤い自転車が、見えなくなった', note:['カーブの先や車のかげでは、近づいておく', 'ちょうどいい間は 6〜15m'], conf:[]};
     mode = 'card'; yh.textContent = ok ? 'おつかれさま。「つづきを読む」で、宮川公園の夕日へ。' : '見失ってしまった。「つぎへ」で、もう一度えらべる。';
@@ -4431,7 +4434,7 @@ function makeCycle(){
          finger(186, 96) + `<text x="200" y="86" font-size="11" fill="#f2c94a" ${FT}>♪</text><text x="212" y="78" font-size="9" fill="#f2c94a" ${FT}>♪</text>` + lab(186, 72, 'トントン＝こぐ', '#24201c', '#ED6D46') + finger(54, 96) + lab(54, 72, '押す＝ブレーキ'))},
       {h:'② ちょうどいい間', b:'典子との間を <b>6〜15m</b> に。典子の下の札が金色になる。<br>近すぎるとぶつかる。45m より離れて2秒たつと、見失う。',
        svg:S(ROAD + NORI(120, 66, .8) + `<path d="M98 72 L142 72 L156 104 L84 104 Z" fill="#f2c94a" opacity=".35"/>` + lab(120, 88, '6〜15m', '#24201c', '#f2c94a') + lab(120, 116, '近すぎ・離れすぎは朱') + BAR)},
-      {h:'③ 「前みれー」', b:'スマホを見ている典子はふらつく。道の端や車道へふらついたら、ハンドルの<b>ベルを押して</b>「こらー、スマホみるな！　前みて走れー」。<br>声が届くのは28mまで。少しのあいだ前を向いてまっすぐ走る。',
+      {h:'③ 「前みれー」', b:'スマホを見ている典子はふらつく。道の端や車道へふらついたら、ハンドルの<b>ベルを押して</b>「こらー、スマホみるな！　前みて走れー」。<br>声が届くのは28mまで。少しのあいだ前を向いてまっすぐ走る。<br>うつむいていないのに鳴らすと「むだなベル」で減点。',
        svg:S(ROAD + NORI(132, 74, 1.1) + `<path d="M118 70 q-6 -4 -12 0" stroke="#ED6D46" stroke-width="1.5" fill="none"/><path d="M146 70 q6 -4 12 0" stroke="#ED6D46" stroke-width="1.5" fill="none"/>` +
          `<rect x="150" y="14" width="84" height="22" rx="11" fill="#efe8da"/><text x="192" y="29" text-anchor="middle" font-size="10" fill="#24201c" ${FT}>前みれー！</text>` + lab(60, 30, 'スマホでふらふら') + BAR +
          `<circle cx="160" cy="102" r="12" fill="#ED6D46"/><circle cx="160" cy="102" r="9" fill="#d8d0c0"/>` + finger(166, 110) + lab(196, 88, 'ベルを押す', '#24201c', '#ED6D46'))},
@@ -5010,7 +5013,7 @@ function makeCycle(){
     if (Math.abs(el.clientWidth - W) > .5 || Math.abs(el.clientHeight - H) > .5) fit();   // iPhone はバーの出入りで画面の高さが変わるのに resize が来ないことがあり、絵が縦につぶれた（11/30）
     if (!paused) update(dt); draw(paused ? 0 : dt); raf = requestAnimationFrame(loop); };
   const wait = test => new Promise(res => { const iv = setInterval(() => { if (test()){ clearInterval(iv); res(); } }, 100); });
-  if (new URLSearchParams(location.search).has('dbg')) window.__cyc = {me, nori, st, SIG, day, endCard, rollSig, noriBox, PARK, SG, cam, TURB, toCam, wp, get cars(){ return cars; }, get mode(){ return mode; }, set mode(v){ mode = v; },
+  if (new URLSearchParams(location.search).has('dbg')) window.__cyc = {me, nori, st, SIG, day, endCard, rollSig, bellBox, noriBox, PARK, SG, cam, TURB, toCam, wp, get cars(){ return cars; }, get mode(){ return mode; }, set mode(v){ mode = v; },
     sim(sec){ for (let i = 0; i < sec * 60; i++){ update(1 / 60); if (i % 6 === 0) draw(0); } }, warp(z){ me.z = z; nori.z = z + 11; draw(0); }, draw(){ draw(0); }};
   return {
     open(){ $('#pic').classList.add('out'); $('#bg').style.backgroundImage = 'none'; $('#tint').className = ''; $('#glow').classList.remove('on');
@@ -5018,10 +5021,10 @@ function makeCycle(){
     close(){ SFX.amb(0); cancelAnimationFrame(raf); removeEventListener('resize', fit); el.classList.remove('on'); sheet(false); sndUI(false); helpUI(false); },
     async ride(){
       Object.assign(me, {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9}); Object.assign(nori, {z:12, bu:-2.4, v:6.5, x:0, phone:false, pt:6, drift:1, look:0, dang:0, wob:0, hid:0});
-      Object.assign(st, {good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, pi:0, place:PLACES[0][1], placeT:2.4, carT:14, oppT:7, yaw:0, started:false, tags:[], streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null}); cars = []; roll(); rollSig(); BUS.forEach(b => b.used = false);
+      Object.assign(st, {good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, pi:0, place:PLACES[0][1], placeT:2.4, carT:14, oppT:7, yaw:0, started:false, tags:[], badBell:0, streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null}); cars = []; roll(); rollSig(); BUS.forEach(b => b.used = false);
       yt.textContent = '典子と宮川公園へ'; yh.textContent = '「はじめる」を押すと、走りだす。'; sheet(true); mode = 'intro';
       await wait(() => mode === 'lost' || mode === 'arrive'); helpUI(false); sndUI(false);
-      sheet(false); return {lost:mode === 'lost', good:st.run ? Math.round(st.good / st.run * 100) : 0, shouts:st.shouts, hiyari:st.hiyari, bumps:st.bumps, shingo:st.shingo, secs:Math.round(st.run), best:Math.round(st.best), fuji:st.fujiSeen};
+      sheet(false); return {lost:mode === 'lost', good:st.run ? Math.round(st.good / st.run * 100) : 0, shouts:st.shouts, hiyari:st.hiyari, bumps:st.bumps, shingo:st.shingo, badBell:st.badBell, secs:Math.round(st.run), best:Math.round(st.best), fuji:st.fujiSeen};
     },
   };
 }
@@ -5104,7 +5107,7 @@ const GAMES = [
      await N('大きな風車のある宮川公園に自転車を停めて、見晴台に登って海をみた。', true);
      await N('世界で一番きれいな夕日が沈み始めていた。', true);
      await say('僕', '「ほら、すごい夕日だろ？」', true); clear();
-     return {big:r.good, unit:'％、ちょうどいい間', sub:`「前みれー」${r.shouts}回。ヒヤリ${r.hiyari}回${r.bumps ? `、ぶつかりそうに${r.bumps}回` : ''}${r.shingo ? `、信号無視${r.shingo}回` : ''}。`, score:r.good * 10 - r.hiyari * 30 - r.bumps * 20 - r.shingo * 40, rec:`${r.good}％`};
+     return {big:r.good, unit:'％、ちょうどいい間', sub:`「前みれー」${r.shouts}回。ヒヤリ${r.hiyari}回${r.bumps ? `、ぶつかりそうに${r.bumps}回` : ''}${r.shingo ? `、信号無視${r.shingo}回` : ''}${r.badBell ? `、むだなベル${r.badBell}回` : ''}。`, score:r.good * 10 - r.hiyari * 30 - r.bumps * 20 - r.shingo * 40 - r.badBell * 30, rec:`${r.good}％`};
    }},
 ];
 const SHELF_BG = ['img007.jpg', 'img033.jpg', 'img003.jpg', 'img061.jpg', 'img015.jpg'];   // 池・夕日の海・満月の港・沢・三崎の路地
