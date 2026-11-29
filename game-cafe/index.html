@@ -4278,7 +4278,7 @@ function makeCycle(){
   // ── 人と車 ──
   const me = {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9, bob:0};
   const nori = {z:12, bu:-2.4, v:6.5, x:0, phone:true, look:0, wob:0, dang:0, ph:0, hid:0, seen:true};
-  const st = {good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, say:0, msg:'', msgT:0, place:'', placeT:0, pi:0, carT:14, oppT:7, auto:false};
+  const st = {streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null, good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, say:0, msg:'', msgT:0, place:'', placeT:0, pi:0, carT:14, oppT:7, auto:false};
   let cars = [];
   const CARC = ['#efe8da', '#a39c90', '#141210', '#16304a', '#c9b48f', '#8b8f93'];
   // ── 音（Web Audio・小さめ。イカ釣りの 🔈 の設定に合わせる）──
@@ -4305,8 +4305,14 @@ function makeCycle(){
       bump(){ tone(160, .15, {type:'sine', to:80, vol:.18}); },
       arrive(){ [[523, 0], [659, .12], [784, .24], [1047, .36]].forEach(([f, a]) => tone(f, .3, {type:'triangle', vol:.05, at:a})); },
       lost(){ [[440, 0], [349, .14], [262, .28]].forEach(([f, a]) => tone(f, .3, {type:'triangle', vol:.045, at:a})); },
+      look(){ tone(988, .09, {type:'triangle', vol:.05}); tone(1319, .16, {type:'triangle', vol:.05, at:.08}); },
+      good(){ [[784, 0], [988, .09], [1175, .18]].forEach(([f, a]) => tone(f, .16, {type:'sine', vol:.045, at:a})); },
+      fuji(){ [[523, 0], [659, .18], [784, .36], [1047, .56]].forEach(([f, a]) => tone(f, .5, {type:'sine', vol:.04, at:a, att:.06})); },
+      tonbi(){ tone(1900, .35, {type:'sine', to:2600, vol:.018, att:.05}); tone(2500, .7, {type:'sine', to:1500, vol:.016, at:.38, att:.03}); },
+      clear(){ [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .3], [988, .7, .14], [1047, .84, .5]].forEach(([f, a, d]) => tone(f, d, {type:'square', vol:.04, at:a})); },
     };
-    return {init, play(k){ if (!ac || !on || !P[k]) return; try { P[k](); } catch (e) {} }};
+    return {init, play(k){ if (!ac || !on || !P[k]) return; try { P[k](); } catch (e) {} }, get on(){ return on; },
+      toggle(){ on = !on; try { localStorage.setItem('umiSfx', on ? '1' : '0'); } catch (e) {} init(); if (master) master.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .05); return on; }};
   })();
 
   // ── 操作：右をトントン＝こぐ（1回で半回転）、左を押しているあいだ＝ブレーキ、典子を押す＝「前みれー」──
@@ -4315,6 +4321,7 @@ function makeCycle(){
   el.addEventListener('pointerdown', e => {
     if (!sh.classList.contains('on')) return; e.preventDefault(); SFX.init();
     if (mode === 'intro'){ mode = 'ride'; return; }
+    if (mode === 'card'){ if (st.card && st.card.t > .8){ mode = st.card.next; st.card = null; } return; }
     if (mode !== 'ride') return;
     const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     const px = Math.max(26, noriBox.w * .6), py = Math.max(20, noriBox.h * .2);
@@ -4336,21 +4343,126 @@ function makeCycle(){
     st.say = 1.8; st.shouts++; SFX.play('shout');
     const d = nori.z - me.z;
     if (d > 28){ say('……聞こえていない'); return; }   // 声が届くのは28mまで
+    if (nori.phone){ st.lookT = 1.3; SFX.play('look'); }
     nori.phone = false; nori.look = rnd(4, 6); nori.dang = 0;
     SIG.forEach(g => { if (g.go > t) g.go = t + .3; });   // 青になっても止まっていたら、走りだす
   }
 
+  // 本文の言葉（校了PDF 35枚目＝p.68〜69 の表記のまま）。場所に入ると上に出す
+  const BOOK = {'城ヶ島大橋':{p:'p.69', t:['観光のカップルのように城ヶ島大橋をわたり、海岸沿いに宮川湾から三浦海岸を目指して自転車をこいでいた。']},
+    '大橋のたもと':{p:'p.68', t:['前を行く典子はずっとスマホをみながら自転車をこいでいた。']},
+    '海岸の起伏':{p:'p.68', t:['三崎から三浦海岸への海岸線の起伏はまったく有酸素運動をしてこなかった中年には厳しい。']}};
+  // 今日の空と風（遊ぶたびにくじ。イカ釣りの「今夜の海」と同じ考え）。晴れた日は、まれに富士山が見える（三崎から西北西＝方角287度・高さ約2度）
+  const day = {sky:'晴れ', wind:'風なし', w:0, fuji:false};
+  const roll = () => { day.sky = Math.random() < .62 ? '晴れ' : 'うす雲'; const r = Math.random(); day.wind = r < .3 ? '追い風' : r < .6 ? '向かい風' : '風なし'; day.w = {追い風:.2, 向かい風:-.25, 風なし:0}[day.wind]; day.fuji = day.sky === '晴れ' && Math.random() < .4; };
+  // 生きた背景：空を回るトンビ2羽と、海の上のカモメ（方角と高さで置く）
+  const BIRDS = [{az:20, el:14, w:4, ph:0}, {az:200, el:18, w:-3, ph:2}, {az:120, el:3, w:2, ph:1, gull:true}, {az:300, el:4, w:-2.5, ph:3, gull:true}, {az:60, el:5, w:1.6, ph:5, gull:true}];
+  // 結果の札（イカ釣りの達成の札と同じ形）：着いた・見失った。押すと先へ
+  function endCard(ok){
+    const good = st.run ? Math.round(st.good / st.run * 100) : 0, cols = [PAL.shu, PAL.kin, '#efe8da', '#6faa6f', '#8cc8e6'];
+    if (ok){ SFX.play('clear');
+      st.card = {kind:'clear', t:0, next:'arrive', good, title:good >= 70 ? 'ぴったりの間！' : good >= 45 ? '宮川公園に着いた！' : 'なんとか、着いた', sub:'いい間（6〜15m）にいた時間',
+        note:[`「前みれー」${st.shouts}回・危なかった${st.hiyari}回${st.shingo ? `・信号無視${st.shingo}回` : ''}`, `いい間がつづいた最長 ${Math.round(st.best)}秒`, '70%以上で「ぴったり」', st.fujiSeen ? '富士山も見えた' : ''].filter(Boolean),
+        conf:Array.from({length:44}, (_, i) => ({x:rnd(0, W), y:rnd(-vh * .5, 0), vx:rnd(-30, 30), vy:rnd(20, 90), r:rnd(0, 6), vr:rnd(-6, 6), c:cols[i % 5]}))}; }
+    else st.card = {kind:'lost', t:0, next:'lost', good, title:'見失った…', sub:'典子の赤い自転車が、見えなくなった', note:['カーブの先や車のかげでは、近づいておく', 'ちょうどいい間は 6〜15m'], conf:[]};
+    mode = 'card';
+  }
+  function drawCard(){
+    const c = st.card, k = Math.min(1, c.t / .22), s = k < 1 ? .6 + .5 * k : 1, cw = Math.min(W - 40, 300), ch = (c.kind === 'clear' ? 300 : 270) + Math.max(0, c.note.length - 2) * 18, cx = W / 2, cy = Math.max(ch / 2 + 12, vh * .46);
+    ctx.fillStyle = `rgba(8,10,16,${.5 * k})`; ctx.fillRect(0, 0, W, vh);
+    c.conf.forEach(p => { const tt = c.t, y = p.y + p.vy * tt + 160 * tt * tt; if (y > vh) return; ctx.save(); ctx.translate(p.x + p.vx * tt, y); ctx.rotate(p.r + tt * p.vr); ctx.fillStyle = p.c; ctx.fillRect(-4, -2, 8, 4); ctx.restore(); });
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2 + 5, cw, ch, 16); ctx.fill();
+    ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 16); ctx.fill();
+    const ok = c.kind === 'clear', col = ok ? PAL.shu : '#5d574e';
+    ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.font = '26px "DotGothic16",sans-serif'; ctx.fillText(c.title, 0, -ch / 2 + 42);
+    // 絵：赤い自転車のうしろ姿（着いた）・遠ざかって小さくなる（見失った）
+    const bs = ok ? 1 : Math.max(.45, 1 - c.t * .3), by = -ch / 2 + 148;
+    ctx.save(); ctx.translate(0, by); ctx.scale(bs * .5, bs * .5); ctx.globalAlpha = ok ? 1 : Math.max(.35, 1 - c.t * .3);
+    ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(-3, -66, 6, 66, 3); ctx.fill(); ctx.fillStyle = '#c8432a'; ctx.beginPath(); ctx.roundRect(-5, -66, 10, 30, 4); ctx.fill();
+    ctx.fillStyle = '#24201c'; ctx.fillRect(-12, -98, 9, 60); ctx.fillRect(3, -98, 9, 60); ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.roundRect(-19, -148, 38, 50, 8); ctx.fill();
+    ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(-14, -144, 28, 34, 9); ctx.fill(); ctx.beginPath(); ctx.roundRect(-11.5, -173, 23, 24, 11); ctx.fill(); ctx.restore();
+    if (ok){ ctx.fillStyle = PAL.shu; ctx.font = '34px "DotGothic16",sans-serif'; ctx.fillText(`${c.good}%`, 0, by + 42); }
+    const fitText = (txt, px, yy, cl) => { let sz = px; ctx.font = `${sz}px "DotGothic16",sans-serif`; while (sz > 10 && ctx.measureText(txt).width > cw - 28){ sz -= 1; ctx.font = `${sz}px "DotGothic16",sans-serif`; } ctx.fillStyle = cl; ctx.fillText(txt, 0, yy); };
+    fitText(c.sub, 14, ok ? by + 64 : by + 30, '#24201c');
+    c.note.forEach((l, i) => fitText(l, 13, (ok ? by + 88 : by + 56) + i * 18, '#6a6258'));
+    ctx.restore();
+    if (c.t > .8) chip(ctx, cx, cy + ch / 2 - 24, ok ? 'つづきを読む' : 'つぎへ', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
+  }
+  // 🔈 と ？（イカ釣りと同じ場所・同じ形）
+  let paused = false;
+  function sndUI(on){
+    const old = document.getElementById('cycSndBtn'); if (old) old.remove(); if (!on) return;
+    const b = document.createElement('button'); b.id = 'cycSndBtn'; b.type = 'button';
+    const paint = () => { b.innerHTML = `<svg viewBox="0 0 20 20" width="17" height="17" style="display:block;margin:auto" fill="none" stroke="#efe8da" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 h3 l4 -3.5 v11 l-4 -3.5 h-3 z" fill="#efe8da"/>${SFX.on ? '<path d="M13 7.5 q1.8 2.5 0 5"/><path d="M15.4 5.5 q3.4 4.5 0 9"/>' : '<path d="M13 7.5 l5 5 M18 7.5 l-5 5"/>'}</svg>`; b.setAttribute('aria-label', SFX.on ? '音を消す' : '音を出す'); };
+    b.style.cssText = 'position:fixed;top:9px;right:98px;z-index:70;width:30px;height:30px;border-radius:50%;border:1.5px solid #efe8da;background:rgba(14,13,12,.6);color:#efe8da;font-size:14px;line-height:1;padding:0;cursor:pointer';
+    b.onclick = e => { e.stopPropagation(); SFX.toggle(); paint(); }; paint(); document.body.appendChild(b);
+  }
+  function helpUI(on){
+    ['cycHelpBtn', 'cycHelp'].forEach(id => { const o = document.getElementById(id); if (o) o.remove(); }); paused = false; if (!on) return;
+    const btn = document.createElement('button'); btn.id = 'cycHelpBtn'; btn.type = 'button'; btn.textContent = '？'; btn.setAttribute('aria-label', '遊び方とコツ');
+    btn.style.cssText = 'position:fixed;top:9px;right:62px;z-index:70;width:30px;height:30px;border-radius:50%;border:1.5px solid #efe8da;background:rgba(14,13,12,.6);color:#efe8da;font:16px "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1;cursor:pointer';
+    document.body.appendChild(btn);
+    const FT = 'font-family="Hiragino Kaku Gothic ProN,Hiragino Sans,sans-serif" font-weight="bold"';
+    const S = body => `<svg viewBox="0 0 240 140" style="width:100%;height:auto;display:block;border-radius:8px">${body}</svg>`;
+    const lab = (x, y, txt, col = '#efe8da', bg = 'rgba(14,13,12,.72)') => { const w = txt.length * 8.6 + 10; return `<rect x="${x - w / 2}" y="${y - 9}" width="${w}" height="16" rx="8" fill="${bg}"/><text x="${x}" y="${y + 3.2}" text-anchor="middle" font-size="9" fill="${col}" ${FT}>${txt}</text>`; };
+    const finger = (x, y) => `<g transform="translate(${x} ${y})"><circle r="10" fill="rgba(242,201,74,.3)"/><circle r="5" fill="#f2c94a"/><path d="M2 2 l7 9 h5 l-1 -7 l-6 -3 z" fill="#efe8da"/></g>`;
+    const ROAD = `<rect width="240" height="58" fill="#a39c90"/><rect y="40" width="240" height="18" fill="#c9b48f"/><rect y="52" width="240" height="6" fill="#ED6D46" opacity=".7"/><rect y="58" width="240" height="82" fill="#5f6b52"/>
+      <path d="M70 140 L112 58 L128 58 L190 140 Z" fill="#3a342d"/><path d="M84 140 L114 58 L116 58 L92 140 Z" fill="#efe8da"/><path d="M150 140 L121 58 L122 58 L156 140 Z" fill="#efe8da" opacity=".6"/>`;
+    const NORI = (x, y, s = 1, phone = true) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1.5" y="-20" width="3" height="20" rx="1.5" fill="#141210"/><rect x="-2.5" y="-20" width="5" height="9" rx="2" fill="#c8432a"/>
+      <rect x="-5" y="-30" width="3" height="16" fill="#24201c"/><rect x="2" y="-30" width="3" height="16" fill="#24201c"/><rect x="-6" y="-45" width="12" height="16" rx="3" fill="#efe8da"/><rect x="-4.5" y="-44" width="9" height="11" rx="3" fill="#141210"/>
+      <circle cx="0" cy="${phone ? -48 : -51}" r="4" fill="#141210"/><path d="M-1 ${phone ? -46 : -49} L1 ${phone ? -46 : -49} L.5 ${phone ? -38 : -41} Z" fill="#141210"/>${phone ? '<circle cx="4" cy="-47" r="4" fill="#f2c94a" opacity=".35"/>' : ''}</g>`;
+    const BAR = `<path d="M8 128 Q60 104 120 108 Q180 104 232 128" stroke="#b5b0a6" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="6" y="120" width="24" height="12" rx="6" fill="#c9b48f"/><rect x="210" y="120" width="24" height="12" rx="6" fill="#c9b48f"/>`;
+    const P = [
+      {h:'① こぐ・止まる', b:'画面の<b>右</b>をトントン＝ペダルをこぐ。リズムよく。速すぎる連打は空回り、上り坂は重い。<br>画面の<b>左</b>を押しているあいだ＝ブレーキ。',
+       svg:S(ROAD + NORI(120, 64, .9) + BAR + `<path d="M120 60 V140" stroke="#efe8da" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>` +
+         finger(186, 96) + `<text x="200" y="86" font-size="11" fill="#f2c94a" ${FT}>♪</text><text x="212" y="78" font-size="9" fill="#f2c94a" ${FT}>♪</text>` + lab(186, 72, 'トントン＝こぐ', '#24201c', '#ED6D46') + finger(54, 96) + lab(54, 72, '押す＝ブレーキ'))},
+      {h:'② ちょうどいい間', b:'典子との間を <b>6〜15m</b> に。典子の下の札が金色になる。<br>近すぎるとぶつかる。45m より離れて2秒たつと、見失う。',
+       svg:S(ROAD + NORI(120, 66, .8) + `<path d="M98 72 L142 72 L156 104 L84 104 Z" fill="#f2c94a" opacity=".35"/>` + lab(120, 88, '6〜15m', '#24201c', '#f2c94a') + lab(120, 116, '近すぎ・離れすぎは朱') + BAR)},
+      {h:'③ 「前みれー」', b:'スマホを見ている典子はふらつく。道の端や車道へふらついたら、<b>典子をタップして</b>「こらー、スマホみるな！　前みて走れー」。<br>声が届くのは28mまで。少しのあいだ前を向いてまっすぐ走る。',
+       svg:S(ROAD + NORI(132, 74, 1.1) + `<path d="M118 70 q-6 -4 -12 0" stroke="#ED6D46" stroke-width="1.5" fill="none"/><path d="M146 70 q6 -4 12 0" stroke="#ED6D46" stroke-width="1.5" fill="none"/>` + finger(136, 50) +
+         `<rect x="150" y="14" width="84" height="22" rx="11" fill="#efe8da"/><text x="192" y="29" text-anchor="middle" font-size="10" fill="#24201c" ${FT}>前みれー！</text>` + lab(60, 30, 'スマホでふらふら') + BAR)},
+      {h:'④ 道のこと・コツ', b:'・赤信号は左でブレーキ。青になっても典子はスマホで気づかない。典子をタップして知らせる<br>・車が来るときは、典子をふらつかせない<br>・カーブの先や、停まっている車・バスのかげで典子が見えなくなる。近づいておく<br>・晴れた日は、どこかで富士山が……',
+       svg:S(`<rect width="240" height="140" fill="#2d4f6e"/>` +
+         `<g><rect x="6" y="8" width="108" height="58" rx="6" fill="#16304a"/><rect x="22" y="22" width="76" height="22" rx="4" fill="#5a5f64"/><circle cx="36" cy="33" r="7" fill="#2a2e32"/><circle cx="60" cy="33" r="7" fill="#2a2e32"/><circle cx="84" cy="33" r="7" fill="#ED6D46"/><text x="60" y="60" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>赤は止まる</text></g>` +
+         `<g><rect x="126" y="8" width="108" height="58" rx="6" fill="#16304a"/>${NORI(186, 44, .62)}<rect x="150" y="20" width="56" height="28" rx="4" fill="#efe8da"/><rect x="154" y="24" width="48" height="9" fill="#3a4652"/><circle cx="160" cy="49" r="4" fill="#24201c"/><circle cx="196" cy="49" r="4" fill="#24201c"/><text x="220" y="30" font-size="12" fill="#f2c94a" ${FT}>？</text><text x="180" y="62" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>停まった車のかげ</text></g>` +
+         `<g><rect x="6" y="74" width="108" height="58" rx="6" fill="#16304a"/><rect x="18" y="88" width="84" height="18" rx="9" fill="#efe8da"/><text x="60" y="101" text-anchor="middle" font-size="9" fill="#24201c" ${FT}>うしろから車！</text><text x="60" y="124" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>ふらつかせない</text></g>` +
+         `<g><rect x="126" y="74" width="108" height="58" rx="6" fill="#16304a"/><rect x="126" y="74" width="108" height="34" rx="6" fill="#c9b48f"/><path d="M150 108 L172 86 L180 84 L202 108 Z" fill="#5a6a7a"/><path d="M166 92 L172 86 L180 84 L186 90 L178 92 L174 89 Z" fill="#efe8da"/><text x="180" y="124" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>晴れた日は……</text></g>`)}];
+    btn.onclick = () => { paused = true; let i = 0;
+      const ov = document.createElement('div'); ov.id = 'cycHelp';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(8,10,16,.75);display:flex;align-items:center;justify-content:center;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
+      const card = document.createElement('div'); card.style.cssText = 'width:min(320px,88vw);background:#efe8da;border-radius:14px;padding:14px 14px 12px;color:#24201c;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+      ov.appendChild(card); document.body.appendChild(ov);
+      const close = () => { ov.remove(); paused = false; last = performance.now(); };
+      const drawH = () => { const q = P[i];
+        card.innerHTML = `<div style="font-size:12px;color:#6a6258;margin-bottom:6px">遊び方とコツ　${i + 1} / ${P.length}</div>${q.svg}
+          <div style="font-size:17px;margin:10px 0 6px;color:#ED6D46">${q.h}</div><div style="font-size:13.5px;line-height:1.65">${q.b}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <button class="hp" type="button" style="font:14px 'Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;background:none;border:0;color:${i ? '#24201c' : '#bbb'};padding:6px 4px">‹ もどる</button>
+            <span>${P.map((_, k) => `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px;background:${k === i ? '#ED6D46' : '#cfc6b8'}"></span>`).join('')}</span>
+            <button class="hn" type="button" style="font:14px 'Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;background:none;border:0;color:#24201c;padding:6px 4px">${i < P.length - 1 ? 'つぎ ›' : ''}</button></div>
+          <button class="hc" type="button" style="display:block;margin:10px auto 0;font:15px 'Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;background:#ED6D46;color:#fff;border:0;border-radius:16px;padding:8px 28px">とじる</button>`;
+        card.querySelector('.hp').onclick = e => { e.stopPropagation(); if (i > 0){ i--; drawH(); } };
+        card.querySelector('.hn').onclick = e => { e.stopPropagation(); if (i < P.length - 1){ i++; drawH(); } };
+        card.querySelector('.hc').onclick = e => { e.stopPropagation(); close(); }; };
+      card.onclick = e => e.stopPropagation(); ov.onclick = close;
+      let sx = null; card.ontouchstart = e => { sx = e.touches[0].clientX; }; card.ontouchend = e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (dx < -40 && i < P.length - 1){ i++; drawH(); } if (dx > 40 && i > 0){ i--; drawH(); } sx = null; };
+      drawH(); };
+  }
+
   // ── 動き ──
   function update(dt){
-    t += dt; st.msgT -= dt; st.say -= dt; st.placeT -= dt;
+    t += dt; st.msgT -= dt; st.say -= dt; st.placeT -= dt; st.lookT -= dt; st.goodT -= dt; st.fujiT -= dt;
+    BIRDS.forEach(b => { b.az += b.w * dt; b.ph += dt * (b.gull ? 7 : 1.4); });
+    if (st.card){ st.card.t += dt; return; }
     if (mode === 'arriving'){ st.yaw = Math.min(.62, (st.yaw || 0) + dt * .45); me.v = Math.max(0, me.v - 5 * dt); me.z += me.v * dt; me.u += (1.5 - me.u) * Math.min(1, dt); nori.z += Math.max(0, Math.min(nori.v, (END + 5 - nori.z) * 1.2)) * dt; nori.bu += (6 - nori.bu) * Math.min(1, dt * 1.6);
-      st.arrT -= dt; if (st.arrT <= 0) mode = 'arrive'; return; }
+      st.arrT -= dt; if (st.arrT <= 0) endCard(true); return; }
     if (mode !== 'ride') return;
     st.run += dt;
     if (st.auto) autoRide(dt);
     // 僕：トントンで速くなる。転がる・風・坂（実際の勾配）で落ちる。左でブレーキ
     const g = at(me.z).g.gd;
-    if (me.v > 0) me.v += (-.35 - .02 * me.v * me.v - g * 5.5) * dt;
+    if (me.v > 0) me.v += (-.35 - .02 * me.v * me.v - g * 5.5 + day.w) * dt;   // 風（今日のくじ）
     if (me.brake) me.v -= 5.5 * dt;
     me.v = clamp(me.v, 0, 12.5); me.z += me.v * dt;
     me.u += ((sideU(me.z + 3) ?? ME_U) - me.u) * Math.min(1, dt * 1.6);
@@ -4359,7 +4471,7 @@ function makeCycle(){
     me.taps = me.taps.filter(x => t - x < 1.5);
     // 典子：坂で速さが変わる。スマホを見ているあいだは、速さがゆれて、左右にふらつく
     const gN = at(nori.z).g.gd;
-    let vt = clamp(7.6 - gN * 20, 4, 9.5);
+    let vt = clamp(7.6 - gN * 20 + day.w * 2.5, 4, 9.5);
     if (nori.phone){ nori.wob += (Math.random() - .5) * dt * 2.2; nori.wob *= Math.pow(.6, dt); nori.x = clamp(nori.x + nori.wob * dt * 1.6, -1.05, 1.05); vt += Math.sin(t * .9) * 1.1; }
     else { nori.look -= dt; nori.x += (0 - nori.x) * dt * 2; if (nori.look <= 0) nori.phone = true; }
     // 信号：黄 → 赤で、典子は止まる線の手前で止まる。青になっても、スマホを見ていると気づかない
@@ -4380,12 +4492,17 @@ function makeCycle(){
     cycleCars(dt);
     // 間
     const d = nori.z - me.z;
-    if (d >= 6 && d <= 15) st.good += dt;
+    st.hintT = (st.hintT || 0) - dt; if (st.hintT <= 0){ st.hintT = .5; const nx = PLACES[st.pi + 1]; yh.textContent = nx ? `つぎは「${nx[1]}」まで ${Math.max(0, Math.round((SG[Math.min(NS - 1, Math.floor(nx[0] * END / SEG))].rm - at(me.z).g.rm) / 10) * 10)}m（実際の道のり）` : '宮川公園まで、あと少し'; }
+    if (d >= 6 && d <= 15){ st.good += dt; st.streak += dt; st.best = Math.max(st.best, st.streak);
+      if (st.streak >= st.next){ st.goodTxt = `いい間！ ${Math.round(st.next)}秒つづいた`; st.goodT = 1.8; st.next += 12; SFX.play('good'); } }
+    else { st.streak = 0; st.next = 12; }
+    if (Math.random() < dt / 22) SFX.play('tonbi');   // ときどき、トンビ
     if (d < 2){ st.bumps++; me.v *= .3; me.z = nori.z - 3.5; say('ぶつかる！', 1.4); SFX.play('bump'); }
-    if (d > 45){ st.far += dt; if (st.far > 2){ mode = 'lost'; SFX.play('lost'); } } else st.far = 0;
+    if (d > 45){ st.far += dt; if (st.far > 2){ SFX.play('lost'); endCard(false); return; } } else st.far = 0;
     // 場所の名前
     const k = me.z / END;
-    while (st.pi + 1 < PLACES.length && k >= PLACES[st.pi + 1][0]){ st.pi++; st.place = PLACES[st.pi][1]; st.placeT = 2.4; SFX.play('place'); }
+    while (st.pi + 1 < PLACES.length && k >= PLACES[st.pi + 1][0]){ st.pi++; st.place = PLACES[st.pi][1]; st.placeT = 2.4; SFX.play('place');
+      const B = BOOK[st.place]; if (B && typeof rpgSay === 'function') rpgSay(B); }
     if (me.z >= END - 2){ mode = 'arriving'; st.arrT = 3.2; SFX.play('arrive'); }
   }
   // 車：うしろから追い抜く車（同じ車線）と、すれ違う車（対向車線）。赤信号では止まる
@@ -4663,17 +4780,27 @@ function makeCycle(){
     bands.forEach(([y, c], i) => { ctx.fillStyle = c; ctx.fillRect(0, hz * y, W, hz * ((bands[i + 1] ? bands[i + 1][0] : 1) - y) + 1); });
     // 夕日（西南西・高さ5度。実際の方角で）
     const az = 245 * Math.PI / 180, dx = Math.sin(az), dy = Math.cos(az), z = dx * cam.fx + dy * cam.fy, x = dx * cam.fy - dy * cam.fx;
-    if (z > .1){ const sx = W / 2 + x / z * F, sy = hz - Math.tan(5 * Math.PI / 180) * F; ctx.fillStyle = '#f2c94a'; ctx.beginPath(); ctx.arc(sx, sy, W * .05, 0, 7); ctx.fill(); st.sunX = sx; } else st.sunX = null;
+    if (z > .1){ const sx = W / 2 + x / z * F, sy = hz - Math.tan(5 * Math.PI / 180) * F; ctx.fillStyle = day.sky === 'うす雲' ? '#e8c96a' : '#f2c94a'; ctx.beginPath(); ctx.arc(sx, sy, W * .05, 0, 7); ctx.fill(); st.sunX = sx; } else st.sunX = null;
     // 遠くの陸（北の三浦の丘・東の房総・南の城ヶ島）を、地平線の上に
     const hill = (a0, a1, h, col) => { // 方角ごとに縦の帯で塗る（つながった形にする）
       ctx.fillStyle = col; for (let a = a0; a < a1; a += 1.5){ const r = a * Math.PI / 180, ddx = Math.sin(r), ddy = Math.cos(r), zz = ddx * cam.fx + ddy * cam.fy; if (zz < .2) continue;
         const xx = W / 2 + (ddx * cam.fy - ddy * cam.fx) / zz * F, hh = Math.tan(h * (.65 + .35 * Math.sin(a * .19) * Math.cos(a * .05)) * Math.PI / 180) * F;
         const r2 = (a + 1.5) * Math.PI / 180, z2 = Math.sin(r2) * cam.fx + Math.cos(r2) * cam.fy; if (z2 < .2) continue; const x2 = W / 2 + (Math.sin(r2) * cam.fy - Math.cos(r2) * cam.fx) / z2 * F;
         ctx.fillRect(Math.min(xx, x2), hz - hh, Math.abs(x2 - xx) + 1, hh + 1); } };
+    const dirX = azd => { const r = azd * Math.PI / 180, ddx = Math.sin(r), ddy = Math.cos(r), zz = ddx * cam.fx + ddy * cam.fy; return zz < .15 ? null : W / 2 + (ddx * cam.fy - ddy * cam.fx) / zz * F; };
+    if (day.fuji){ // 富士山（まれ）。西北西の遠く、うすい藍に雪
+      const xc = dirX(287); if (xc != null){ const hw = Math.tan(5 * Math.PI / 180) * F, hh = Math.tan(2.1 * Math.PI / 180) * F;
+        ctx.fillStyle = '#7d8aa0'; ctx.beginPath(); ctx.moveTo(xc - hw, hz); ctx.lineTo(xc - hw * .14, hz - hh); ctx.lineTo(xc + hw * .14, hz - hh); ctx.lineTo(xc + hw, hz); ctx.fill();
+        ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.moveTo(xc - hw * .36, hz - hh * .62); ctx.lineTo(xc - hw * .14, hz - hh); ctx.lineTo(xc + hw * .14, hz - hh); ctx.lineTo(xc + hw * .36, hz - hh * .62); ctx.lineTo(xc + hw * .16, hz - hh * .7); ctx.lineTo(xc, hz - hh * .6); ctx.lineTo(xc - hw * .18, hz - hh * .72); ctx.fill();
+        if (!st.fujiSeen && xc > 20 && xc < W - 20 && mode === 'ride'){ st.fujiSeen = true; st.fujiT = 2.6; SFX.play('fuji'); } } }
+    if (day.sky === 'うす雲'){ ctx.fillStyle = 'rgba(239,232,218,.28)'; [[.12, .5, 60], [.24, .3, 90], [.3, .55, 140], [.62, .22, 200], [.9, .4, 260]].forEach(([fx, fy, a]) => { const xx = ((fx * W * 1.6 - (Math.atan2(cam.fy, cam.fx) * W * .9) + t * 3) % (W * 1.6) + W * 1.6) % (W * 1.6) - W * .3; ctx.beginPath(); ctx.roundRect(xx, hz * fy, W * .42, hz * .06, 8); ctx.fill(); }); }
     hill(-80, 80, 1.6, '#3a4a3c');          // 北：三浦の丘
     hill(55, 100, .45, '#5a6a7a');          // 東：房総（遠く、うすく）
     if (k < .5) hill(170, 260, 1.0, '#3a4a3c');   // 南：城ヶ島（はじめのうち）
     ctx.fillStyle = C.sea; ctx.fillRect(0, hz, W, vh - hz);
+    // 鳥：トンビは空で輪をかき、カモメは海の上を
+    BIRDS.forEach(b => { const xx = dirX(b.az); if (xx == null || xx < -20 || xx > W + 20) return; const yy = hz - Math.tan(b.el * Math.PI / 180) * F + Math.sin(b.ph * .3) * 6, sc = b.gull ? 5 : 9, fl = b.gull ? Math.sin(b.ph) * .6 : Math.sin(b.ph * .5) * .15;
+      ctx.fillStyle = b.gull ? '#efe8da' : 'rgba(36,32,28,.85)'; ctx.beginPath(); ctx.moveTo(xx - sc * 1.6, yy - sc * fl); ctx.quadraticCurveTo(xx - sc * .6, yy - sc * .5, xx, yy); ctx.quadraticCurveTo(xx + sc * .6, yy - sc * .5, xx + sc * 1.6, yy - sc * fl); ctx.lineTo(xx + sc * .3, yy + sc * .25); ctx.lineTo(xx - sc * .3, yy + sc * .25); ctx.fill(); });
     if (st.sunX != null){ ctx.fillStyle = 'rgba(242,201,74,.55)'; for (let i = 0; i < 8; i++){ const y = hz + 3 + i * i * 2.4; ctx.fillRect(st.sunX - 20 + Math.sin(t * 2 + i) * 7, y, 40 - i * 3, 2); } }
   }
   // 手前：僕のハンドル・前かご・ブレーキ・ひざ（挿絵 img031 のように）
@@ -4762,6 +4889,7 @@ function makeCycle(){
     drawMine();
     hud(nori.z - me.z);
     if (mode === 'intro') intro();
+    if (st.card) drawCard();
     if (mode === 'lost' || mode === 'arrive'){ ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.fillRect(0, 0, W, vh); }
     ctx.restore(); ctx.fillStyle = '#0e0d0c'; ctx.fillRect(0, vh, W, H - vh);
   }
@@ -4771,18 +4899,26 @@ function makeCycle(){
     const bw = W - 40, x0 = 20, y0 = 16, k = clamp(me.z / END, 0, 1);
     ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.fillRect(x0, y0, bw, 6); ctx.fillStyle = '#f2c94a'; ctx.fillRect(x0, y0, bw * k, 6);
     ctx.save(); ctx.font = '600 10px "Klee One",sans-serif'; ctx.textAlign = 'center';
-    PLACES.forEach(([p, n], i) => { ctx.fillStyle = k >= p ? '#f2c94a' : 'rgba(239,232,218,.8)'; ctx.fillRect(x0 + bw * p - 2, y0 - 2, 4, 10); if (i % 2 === 0 || W > 420) ctx.fillText(n, clamp(x0 + bw * p, 30, W - 30), y0 + 20); }); ctx.restore();
+    PLACES.forEach(([p, n], i) => { ctx.fillStyle = k >= p ? '#f2c94a' : 'rgba(239,232,218,.8)'; ctx.fillRect(x0 + bw * p - 2, y0 - 2, 4, 10); if (i === 0 || i === 2 || i === PLACES.length - 1 || W > 420) ctx.fillText(n, clamp(x0 + bw * p, 30, W - 30), y0 + 20); }); ctx.restore();
     drawMap();
     if (mode === 'arriving'){ chip(ctx, W / 2, vh * .3, '宮川公園に着いた！', {dpr:DPR, w:W, col:PAL.kin}); return; }
     if (mode !== 'ride') return;
     const handY = vh - 175;
+    { const gp = st.run > 1 ? Math.round(st.good / st.run * 100) : 0; ctx.save(); ctx.fillStyle = 'rgba(14,13,12,.5)'; ctx.beginPath(); ctx.roundRect(10, 44, 158, 24, 12); ctx.fill();
+      ctx.fillStyle = '#f2c94a'; ctx.fillRect(16, 63, 146 * gp / 100, 2.5); ctx.font = '13px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#efe8da'; ctx.fillText(`いい間にいた時間 ${gp}%`, 18, 60); ctx.restore(); }
+    if (st.run < 6 || (t - me.lastTap > 3 && me.v < 1)){ const a = st.run < 6 ? .16 : .1;
+      ctx.fillStyle = `rgba(237,109,70,${a})`; ctx.fillRect(W / 2 + 4, 76, W / 2 - 8, vh - 190); ctx.fillStyle = `rgba(239,232,218,${a * .8})`; ctx.fillRect(4, 76, W / 2 - 8, vh - 190);
+      ctx.save(); ctx.font = '15px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; [['rgba(14,13,12,.6)', 1.5], ['#efe8da', 0]].forEach(([cl, o]) => { ctx.fillStyle = cl; ctx.fillText('ここをトントン', W * .75 + o, vh * .5 + o); ctx.fillText('ここを押す', W * .25 + o, vh * .5 + o); }); ctx.restore(); }
+    if (st.lookT > 0 && noriBox.ok) chip(ctx, noriBox.x + noriBox.w / 2, noriBox.y - 22, '前を向いた！', {dpr:DPR, w:W, col:PAL.kin});
+    if (st.goodT > 0) chip(ctx, W * .36, 88, st.goodTxt, {dpr:DPR, w:W, col:PAL.kin});
+    if (st.fujiT > 0) chip(ctx, W / 2, hz - 40, '富士山が見えた！', {dpr:DPR, w:W, col:PAL.kin, pulse:true});
     if (END - me.z < 70 && END - me.z > 8 && st.placeT <= 0) chip(ctx, W / 2, 62, `宮川公園（風車の下）まで ${Math.round(END - me.z)}m`, {dpr:DPR, w:W, col:PAL.kin});
     if (st.placeT > 0) chip(ctx, W / 2, 62, st.place, {dpr:DPR, w:W, col:PAL.kin});
     if (noriBox.ok){
       const good = d >= 6 && d <= 15, txt = d < 4 ? `近い！ ${Math.round(d)}m` : d > 30 ? `離れすぎ！ ${Math.round(d)}m` : good ? `ちょうどいい ${Math.round(d)}m` : `${Math.round(d)}m`;
       chip(ctx, noriBox.x + noriBox.w / 2, Math.min(handY - 40, noriBox.y + noriBox.h + 18), txt, {dpr:DPR, w:W, col:good ? PAL.kin : d < 4 || d > 30 ? PAL.shu : PAL.wh, pulse:d < 4 || d > 30});
       const waitG = SIG.some(g => g.go > t && g.st === 'g');
-      if (nori.phone && ((Math.abs(nori.x) > .45 && nori.v > 1) || waitG)) chip(ctx, noriBox.x + noriBox.w / 2, noriBox.y - 22, waitG ? '青だよ！ 典子を押して' : '典子を押して「前みれー」', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
+      if (st.lookT <= 0 && nori.phone && ((Math.abs(nori.x) > .45 && nori.v > 1) || waitG)) chip(ctx, noriBox.x + noriBox.w / 2, noriBox.y - 22, waitG ? '青だよ！ 典子をタップ' : '典子をタップして「前みれー」', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
     } else if (nori.hid > .35) chip(ctx, W / 2, hz + 26, `典子が見えない！ ${Math.round(d)}m`, {dpr:DPR, w:W, col:PAL.shu, pulse:true});
     const nc = cars.find(c => c.dir > 0 && c.s < nori.z && c.s > nori.z - 22 && !c.near);
     if (nc && nori.phone && nori.x > .15 && noriBox.ok) chip(ctx, noriBox.x + noriBox.w / 2, noriBox.y - 56, 'うしろから車！', {dpr:DPR, w:W, col:PAL.wh, pulse:true});
@@ -4796,33 +4932,34 @@ function makeCycle(){
   }
   function intro(){
     ctx.fillStyle = 'rgba(14,13,12,.8)'; ctx.fillRect(0, 0, W, vh);
-    const cw = Math.min(W - 40, 330), ch = 310, x = W / 2 - cw / 2, y = Math.max(40, vh / 2 - ch / 2);
+    const cw = Math.min(W - 40, 330), ch = 334, x = W / 2 - cw / 2, y = Math.max(40, vh / 2 - ch / 2);
     ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 14); ctx.fill();
     ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#24201c'; ctx.font = '600 13px "Klee One",sans-serif'; ctx.fillText('城ヶ島から、城ヶ島大橋をわたって宮川公園へ', W / 2, y + 30);
     ctx.font = '700 19px "Shippori Mincho",serif'; ctx.fillText('典子のうしろを、ちょうどいい間で', W / 2, y + 62);
     ctx.font = '500 13px "Klee One",sans-serif'; ctx.fillStyle = '#4a443c';
-    ['画面の右をトントン＝こぐ（リズムよく）', '画面の左を押す＝ブレーキ', '6〜15m を保つ。離れすぎると、見失う', 'ふらついたら、典子を押して「前みれー」', '車と信号に気をつけて'].forEach((l, i) => ctx.fillText(l, W / 2, y + 94 + i * 21));
+    ['画面の右をトントン＝こぐ（リズムよく）', '画面の左を押す＝ブレーキ', '6〜15m を保つ。離れすぎると、見失う', 'ふらついたら、典子をタップして「前みれー」', '車と信号に気をつけて'].forEach((l, i) => ctx.fillText(l, W / 2, y + 94 + i * 21));
     // 11/30 矢貫「スマホをしながらの自転車運転は危険運転。公開する時は注意」：2024年11月の道路交通法の改正から罰則の対象
     ctx.fillStyle = '#c8432a'; ctx.font = '600 12px "Klee One",sans-serif';
-    ['自転車のながらスマホは、法律で禁止されています。', '典子のまねは、しないでね。'].forEach((l, i) => ctx.fillText(l, W / 2, y + 212 + i * 18));
+    ['自転車のながらスマホは、法律で禁止されています。', '典子のまねは、しないでね。'].forEach((l, i) => ctx.fillText(l, W / 2, y + 236 + i * 18));
+    ctx.fillStyle = '#16304a'; ctx.font = '600 13px "Klee One",sans-serif'; ctx.fillText(`今日の空：${day.sky}／風：${day.wind}${day.wind === '向かい風' ? '（こぐのが重い）' : day.wind === '追い風' ? '（こぐのが軽い）' : ''}`, W / 2, y + 206);
     ctx.restore(); chip(ctx, W / 2, y + ch - 22, 'はじめる', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
   }
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (Math.abs(el.clientWidth - W) > .5 || Math.abs(el.clientHeight - H) > .5) fit();   // iPhone はバーの出入りで画面の高さが変わるのに resize が来ないことがあり、絵が縦につぶれた（11/30）
-    update(dt); draw(dt); raf = requestAnimationFrame(loop); };
+    if (!paused) update(dt); draw(paused ? 0 : dt); raf = requestAnimationFrame(loop); };
   const wait = test => new Promise(res => { const iv = setInterval(() => { if (test()){ clearInterval(iv); res(); } }, 100); });
-  if (new URLSearchParams(location.search).has('dbg')) window.__cyc = {me, nori, st, SIG, noriBox, PARK, SG, cam, TURB, toCam, wp, get cars(){ return cars; }, get mode(){ return mode; }, set mode(v){ mode = v; },
+  if (new URLSearchParams(location.search).has('dbg')) window.__cyc = {me, nori, st, SIG, day, endCard, noriBox, PARK, SG, cam, TURB, toCam, wp, get cars(){ return cars; }, get mode(){ return mode; }, set mode(v){ mode = v; },
     sim(sec){ for (let i = 0; i < sec * 60; i++){ update(1 / 60); if (i % 6 === 0) draw(0); } }, warp(z){ me.z = z; nori.z = z + 11; draw(0); }, draw(){ draw(0); }};
   return {
     open(){ $('#pic').classList.add('out'); $('#bg').style.backgroundImage = 'none'; $('#tint').className = ''; $('#glow').classList.remove('on');
-      el.classList.add('on'); fit(); addEventListener('resize', fit); last = performance.now(); raf = requestAnimationFrame(loop); },
-    close(){ cancelAnimationFrame(raf); removeEventListener('resize', fit); el.classList.remove('on'); sheet(false); },
+      el.classList.add('on'); fit(); addEventListener('resize', fit); last = performance.now(); raf = requestAnimationFrame(loop); sndUI(true); helpUI(true); },
+    close(){ cancelAnimationFrame(raf); removeEventListener('resize', fit); el.classList.remove('on'); sheet(false); sndUI(false); helpUI(false); },
     async ride(){
       Object.assign(me, {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9}); Object.assign(nori, {z:12, bu:-2.4, v:6.5, x:0, phone:true, look:0, dang:0, wob:0, hid:0});
-      Object.assign(st, {good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, pi:0, place:PLACES[0][1], placeT:2.4, carT:14, oppT:7, yaw:0}); cars = []; BUS.forEach(b => b.used = false);
-      yt.textContent = '典子と宮川公園へ'; yh.textContent = '右をトントンでこぐ・左でブレーキ。ふらついたら典子を押して「前みれー」。'; sheet(true); mode = 'intro';
-      await wait(() => mode === 'lost' || mode === 'arrive');
-      sheet(false); return {lost:mode === 'lost', good:st.run ? Math.round(st.good / st.run * 100) : 0, shouts:st.shouts, hiyari:st.hiyari, bumps:st.bumps, shingo:st.shingo, secs:Math.round(st.run)};
+      Object.assign(st, {good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, pi:0, place:PLACES[0][1], placeT:2.4, carT:14, oppT:7, yaw:0, streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null}); cars = []; roll(); BUS.forEach(b => b.used = false);
+      yt.textContent = '典子と宮川公園へ'; yh.textContent = '右をトントンでこぐ・左でブレーキ。ふらついたら典子をタップして「前みれー」。'; sheet(true); mode = 'intro';
+      await wait(() => mode === 'lost' || mode === 'arrive'); helpUI(false); sndUI(false);
+      sheet(false); return {lost:mode === 'lost', good:st.run ? Math.round(st.good / st.run * 100) : 0, shouts:st.shouts, hiyari:st.hiyari, bumps:st.bumps, shingo:st.shingo, secs:Math.round(st.run), best:Math.round(st.best), fuji:st.fujiSeen};
     },
   };
 }
