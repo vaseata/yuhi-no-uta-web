@@ -2466,7 +2466,11 @@ function makeUmi(){
       light.st += dt; light.rot += light.spin * dt * 3;
       // 光は海の底に（釣りを始めた時はまだ絵の高さが決まっておらず、空に出ていた。11/19「光が見えない」の元）
       if (light.stage < 2) light.y = g.fy - 6;
-      if (light.stage === 2) light.y = Math.max(g.sy + 40, light.y - 40 * dt);
+      /* 11/29 矢貫「底から水面まで途切れずに浮上させて」：2〜3の場面を通して、底から水面の下まで一続きに上げる（場面の長さに合わせて、ゆっくり加速して止まる） */
+      if (light.stage === 2 || light.stage === 3){ if (light.y0 == null){ light.y0 = light.y; light.ut = 0; }
+        light.ut += dt; const end = g.sy + Math.min(W, vh) * .14 * .4, k = Math.min(1, light.ut / (light.udur || 6)), e = k * k * (3 - 2 * k);
+        light.y = light.y0 + (end - light.y0) * e; }
+      if (light.stage < 2) light.y0 = null;
       if (light.stage === 4){ light.sy += ((g.sy - light.r * 1.1) - light.sy) * dt * 1.5; if (Math.random() < .5) splash.push({x:light.x + rnd(-40, 40), y:g.sy, vx:rnd(-80, 80), vy:rnd(-220, -80), t:0}); }
       if (light.stage === 5){ light.sx += (W * .42 - light.sx) * dt * .35; light.sy += (vh * .1 - light.sy) * dt * .35; }
       if (light.stage === 6){ light.spin = Math.max(0, light.spin - dt * 2); if (light.st > .8){ light.sx += (W + 120 - light.sx) * dt * 2.2; light.sy += (g.sy - 8 - light.sy) * dt * 2.2; light.r = Math.max(4, light.r - dt * 30); } }
@@ -2656,9 +2660,9 @@ function makeUmi(){
     const say = async (line, ms) => { if (typeof rpgSay === 'function') rpgSay({t:[line], p:'p.58', bottom:true}); await sl(ms || 900 + line.length * 45); };
     light.stage = 1; light.st = 0; light.spin = .4; await say('夜明け近くになってその光がゆっくりと回転を始めた。');
     await say('「なななんだ？」', 1400);
-    light.stage = 2; light.st = 0; light.spin = 1.2; await say('光はだんだんと回転のスピードを上げ、いくつもの線になって徐々に海底からゆっくりと浮かび上がってきた。');
-    light.stage = 3; light.st = 0; light.spin = 2; light.y = G().sy + 30; await say('やがて水面がこんもりと盛り上がって来た。');
-    const g = G(); light.stage = 4; light.st = 0; light.r = Math.min(W, vh) * .14; light.sx = light.x; light.sy = g.sy + light.r * .4; light.spin = 2.4; squids = [];
+    light.stage = 2; light.st = 0; light.spin = 1.2; light.y0 = null; light.udur = (900 + 50 * 45 + 900 + 20 * 45) / 1000; await say('光はだんだんと回転のスピードを上げ、いくつもの線になって徐々に海底からゆっくりと浮かび上がってきた。');
+    light.stage = 3; light.st = 0; light.spin = 2; await say('やがて水面がこんもりと盛り上がって来た。');
+    const g = G(); light.stage = 4; light.st = 0; light.r = Math.min(W, vh) * .14; light.sx = light.x; light.sy = light.y; light.spin = 2.4; squids = [];
     await say('水しぶきを上げながら直径１０メートルの発光する球体が空中に浮かんできた。');
     light.stage = 5; light.st = 0; await say('球体は僕たちの目の前を通り過ぎてゆっくりと夜空に向かって昇りはじめた。');
     light.stage = 6; light.st = 0; dawnTo = 1; await say('やがて５０メートル程の高さまで昇ると回転が止まり、光の糸を引いて水平線の彼方に消えた。', 4200);
@@ -2817,7 +2821,7 @@ function makeUmi(){
     view(v){ view = v; },
     // 二晩め：光る球体
     ufo(stage){ const g = G(); light.stage = stage; light.st = 0;
-      if (stage === 1) light.spin = .4; if (stage === 2) light.spin = 1.2; if (stage === 3){ light.spin = 2; light.y = g.sy + 30; }
+      if (stage === 1) light.spin = .4; if (stage === 2){ light.spin = 1.2; light.y0 = null; light.udur = 6; } if (stage === 3) light.spin = 2;
       if (stage === 4){ light.r = Math.min(W, vh) * .14; light.sx = light.x; light.sy = g.sy + light.r * .4; light.spin = 2.4; squids = []; }
       if (stage === 6) dawnTo = 1; },
   };
