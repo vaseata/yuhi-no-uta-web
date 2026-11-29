@@ -33,7 +33,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130b"></script>
+<script src="data.js?v=1130c"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -133,7 +133,7 @@ function buildTerrain() {
       const X = gx + dx, Z = gz + dz; if (X < 0 || Z < 0 || X >= D.nx || Z >= D.nz) continue;
       const wx = D.x0 + X * D.step, wz = D.z0 + Z * D.step, d = Math.hypot(wx - p[0], wz - p[1]), k = Z * D.nx + X;
       if (high) { if (d < 12) H[k] = Math.min(H[k], p[2] - 4.5); }
-      else if (d < 24) H[k] = Math.min(H[k], p[2] - 0.3 + Math.max(0, d - 11));
+      else if (d < 24) H[k] = Math.min(H[k], p[2] - 0.3 + Math.max(0, d - 11) * 0.8);
     }
   }
   TERR = {D, H};
@@ -428,7 +428,7 @@ function bench(n) {   // 確認用：n こまを続けて描き、1こまの平�
   for (let i = 0; i < n; i++) { step(1 / 60); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
   return +((performance.now() - t) / n).toFixed(1);
 }
-window.__c3 = {scene, bench, S, at, RS, N, warp: (s) => { S.s = s; S.sedanS = s - 20; S.camInit = 0; }, setView, buildMs,
+window.__c3 = {scene, groundAt, bench, S, at, RS, N, warp: (s) => { S.s = s; S.sedanS = s - 20; S.camInit = 0; }, setView, buildMs,
   info: () => ({fps: fpsShown, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, buildMs, len: RS[N - 1], start, bridge: [RS[IB0], RS[IB1]]})};
 </script>
 </body>
