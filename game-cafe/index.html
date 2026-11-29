@@ -1756,8 +1756,8 @@ function makeUmi(){
   // 掛かったイカの手ごわさ。band＝ちょうどよい張り（竿のしなり）、pull＝イカが引いたときの張りの跳ね、every＝引く間隔、speed＝寄ってくる速さ
   // 11/29 矢貫「釣れるまでが短すぎて、調節する楽しさが味わえない」→ 寄る速さを3分の1に、引くたびに少し沖へ戻される（back）。ふつう約8〜10秒・大物約15秒
   // 11/29 実際のエギングは、掛けてから取り込みまでふつう数十秒、大物は1分を超えることもある（目安・未確認）。ゲームでは縮めて、うまくやってふつう約14秒・大物約25秒
-  const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:34, back:14}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:26, back:14},
-    gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:45, back:8}};   // 外道は小さいので、イカの半分ほどで上がる
+  const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:56, back:14}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:42, back:14},
+    gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:60, back:8}};   // 外道は小さいので、イカの半分ほどで上がる
   let squids = [], inks = [], splash = [], glows = [], fauna = [], drawingHooked = false, bed = [], giant = null, bubbles = [];
   // 不思議なこと（11/29 矢貫「餌を垂れているとランダムで、城ヶ島にUFOらしき光が飛んできたり、小説の不思議な現象を」）。本文 p.57〜58 あたり
   let mys = null;
@@ -2504,8 +2504,8 @@ function makeUmi(){
       const p = f.prm, q0 = f.hooked;
       f.hookT = Math.max(0, f.hookT - dt);
       f.ten += (held.ib ? .5 : -.42) * dt;
-      if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; if (f.hb){ f.hb.vx += 170; f.hb.vy += rnd(-40, 60); } glow(f.lx + 20, f.ly, 12, 16); f.lx = Math.min(g.far, f.lx + p.back); f.ly = Math.min(g.fy - 10, f.ly + p.back * .5); inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
-      else if (f.hookT <= 0){ f.jetIn -= dt; if (f.jetIn <= 0) f.warn = .7; }
+      if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; if (f.hb){ f.hb.vx += 170; f.hb.vy += rnd(-40, 60); } glow(f.lx + 20, f.ly, 12, 16); f.run = {t:0, dur:rnd(.6, 1), d:p.back * 3};   /* 11/29 矢貫「！で魚が引くので、引く反対方向（底や右）へ引き返す動きに」→ 一瞬ずらすのでなく、沖の底のほうへ0.6〜1秒ぐっと走る */ inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
+      else if (f.hookT <= 0 && f.gedo !== '長靴' && f.gedo !== '海藻'){ f.jetIn -= dt; if (f.jetIn <= 0) f.warn = .7; }   /* 11/29 矢貫「長靴などの無生物は引き返さない」 */
       // 11/29 調べ：イカは取り込む前に墨を吐く。岸の近くで一度だけ
       // 11/29 矢貫：僕が立つ岸辺の、海面に近い所（足もと）へ寄せたら釣れる。それまでは海面より上に出さない
       const tx0 = g.px + 26, ty0 = g.sy + 12, dxh = tx0 - f.lx, dyh = ty0 - f.ly, dh = Math.hypot(dxh, dyh) || 1;
@@ -2520,7 +2520,12 @@ function makeUmi(){
           else if (f.stuckT > 8){ f.ten = 1; } }   // はがせないまま8秒 → 引きちぎれて外れる
       }
       // 11/29 矢貫「釣れた判定が横だけはNG。手元に糸で引き上げて釣り上げた判定に」→ 竿先（手元）へ向かって寄せ、水面から抜き上げる
-      if (f.stuck){}   // 張り付いているあいだは寄らない
+      if (f.run){ f.run.t += dt; const q = f.run.t / f.run.dur;
+        if (q >= 1) f.run = null;
+        else { const ax = f.lx - tx0, ay = f.ly - ty0, al = Math.hypot(ax, ay) || 1, sp = f.run.d / f.run.dur * 2 * (1 - q);   // 岸（寄せる先）と反対向き＝沖・底へ
+          f.lx = Math.min(g.far, f.lx + (ax / al * .7 + .3) * sp * dt); f.ly = Math.min(g.fy - 10, f.ly + (ay / al * .7 + .35) * sp * dt);
+          if (Math.random() < .5) glow(f.lx + 10, f.ly, 1, 6); } }
+      if (f.stuck || f.run){}   // 張り付いているあいだ・走っているあいだは寄らない
       else if (f.ten >= p.band[0] && f.ten <= p.band[1]){ f.lx += dxh / dh * p.speed * dt; f.ly += dyh / dh * p.speed * dt; }
       else { f.lx = Math.min(g.far, f.lx + 16 * dt); f.ly = Math.min(g.fy - 10, f.ly + 14 * dt); }
       f.ly = Math.max(g.sy + 8, f.ly);   // 海面より上には出ない
@@ -2528,7 +2533,7 @@ function makeUmi(){
       // 11/29 矢貫「テンションを緩めてはいけない、というこだわりを持ったゲームに」：緑より下（ゆるい）に0.6秒いたら、イカは餌木を離す。
       //   張りすぎは、いちばん上まで行って初めて身切れ。ゆるめるほうを厳しくした（餌木の針にはカエシが無い・ダイワ）。タコは自分で抱きついているので別
       if (f.gedo !== 'タコ' && f.hookT <= 0){ if (f.ten < p.band[0]){ f.slackT = (f.slackT || 0) + dt; f.slackEver = true; } else f.slackT = Math.max(0, (f.slackT || 0) - dt * 2); }
-      if (f.slackT > .6) f.ten = 0;
+      if (f.slackT > (f.gedo ? 1.2 : .6)) f.ten = 0;   /* 11/29 矢貫「イカは魚より外れやすい？」→ イカは腕で抱いた所をカエシの無いカンナに掛けるので外れやすい。魚は口に掛かるので少し待つ */
       if (f.ten >= 1 || f.ten <= 0){
         const cut = f.ten >= 1, g0 = f.gedo; drop(); f.gedo = null; f.st = 'sink'; ib.textContent = 'しゃくる'; inks.push({x:f.lx, y:f.ly, t:0});
         if (q0.kind === 'ika' && !g0) spawn(1, light.on ? light.x : null);
@@ -2591,7 +2596,7 @@ function makeUmi(){
     if (f.st === 'ready'){ f.st = 'charge'; f.pow = 0; f.powDir = 1; ib.textContent = '離して、投げる'; return; }
     if (f.st === 'sink' || f.st === 'bottom'){ f.jerk = .32; f.st = 'sink'; f.vy = -1; return; }
     if (f.st === 'atari'){ ib.classList.remove('atari'); f.st = 'fight'; f.hooked = f.cand; f.twitch = 0; f.ten = .5; f.warn = 0; f.hookT = .9; f.fightFrom = f.lx; ib.textContent = '巻く（押しているあいだ）';
-      f.prm = PRM[f.hooked.kind === 'big' ? 'big' : f.gedo ? 'gedo' : 'ika']; f.hb = {x:f.lx + 22, y:f.ly + 4, vx:0, vy:0, seed:rnd(0, 6)}; f.cueShow = null; f.cueWant = null; f.inked = false; f.stuck = false; f.lowT = 0; f.slackT = 0; f.slackEver = false; f.jetIn = rnd(1.2, 2);
+      f.prm = PRM[f.hooked.kind === 'big' ? 'big' : f.gedo ? 'gedo' : 'ika']; f.hb = {x:f.lx + 22, y:f.ly + 4, vx:0, vy:0, seed:rnd(0, 6)}; f.cueShow = null; f.cueWant = null; f.inked = false; f.stuck = false; f.lowT = 0; f.slackT = 0; f.slackEver = false; f.run = null; f.jetIn = rnd(1.2, 2);
       if (f.hooked.kind === 'big'){ f.gedo = null; setHint('大物！ 竿が満月のようにしなった。糸の張りを緑の中に。'); }
       else setHint('竿がしなった。テンションを緩めず、緑の張りで寄せる。'); return; }
   };
