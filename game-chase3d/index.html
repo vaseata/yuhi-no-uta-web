@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ベントレーで逃げる（3Dの試作）</title>
+<style>
+  html,body{margin:0;height:100%;background:#141210;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:#141210}
+  canvas{display:block}
+  .chip{position:absolute;background:#efe8da;border-radius:12px;padding:5px 10px;font-size:13px;line-height:1.3;white-space:nowrap;
+    pointer-events:none;box-shadow:none}
+  .chip.hot{background:#ED6D46;color:#efe8da}
+  #place{left:12px;top:calc(env(safe-area-inset-top) + 12px);font-size:15px;font-weight:bold;white-space:normal;max-width:calc(100% - 175px)}
+  #info{right:12px;top:calc(env(safe-area-inset-top) + 12px);text-align:right}
+  #fps{right:12px;top:calc(env(safe-area-inset-top) + 86px);background:#141210;color:#a39c90;font-size:11px;padding:3px 8px}
+  #hint{left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%)}
+  #view{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
+    background:#16304a;color:#efe8da;border:0;border-radius:22px;padding:12px 16px;white-space:nowrap;font:inherit;font-size:14px;pointer-events:auto}
+  #view b{color:#f2c94a}
+  #labels .chip{transform:translate(-50%,-100%);font-size:12px}
+  #note{position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:9px;color:#a39c90;pointer-events:none}
+  #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#efe8da;font-size:15px}
+</style>
+</head>
+<body>
+<div id="load">三崎の町を組み立てています…</div>
+<div id="labels"></div>
+<div class="chip" id="place"></div>
+<div class="chip" id="info"></div>
+<div class="chip" id="fps"></div>
+<div class="chip" id="hint">左右になぞって、車線の中を動く</div>
+<button id="view"></button>
+<div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data.js"></script>
+<script>
+'use strict';
+const C = window.CHASE3D;
+const Q = new URLSearchParams(location.search);
+// 色（墨・生成り・朱・金・藍・灰。ほかに少し）
+const COL = {sumi:0x141210, kinari:0xefe8da, shu:0xED6D46, kin:0xf2c94a, ai:0x16304a, hai:0xa39c90,
+  kami:0xc9b48f, koge:0x5a3a22, land:0x6f7a52, land2:0x5f6a46, rock:0x8c8274, road:0x4a4540, road2:0x6b655d, sea:0x1f4262, sky:0x0f2236};
+const col = (h) => new THREE.Color(h);
+
+// ---------- 画面 ----------
+const renderer = new THREE.WebGLRenderer({antialias: (window.devicePixelRatio || 1) < 2, powerPreference: 'high-performance'});
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = col(COL.sky);
+scene.fog = new THREE.Fog(0xb86650, 450, 3200);
+const camera = new THREE.PerspectiveCamera(70, 1, 0.08, 9000);
+scene.add(camera);
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h;
+  camera.fov = (w / h < 1 ? 78 : 58) - (window.__seat ? 8 : 0); camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+scene.add(new THREE.HemisphereLight(0xfff0dc, 0x3a3f4a, 0.75));
+const sun = new THREE.DirectionalLight(0xffd8b0, 0.75); sun.position.set(-900, 260, 250); scene.add(sun);
+
+// ---------- 平らな三角形を貯めて1つの形にする ----------
+class B {
+  constructor() { this.p = []; this.c = []; }
+  tri(a, b, c, k) { this.p.push(...a, ...b, ...c); const q = col(k); for (let i = 0; i < 3; i++) this.c.push(q.r, q.g, q.b); }
+  quad(a, b, c, d, k) { this.tri(a, b, c, k); this.tri(a, c, d, k); }
+  // 中心 (x,y,z)・大きさ (w,h,d)・向き ry の箱。y は底
+  box(x, y, z, w, h, d, ry, k, kTop) {
+    const cs = Math.cos(ry), sn = Math.sin(ry);
+    const P = (u, v, t) => [x + u * cs + t * sn, y + v, z - u * sn + t * cs];
+    const W = w / 2, D = d / 2;
+    const v = [P(-W,0,-D),P(W,0,-D),P(W,0,D),P(-W,0,D),P(-W,h,-D),P(W,h,-D),P(W,h,D),P(-W,h,D)];
+    const f = (a,b,c,d,kk) => this.quad(v[a],v[b],v[c],v[d],kk);
+    f(4,5,6,7,kTop ?? k); f(0,1,5,4,k); f(1,2,6,5,k); f(2,3,7,6,k); f(3,0,4,7,k); f(3,2,1,0,k);
+  }
+  cyl(x, y, z, r, h, n, k, r2) {   // 角柱（n角）。r2 は上の半径
+    r2 = r2 ?? r;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2;
+      const A = [x + r * Math.cos(a), y, z + r * Math.sin(a)], Bb = [x + r * Math.cos(b), y, z + r * Math.sin(b)];
+      const A2 = [x + r2 * Math.cos(a), y + h, z + r2 * Math.sin(a)], B2 = [x + r2 * Math.cos(b), y + h, z + r2 * Math.sin(b)];
+      this.quad(A, Bb, B2, A2, k); this.tri([x, y + h, z], A2, B2, k);
+    }
+  }
+  mesh(opt) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    g.computeVertexNormals();
+    return new THREE.Mesh(g, new THREE.MeshLambertMaterial(Object.assign({vertexColors: true, side: THREE.DoubleSide}, opt || {})));
+  }
+}
+
+// ---------- ルート ----------
+const R = C.route;                         // [x, z, 路面の高さ, 地面の高さ]
+const N = R.length, SEG = 3;
+const RS = new Float32Array(N); for (let i = 1; i < N; i++) RS[i] = RS[i - 1] + Math.hypot(R[i][0] - R[i-1][0], R[i][1] - R[i-1][1]);
+const TAN = R.map((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(N - 1, i + 1)]; const L = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1; return [(b[0]-a[0]) / L, (b[1]-a[1]) / L]; });
+const [IB0, IB1] = C.bridge;
+const HW = (i) => (i >= IB0 && i <= IB1) ? 4.6 : 4.0;   // 道の幅の半分（m）
+function at(s) {   // 道の上の s(m) の位置
+  s = Math.max(0, Math.min(RS[N - 1] - 0.01, s));
+  let i = Math.min(N - 2, Math.floor(s / SEG)); while (i > 0 && RS[i] > s) i--; while (i < N - 2 && RS[i + 1] < s) i++;
+  const t = (s - RS[i]) / (RS[i + 1] - RS[i] || 1), a = R[i], b = R[i + 1], ta = TAN[i], tb = TAN[i + 1];
+  let fx = ta[0] + (tb[0] - ta[0]) * t, fz = ta[1] + (tb[1] - ta[1]) * t; const L = Math.hypot(fx, fz) || 1; fx /= L; fz /= L;
+  return {i, x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, y: a[2] + (b[2] - a[2]) * t, g: a[3] + (b[3] - a[3]) * t, fx, fz};
+}
+function curv(s) {  // 曲がり具合（1/m）
+  const a = at(s - 8), b = at(s + 8); const d = Math.atan2(a.fx * b.fz - a.fz * b.fx, a.fx * b.fx + a.fz * b.fz); return Math.abs(d) / 16;
+}
+
+// ---------- 地形 ----------
+function buildTerrain() {
+  const D = C.dem, raw = atob(D.h), hv = new Int16Array(raw.length / 2);
+  for (let i = 0; i < hv.length; i++) hv[i] = (raw.charCodeAt(2 * i) | (raw.charCodeAt(2 * i + 1) << 8)) << 16 >> 16;
+  const H = new Float32Array(hv.length); for (let i = 0; i < hv.length; i++) H[i] = hv[i] / 10;
+  // 道の下に地面が出ないよう、道の近くの地面を路面より少し下げる
+  for (let i = 0; i < N; i++) {
+    const p = R[i]; if (p[2] - p[3] > 3) continue;
+    const gx = Math.round((p[0] - D.x0) / D.step), gz = Math.round((p[1] - D.z0) / D.step);
+    for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+      const X = gx + dx, Z = gz + dz; if (X < 0 || Z < 0 || X >= D.nx || Z >= D.nz) continue;
+      const wx = D.x0 + X * D.step, wz = D.z0 + Z * D.step, d = Math.hypot(wx - p[0], wz - p[1]);
+      if (d < 9) { const k = Z * D.nx + X; H[k] = Math.min(H[k], p[2] - 0.6 - Math.max(0, d - 6) * -0.0); }
+    }
+  }
+  const b = new B(), at2 = (X, Z) => [D.x0 + X * D.step, H[Z * D.nx + X], D.z0 + Z * D.step];
+  for (let Z = 0; Z < D.nz - 1; Z++) for (let X = 0; X < D.nx - 1; X++) {
+    const a = at2(X, Z), c = at2(X + 1, Z), d = at2(X + 1, Z + 1), e = at2(X, Z + 1);
+    const hs = [a[1], c[1], d[1], e[1]]; if (Math.max(...hs) < -1) continue;   // 全部海
+    const avg = (hs[0] + hs[1] + hs[2] + hs[3]) / 4, steep = Math.max(...hs) - Math.min(...hs);
+    const k = avg < 1.8 ? COL.kami : steep > 7 ? COL.rock : (((X >> 2) + (Z >> 2)) & 1 ? COL.land : COL.land2);
+    b.tri(a, e, c, k); b.tri(c, e, d, k);
+  }
+  return b.mesh();
+}
+
+// ---------- 道 ----------
+function buildRoads() {
+  const b = new B();
+  // ルート：路面・センターの破線・高い所は欄干と桁と橋脚
+  for (let i = 0; i < N - 1; i++) {
+    const p = R[i], q = R[i + 1], tp = TAN[i], tq = TAN[i + 1], hp = HW(i), hq = HW(i + 1);
+    const L = (pp, t, h, off, dy) => [pp[0] - t[1] * off * h, pp[2] + dy, pp[1] + t[0] * off * h];   // off: -1=左, +1=右
+    const yA = 0.12;
+    b.quad(L(p, tp, hp, -1, yA), L(q, tq, hq, -1, yA), L(q, tq, hq, 1, yA), L(p, tp, hp, 1, yA), COL.road);
+    if (i % 4 < 2) b.quad(L(p, tp, .12, -1, yA + .02), L(q, tq, .12, -1, yA + .02), L(q, tq, .12, 1, yA + .02), L(p, tp, .12, 1, yA + .02), COL.kinari);
+    const high = p[2] - Math.max(0, p[3]) > 2.5 || p[3] < 0;
+    if (high) {
+      for (const sd of [-1, 1]) {   // 欄干（低い壁）
+        b.quad(L(p, tp, hp, sd, yA), L(q, tq, hq, sd, yA), L(q, tq, hq, sd, yA + .55), L(p, tp, hp, sd, yA + .55), COL.kinari);   // 欄干は低め（海が見えるよう）
+        // 桁の横の面
+        const th = (i >= IB0 && i <= IB1) ? 3.2 : 1.6, w = 0.82;
+        b.quad(L(p, tp, hp * w, sd, -th), L(q, tq, hq * w, sd, -th), L(q, tq, hq * w, sd, yA), L(p, tp, hp * w, sd, yA), COL.hai);
+      }
+      const th = (i >= IB0 && i <= IB1) ? 3.2 : 1.6;
+      b.quad(L(p, tp, hp * .82, -1, -th), L(q, tq, hq * .82, -1, -th), L(q, tq, hq * .82, 1, -th), L(p, tp, hp * .82, 1, -th), COL.hai);
+    } else {
+      // 路肩（白い縁）
+      for (const sd of [-1, 1]) b.quad(L(p, tp, hp, sd, yA + .01), L(q, tq, hq, sd, yA + .01), L(q, tq, hq - .2, sd, yA + .01), L(p, tp, hp - .2, sd, yA + .01), COL.hai);
+    }
+  }
+  // 城ヶ島大橋の橋脚 11基（両端の間を12に分ける）
+  const s0 = RS[IB0], s1 = RS[IB1];
+  for (let k = 1; k <= 11; k++) {
+    const p = at(s0 + (s1 - s0) * k / 12), base = Math.max(-6, p.g < 0 ? -6 : p.g - 1);
+    b.box(p.x, base, p.z, 5.2, p.y - 3.2 - base, 2.6, Math.atan2(-p.fx, -p.fz), COL.hai);
+  }
+  // ほかの高い所（ループ・取付道路）は 30m ごとに柱
+  for (let s = 0; s < RS[N - 1]; s += 30) {
+    const p = at(s); if (p.i >= IB0 - 2 && p.i <= IB1 + 2) continue;
+    if (p.y - Math.max(0, p.g) > 4) { const base = p.g < 0 ? -6 : p.g - 1; b.box(p.x, base, p.z, 2.2, p.y - 1.6 - base, 1.6, Math.atan2(-p.fx, -p.fz), COL.hai); }
+  }
+  // ほかの道（地面に沿わせる）
+  for (const [w, line] of C.roads) {
+    for (let k = 0; k < line.length - 1; k++) {
+      const a = line[k], c = line[k + 1], dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz) || 1, nx = -dz / L * w / 2, nz = dx / L * w / 2;
+      b.quad([a[0] + nx, a[2] + .25, a[1] + nz], [c[0] + nx, c[2] + .25, c[1] + nz], [c[0] - nx, c[2] + .25, c[1] - nz], [a[0] - nx, a[2] + .25, a[1] - nz], COL.road2);
+    }
+  }
+  return b.mesh();
+}
+
+// ---------- 建物（形を押し出す） ----------
+function buildBuildings() {
+  const b = new B(), KC = [[COL.kinari, 0xd9d0c0], [COL.hai, 0x8e877c], [0xdcd3c3, 0xb9b0a1], [COL.kami, 0xa8966f], [COL.shu, COL.sumi]];
+  for (const [base, h, c, flat] of C.blds) {
+    const pts = []; for (let k = 0; k < flat.length; k += 2) pts.push(new THREE.Vector2(flat[k], flat[k + 1]));
+    const y0 = base - 1.5, y1 = base + h, [kw, kr] = KC[c];
+    for (let k = 0; k < pts.length; k++) {
+      const a = pts[k], d = pts[(k + 1) % pts.length];
+      b.quad([a.x, y0, a.y], [d.x, y0, d.y], [d.x, y1, d.y], [a.x, y1, a.y], kw);
+    }
+    let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts, []); } catch (e) { tris = []; }
+    for (const t of tris) b.tri([pts[t[0]].x, y1, pts[t[0]].y], [pts[t[1]].x, y1, pts[t[1]].y], [pts[t[2]].x, y1, pts[t[2]].y], kr);
+  }
+  return b.mesh();
+}
+
+// ---------- 目印 ----------
+const LABELS = [];
+function buildMarks() {
+  const b = new B(), blink = [];
+  for (const m of C.marks) {
+    const [kind, x, z, y, label, hd] = m;
+    if (kind === 'todai') {   // 白い灯台（崖の上）
+      b.cyl(x, y - 1, z, 2.4, 14, 8, COL.kinari, 1.8); b.cyl(x, y + 13, z, 2.4, .6, 8, COL.hai);
+      b.cyl(x, y + 13.6, z, 1.3, 2.2, 8, COL.kin); b.cyl(x, y + 15.8, z, 1.7, 1.2, 8, COL.sumi, .2);
+      blink.push([x, y + 14.7, z]); LABELS.push({x, y: y + 20, z, t: label, far: 2600});
+    } else if (kind === 'kodai') {   // 港口の小さな灯台（赤と白）
+      b.cyl(x, -1, z, 1.4, 5, 8, COL.shu, 1.1); b.cyl(x, 4, z, 1.1, 3, 8, COL.kinari, .9); b.cyl(x, 7, z, .7, 1.4, 6, COL.kin);
+    } else if (kind === 'torii') {
+      const ry = Math.atan2(1, 0), cs = Math.cos(hd * Math.PI / 180), sn = Math.sin(hd * Math.PI / 180);
+      for (const sd of [-1.8, 1.8]) b.box(x + sd * sn, y, z - sd * cs, .5, 5.2, .5, 0, COL.shu);
+      const a = Math.atan2(-sn, cs);
+      b.box(x, y + 4.2, z, 5.4, .45, .5, a + Math.PI / 2, COL.shu); b.box(x, y + 5.1, z, 6.4, .5, .7, a + Math.PI / 2, COL.sumi);
+    } else if (kind === 'kanban') {
+      b.box(x, y, z, .25, 2.2, .25, 0, COL.koge); b.box(x, y + 1.6, z, 2.6, 1.2, .2, 0, COL.kinari, COL.ai);
+      LABELS.push({x, y: y + 4, z, t: label, far: 260});
+    } else if (kind === 'urari') {
+      b.box(x, y, z, 40, 9, 18, 0.25, COL.kinari, COL.hai); b.box(x, y + 6, z, 40.4, 1.6, 18.4, 0.25, COL.ai);
+      LABELS.push({x, y: y + 14, z, t: label, far: 1500});
+    } else if (kind === 'boat') {
+      const a = (hd || 0) * Math.PI / 180;
+      b.box(x, -0.6, z, 3.2, 1.8, 11, a, COL.kinari, COL.hai); b.box(x + Math.sin(a) * 1.5, 1.2, z + Math.cos(a) * 1.5, 2.2, 2, 3.4, a, COL.kinari, COL.ai);
+      b.box(x + Math.sin(a) * 1.5, 3.2, z + Math.cos(a) * 1.5, .15, 3.2, .15, 0, COL.hai);
+    }
+  }
+  // 名前の札：大橋
+  const mid = at((RS[IB0] + RS[IB1]) / 2); LABELS.push({x: mid.x, y: mid.y + 10, z: mid.z, t: '城ヶ島大橋', far: 1600, offRoute: true});
+  return {mesh: b.mesh(), blink};
+}
+
+// ---------- 空と海 ----------
+function buildSky() {
+  const g = new THREE.Group();
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000), new THREE.MeshBasicMaterial({color: COL.sea}));
+  sea.rotation.x = -Math.PI / 2; sea.position.y = 0; g.add(sea);
+  const band = (r, y0, h, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 48, 1, true), new THREE.MeshBasicMaterial({color: c, side: THREE.BackSide, fog: false, depthWrite: false}));
+    m.position.y = y0 + h / 2; m.renderOrder = -2; return m; };
+  const sky = new THREE.Group();
+  sky.add(band(7000, -300, 1100, 0x3a3550));  // 藍と朱の間
+  sky.add(band(6900, -300, 700, 0xb86650));   // 朱（夕方）
+  sky.add(band(6800, -300, 420, COL.shu));
+  const sunM = new THREE.Mesh(new THREE.CircleGeometry(260, 32), new THREE.MeshBasicMaterial({color: COL.kin, fog: false, depthWrite: false}));
+  sunM.position.set(-6500, 330, 1400); sunM.lookAt(0, 330, 0); sunM.renderOrder = -1; sky.add(sunM);
+  scene.add(sky);
+  return {g, sky};
+}
+
+// ---------- 車 ----------
+function makeCar(kind) {
+  const g = new THREE.Group(), b = new B(), cab = new B();
+  if (kind === 'bentley') {   // 3代目フライングスパー（長さ5.3m・幅2.0m）
+    b.box(0, .25, 0, 1.98, .62, 5.3, 0, COL.sumi);
+    b.box(0, .87, -1.55, 1.8, .05, 1.9, 0, 0x2a2724);            // ボンネット（ダッシュボードと分けて少し明るい墨）
+    b.box(0, .5, -2.66, 1.2, .3, .05, 0, COL.hai);             // グリル
+    b.box(0, .89, -2.45, .1, .06, .1, 0, COL.kin);              // フライングB
+    for (const sd of [-.8, .8]) { b.box(sd, .62, -2.66, .32, .14, .04, 0, COL.kinari); b.box(sd, .62, 2.66, .4, .14, .04, 0, COL.shu); }
+    cab.box(0, .97, .35, 1.7, .5, 2.7, 0, COL.sumi, COL.sumi);
+    cab.box(0, 1.02, .35, 1.74, .36, 2.5, 0, 0x2b3a4a);           // 窓（藍がかった黒）
+  } else {   // 黒いセダン
+    b.box(0, .25, 0, 1.8, .72, 4.8, 0, COL.sumi);
+    b.box(0, .62, -2.41, 1.3, .3, .05, 0, COL.hai);
+    for (const sd of [-.72, .72]) b.box(sd, .62, -2.41, .3, .14, .04, 0, COL.kin);
+    cab.box(0, .97, .25, 1.6, .55, 2.4, 0, COL.sumi, COL.sumi);
+    cab.box(0, 1.02, .25, 1.64, .38, 2.2, 0, 0x3b3631);
+  }
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(sx * (kind === 'bentley' ? .9 : .82), 0, sz * (kind === 'bentley' ? 1.62 : 1.5), .3, .72, .72, 0, 0x26221e);
+  const body = b.mesh(), cabin = cab.mesh(); g.add(body); g.add(cabin); g.userData.cabin = cabin;
+  return g;
+}
+// 車内（助手席から。右ハンドルなので運転席は右）
+function makeInterior() {
+  const b = new B();
+  // 縦長の画面では左右が狭いので、見えるのはダッシュボードの上と天井の縁だけ
+  b.box(.45, -.95, -.92, 2.4, .59, .44, 0, COL.sumi);              // ダッシュボード（上の面は y=-0.36）
+  b.box(.45, -.47, -.695, 2.4, .07, .01, 0, COL.koge);             // 木目の帯（暗い面）
+  b.box(.45, -.42, -.695, 2.4, .03, .01, 0, 0x7a5434);             // 木目の帯（明るい面）
+  b.box(.45, -.6, -.69, .2, .1, .01, 0, COL.kinari);               // 時計（下に少しのぞく）
+  b.box(.45, .62, -1.0, 2.6, .12, .3, 0, COL.sumi);                // 天井の縁
+  const g = new THREE.Group(); g.add(b.mesh({fog: false}));
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(.19, .028, 6, 24), new THREE.MeshLambertMaterial({color: COL.sumi, fog: false}));
+  wheel.position.set(.9, -.36, -.62); wheel.rotation.x = -0.35; g.add(wheel); g.userData.wheel = wheel;
+  const hub = new THREE.Mesh(new THREE.CircleGeometry(.05, 12), new THREE.MeshBasicMaterial({color: COL.kin, fog: false}));
+  hub.position.z = .01; wheel.add(hub);
+  const sp = new THREE.Mesh(new THREE.BoxGeometry(.36, .03, .01), new THREE.MeshLambertMaterial({color: COL.sumi, fog: false})); wheel.add(sp);
+  g.traverse(o => { o.renderOrder = 10; if (o.material) o.material.depthTest = true; });
+  return g;
+}
+
+// ---------- 組み立て ----------
+const t0 = performance.now();
+const terrain = buildTerrain(); scene.add(terrain);
+scene.add(buildRoads());
+scene.add(buildBuildings());
+const MK = buildMarks(); scene.add(MK.mesh);
+const SKY = buildSky(); scene.add(SKY.g);
+const lamps = MK.blink.map(([x, y, z]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), new THREE.MeshBasicMaterial({color: 0xfff6c8, fog: false})); m.position.set(x, y, z); scene.add(m); return m; });
+const car = makeCar('bentley'), sedan = makeCar('sedan'); scene.add(car); scene.add(sedan);
+const interior = makeInterior(); camera.add(interior);
+const buildMs = Math.round(performance.now() - t0);
+document.getElementById('load').remove();
+
+// 名前の札（HTML）
+const labelBox = document.getElementById('labels');
+for (const L of LABELS) { L.el = document.createElement('div'); L.el.className = 'chip'; L.el.textContent = L.t; L.el.style.display = 'none'; labelBox.appendChild(L.el); }
+
+// ---------- 走る ----------
+let start = 0; for (let i = 0; i < N; i++) if (R[i][2] > 6) { start = Math.max(0, RS[i] - 150); break; }
+const S = {s: start, v: 8, lat: -1.8, latT: -1.8, view: ['back', 'sky'].includes(Q.get('view')) ? Q.get('view') : 'seat', auto: Q.has('auto'), sedanS: start - 25};
+const vbtn = document.getElementById('view');
+const VIEWS = [['seat', '助手席'], ['back', 'うしろ上'], ['sky', '空から']];
+function setView(v) { S.view = v; S.camInit = 0; vbtn.innerHTML = '視点：' + VIEWS.map(([k, t]) => k === v ? `<b>${t}</b>` : t).join(' ／ ');
+  interior.visible = v === 'seat'; car.userData.cabin.visible = v !== 'seat'; window.__seat = v === 'seat'; resize(); }
+const nextView = () => setView(VIEWS[(VIEWS.findIndex(q => q[0] === S.view) + 1) % VIEWS.length][0]);
+vbtn.addEventListener('pointerdown', e => { e.stopPropagation(); nextView(); });
+setView(S.view);
+// 左右になぞる（置いた所から右へなぞると右へ）
+let drag = null;
+addEventListener('pointerdown', e => { drag = {x: e.clientX, lat: S.latT}; hintOff(); });
+addEventListener('pointermove', e => { if (!drag) return; S.latT = drag.lat + (e.clientX - drag.x) / Math.min(innerWidth, 500) * 9; });
+addEventListener('pointerup', () => drag = null); addEventListener('pointercancel', () => drag = null);
+const keys = {}; addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === 'v') nextView(); hintOff(); }); addEventListener('keyup', e => keys[e.key] = 0);
+let hinted = true; function hintOff() { if (hinted) { hinted = false; setTimeout(() => document.getElementById('hint').style.display = 'none', 1500); } }
+
+const placeEl = document.getElementById('place'), infoEl = document.getElementById('info'), fpsEl = document.getElementById('fps');
+function zoneAt(i) { let z = C.zones[0][1]; for (const [k, t] of C.zones) if (i >= k) z = t; return z; }
+const tmp = new THREE.Vector3();
+let last = performance.now(), fr = 0, facc = 0, fpsShown = 0, frameMax = 0;
+function step(dt) {
+  // 速さ：ふだん 60km/h、曲がりがきつい所は落とす（横の加速度 4m/s² まで）
+  const k = Math.max(curv(S.s + 10), curv(S.s + 25)), vmax = Math.min(17, Math.sqrt(4 / Math.max(k, 1e-4)));
+  S.v += Math.max(-6, Math.min(3, (vmax - S.v) * 2)) * dt;
+  S.s += S.v * dt;
+  if (S.s >= RS[N - 1] - 1) { S.s = start; S.sedanS = start - 25; S.v = 8; }
+  const p = at(S.s), hw = HW(p.i);
+  if (keys.ArrowLeft) S.latT -= 5 * dt; if (keys.ArrowRight) S.latT += 5 * dt;
+  if (S.auto) S.latT = -1.8;
+  S.latT = Math.max(-hw + 1.1, Math.min(hw - 1.1, S.latT));
+  const dl = (S.latT - S.lat) * Math.min(1, dt * 4); S.lat += dl;
+  // 車を置く
+  const rx = -p.fz, rz = p.fx, ahead = at(S.s + 2.5), back = at(S.s - 2.5);
+  car.position.set(p.x + rx * S.lat, p.y + .12, p.z + rz * S.lat);
+  car.rotation.order = 'YXZ'; car.rotation.y = Math.atan2(-p.fx, -p.fz) - dl / dt * 0.02;
+  car.rotation.x = Math.atan2(ahead.y - back.y, 5);
+  // 黒いセダン：うしろ 18〜25m
+  S.sedanS += (S.s - 20 - S.sedanS) * Math.min(1, dt * 1.2);
+  const q = at(S.sedanS); sedan.position.set(q.x - q.fz * -1.5, q.y + .12, q.z + q.fx * -1.5);
+  sedan.rotation.order = 'YXZ'; sedan.rotation.y = Math.atan2(-q.fx, -q.fz); sedan.rotation.x = Math.atan2(at(S.sedanS + 2.5).y - at(S.sedanS - 2.5).y, 5);
+  // カメラ
+  if (S.view === 'seat') {
+    const cx = car.position.x + rx * -0.45 + p.fx * 0.2, cz = car.position.z + rz * -0.45 + p.fz * 0.2, cy = car.position.y + 1.3;
+    camera.position.set(cx, cy, cz);
+    const f = at(S.s + 22), lx = f.x + rx * S.lat * .6, lz = f.z + rz * S.lat * .6;
+    camera.lookAt(lx, cy + (f.y - p.y) * .85 - 0.4, lz);
+    interior.userData.wheel = interior.userData.wheel;
+    interior.children[1].rotation.z = -(S.latT - S.lat) * 0.6 - k * 25 * Math.sign(turnDir(S.s));
+  } else if (S.view === 'sky') {   // 空から：うしろ上 90m・高さ 75m から、道の先を見下ろす
+    const bb = at(S.s - 70);
+    tmp.set(bb.x, Math.max(bb.y, p.y) + 75, bb.z);
+    if (!S.camInit) { camera.position.copy(tmp); S.camInit = 1; } else camera.position.lerp(tmp, Math.min(1, dt * 1.5));
+    const f = at(S.s + 40); camera.lookAt(f.x, f.y, f.z);
+  } else {
+    const bb = at(S.s - 11);
+    tmp.set(bb.x + rx * S.lat * .7, Math.max(bb.y, p.y) + 4.2, bb.z + rz * S.lat * .7);
+    if (!S.camInit) { camera.position.copy(tmp); S.camInit = 1; } else camera.position.lerp(tmp, Math.min(1, dt * 5));
+    const f = at(S.s + 9); camera.lookAt(f.x + rx * S.lat * .5, f.y + 1.2, f.z + rz * S.lat * .5);
+  }
+  SKY.sky.position.set(camera.position.x, 0, camera.position.z);
+  // 灯台の光
+  const on = (performance.now() / 1000) % 3 < .35; lamps.forEach(l => l.visible = on);
+  // 札
+  placeEl.textContent = zoneAt(p.i);
+  const above = p.y - Math.max(0, p.g);
+  infoEl.innerHTML = `${Math.round(S.v * 3.6)} km/h<br>海面から ${Math.round(p.y)} m` + (p.i >= IB0 && p.i <= IB1 ? '<br>下は海（満潮時 21m）' : above > 4 ? `<br>下の地面から ${Math.round(above)} m` : '');
+  infoEl.classList.toggle('hot', p.i >= IB0 && p.i <= IB1);
+  for (const L of LABELS) {
+    const d = Math.hypot(L.x - camera.position.x, L.z - camera.position.z);
+    if (d > L.far || (L.offRoute && p.i >= IB0 && p.i <= IB1)) { L.el.style.display = 'none'; continue; }
+    tmp.set(L.x, L.y, L.z).project(camera);
+    if (tmp.z > 1 || Math.abs(tmp.x) > 1.1 || Math.abs(tmp.y) > 1.1) { L.el.style.display = 'none'; continue; }
+    L.el.style.display = ''; L.el.style.left = ((tmp.x + 1) / 2 * innerWidth) + 'px'; L.el.style.top = ((1 - tmp.y) / 2 * innerHeight) + 'px';
+  }
+}
+function turnDir(s) { const a = at(s), b = at(s + 15); return a.fx * b.fz - a.fz * b.fx; }
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); frameMax = Math.max(frameMax, now - last); last = now;
+  step(dt); renderer.render(scene, camera);
+  fr++; facc += dt;
+  if (facc >= 1) { fpsShown = Math.round(fr / facc); fpsEl.textContent = `${fpsShown} コマ/秒`; fr = 0; facc = 0; frameMax = 0; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(t => { last = t; loop(t); });
+function bench(n) {   // 確認用：n こまを続けて描き、1こまの平均（ミリ秒。GPU の終わりまで待つ）
+  const gl = renderer.getContext(), px = new Uint8Array(4), t = performance.now();
+  for (let i = 0; i < n; i++) { step(1 / 60); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+  return +((performance.now() - t) / n).toFixed(1);
+}
+window.__c3 = {bench, S, at, RS, N, warp: (s) => { S.s = s; S.sedanS = s - 20; S.camInit = 0; }, setView, buildMs,
+  info: () => ({fps: fpsShown, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, buildMs, len: RS[N - 1], start, bridge: [RS[IB0], RS[IB1]]})};
+</script>
+</body>
+</html>
