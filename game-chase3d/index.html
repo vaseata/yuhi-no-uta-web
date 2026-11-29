@@ -104,7 +104,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130zb"></script>
+<script src="data.js?v=1130zc"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -414,6 +414,17 @@ function buildAlley() {
     if (rand() < .6) b.box(x + fx * .6, Y + .7, z + fz * .6, 1.0, .5, .9, ry, [COL.ai, 0x4f6b3a, COL.koge][k % 3]);   // 荷物（網・箱）
     ALLEY.push({s, lat, r: .75, len: 2.6, kind: '止めてある軽トラ'});
   }
+  // ミサキプレッソの黄色い看板（11/30 矢貫「黄色い看板に」）。店の名前は看板に書かない（名前は近くで出る札だけ）
+  { const mk = C.marks.find(m => m[4] === 'ミサキプレッソ');
+    if (mk) { let best = 1e9, bs = 0; for (let s = s0; s < s0 + 600 && s < RS[N - 1]; s += 1) { const q = at(s), d = Math.hypot(q.x - mk[1], q.z - mk[2]); if (d < best) { best = d; bs = s; } }
+      const p = at(bs), hw = HW(p.i), lat0 = -(mk[1] - p.x) * p.fz + (mk[2] - p.z) * p.fx, sd = lat0 >= 0 ? 1 : -1, ry = Math.atan2(-p.fx, -p.fz), nx = -p.fz * sd, nz = p.fx * sd;
+      const fx = p.x + nx * (hw + .22), fz = p.z + nz * (hw + .22);
+      b.box(fx, p.y + 2.35, fz, .1, .85, 2.6, ry, COL.kin);                                         // 壁の横長の看板
+      b.box(fx - nx * .02, p.y + 2.3, fz - nz * .02, .1, .06, 2.4, ry, 0x8a6a1a);
+      b.box(fx - nx * .5, p.y + 3.1, fz - nz * .5, .9, 1.5, .12, ry, COL.kin);                       // 道に張りだす袖看板
+      b.box(fx - nx * .05, p.y + 3.8, fz - nz * .05, .1, .08, .08, ry, 0x6b655d);
+      b.box(fx - nx * .45, p.y + .1, fz - nz * .45, .5, .9, .06, ry + .3, COL.kin);                 // 足もとの置き看板
+    } }
   ALLEY.sort((a, c) => a.s - c.s);
   return b.mesh();
 }
@@ -1147,6 +1158,10 @@ function setupBoat() {
   BT.grp = boat; BT.grp.rotation.y = Math.atan2(-BT.H.x, -BT.H.z); scene.add(BT.grp);
   // 白い航跡（2本、毎こま伸ばす）
   for (let k = 0; k < 2; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: COL.kinari, transparent: true, opacity: .75, side: THREE.DoubleSide})); m.rotation.x = -Math.PI / 2; scene.add(m); BT.wake.push(m); }
+  // 夕日の場面の長い航跡（11/30 矢貫「船の後をもっと伸ばして」）：3本の白い筋が、うしろほど広がり細く薄くなって画面の外まで続く
+  BT.trail = [];
+  for (let j = -1; j <= 1; j++) for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: j ? COL.kinari : 0xffffff, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, fog: false}));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = 2; m.visible = false; m.userData = {j, i, ph: Math.random() * 6}; scene.add(m); BT.trail.push(m); }
   // 防波堤（灰のコンクリートの長い壁。上に黒ずくめの4人が並ぶ）
   const side = new THREE.Vector3(-BT.H.z, 0, BT.H.x), bw = new B(), bwTop = 2.6, ry0 = Math.atan2(-BT.H.x, -BT.H.z);
   bw.box(BT.quay.x + BT.H.x * 3, -1, BT.quay.z + BT.H.z * 3, 90, bwTop + 1, 5, ry0, COL.hai, 0xc4beb2);
@@ -1190,6 +1205,12 @@ function boatStep(dt) {
   const H = stage ? STN : BT.H, B0 = stage ? STG : BT.B0;
   const pos = B0.clone().addScaledVector(H, dist), bob = Math.sin(t * 2.2) * .15;
   BT.grp.position.set(pos.x, bob, pos.z); BT.grp.rotation.x = -Math.min(.08, t * .03) + Math.sin(t * 1.7) * .015; if (stage) BT.grp.rotation.y = Math.atan2(-H.x, -H.z);
+  for (const m of BT.trail || []) { m.visible = stage; if (!stage) continue;
+    const {j, i, ph} = m.userData, dd = 3 + i * 5.5, side = new THREE.Vector3(-H.z, 0, H.x), fade = 1 - i / 26;
+    const wig = Math.sin(t * 1.4 + i * .5 + ph) * (.15 + dd * .006);
+    m.position.copy(pos).addScaledVector(H, -dd).addScaledVector(side, j * (1.4 + dd * .2) + wig); m.position.y = .32;
+    m.scale.set((j ? 1 : 1.4) + dd * (j ? .045 : .06), 6.2, 1); m.rotation.z = -Math.atan2(H.x, H.z) + j * .08;
+    m.material.opacity = (j ? .95 : .8) * Math.pow(fade, 1.3) * (.85 + .15 * Math.sin(t * 3 + ph)); }
   BT.wake.forEach((m, k) => { const sd = k ? 1 : -1, len = stage ? Math.min(22, dist + 12) : Math.max(1, dist + 6), side = new THREE.Vector3(-H.z, 0, H.x);
     if (stage) { m.scale.set(2.6, 11, 1); m.position.copy(pos).addScaledVector(H, -9).addScaledVector(side, sd * 2.4); m.position.y = .3;
       m.rotation.z = -Math.atan2(H.x, H.z) + sd * .35; m.material.opacity = .45; return; }   // 船のうしろに広がる白い波（短く、幅広く）   // 舳先から広がる短い白い波
