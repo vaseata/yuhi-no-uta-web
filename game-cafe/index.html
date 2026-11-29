@@ -1758,7 +1758,7 @@ function makeUmi(){
   // 11/29 実際のエギングは、掛けてから取り込みまでふつう数十秒、大物は1分を超えることもある（目安・未確認）。ゲームでは縮めて、うまくやってふつう約14秒・大物約25秒
   const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:34, back:14}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:26, back:14},
     gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:45, back:8}};   // 外道は小さいので、イカの半分ほどで上がる
-  let squids = [], inks = [], splash = [], glows = [], fauna = [], drawingHooked = false;
+  let squids = [], inks = [], splash = [], glows = [], fauna = [], drawingHooked = false, bed = [], giant = null;
   // 不思議なこと（11/29 矢貫「餌を垂れているとランダムで、城ヶ島にUFOらしき光が飛んできたり、小説の不思議な現象を」）。本文 p.57〜58 あたり
   let mys = null;
   const MYS = {
@@ -1773,7 +1773,14 @@ function makeUmi(){
     for (let i = 0; i < 2; i++) fauna.push({k:'フグ', x:rnd(g.px + 80, W), dy:rnd(.45, .85), dir:Math.random() < .5 ? 1 : -1, sp:12, ph:rnd(0, 6)});
     fauna.push({k:'タコ', x:rnd(g.px + 60, W - 30), dy:.97, dir:1, sp:6, ph:0, crawl:true});
     const gx = g.px + rnd(40, 90); for (let i = 0; i < 5; i++) fauna.push({k:'ゴンズイ', x:gx + rnd(-12, 12), dy:.93 + rnd(-.03, .03), dir:1, sp:8, ph:rnd(0, 6), ball:gx});
-    fauna.push({k:'ダツ', x:rnd(g.px + 80, W), dy:.04, dir:-1, sp:40, ph:0}); };
+    fauna.push({k:'ダツ', x:rnd(g.px + 80, W), dy:.04, dir:-1, sp:40, ph:0});
+    // 11/29 矢貫「海底には海藻や長靴、バケツなどのゴミ、カニや貝、得体の知れない魚影を。巨大な魚影はゆっくり動く」
+    bed = []; const bx = () => rnd(g.px + 20, W - 12);
+    for (let i = 0; i < 4; i++) bed.push({k:'kelp', x:bx(), h:rnd(26, 54), n:3 + Math.floor(Math.random() * 3), ph:rnd(0, 6)});
+    bed.push({k:'boot', x:bx(), r:rnd(-1.4, -1.1)}, {k:'bucket', x:bx(), r:rnd(1.2, 1.5)});
+    for (let i = 0; i < 2; i++) bed.push({k:'crab', x:bx(), dir:Math.random() < .5 ? 1 : -1, ph:rnd(0, 6)});
+    for (let i = 0; i < 5; i++) bed.push({k:i % 2 ? 'shell' : 'conch', x:bx(), r:rnd(-.4, .4)});
+    giant = {x:W + 20, dy:rnd(.6, .78), dir:-1, ph:0}; };
   const fy_ = z => { const g = G(); return g.sy + (g.fy - g.sy) * z.dy; };
   // 夜光虫（11/29 矢貫・調べ）：波や水の流れ・泡の刺激で青白く光る。波打ち際で明るく、ルアーや糸の通り道も光る（香川県・ツリハック）
   const glow = (x, y, n, sp = 18) => { for (let i = 0; i < n; i++) glows.push({x:x + rnd(-sp, sp), y:y + rnd(-sp * .5, sp * .5), t:0, life:rnd(.6, 1.3), r:rnd(1, 2.4)}); };
@@ -2084,6 +2091,26 @@ function makeUmi(){
       ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(242,201,74,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(light.x, g.sy + 4, 46, 12, 0, 0, 7); ctx.stroke(); ctx.restore();
       ctx.strokeStyle = 'rgba(242,201,74,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(light.x, g.sy + 16); ctx.lineTo(light.x, light.y - 8); ctx.stroke();
       chip(ctx, light.x, g.sy - 34, 'ここに投げて底へ', {dpr:DPR, w:W, col:PAL.kin}); }
+    // 得体の知れない巨大な魚影（いちばん奥・半透明・尾がゆっくり振れる）
+    if (giant){ const gy = g.sy + (g.fy - g.sy) * giant.dy, sw = Math.sin(giant.ph * 1.2) * .25;
+      ctx.save(); ctx.translate(giant.x, gy); if (giant.dir > 0) ctx.scale(-1, 1); ctx.fillStyle = 'rgba(0,2,6,.38)';
+      ctx.beginPath(); ctx.ellipse(0, 0, 95, 30, 0, 0, 7); ctx.fill();
+      ctx.save(); ctx.translate(92, 0); ctx.rotate(sw); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(44, -30); ctx.lineTo(36, 0); ctx.lineTo(44, 30); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(18, -50); ctx.lineTo(36, -24); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,200,.18)'; ctx.beginPath(); ctx.arc(-70, -6, 3.2, 0, 7); ctx.fill(); ctx.restore(); }
+    // 海底の物：海藻の株・長靴・バケツ・カニ・貝（ベタ塗り）
+    bed.forEach(b => { const by = g.fy + Math.sin(b.x / 50) * 5; ctx.save(); ctx.translate(b.x, by);
+      if (b.k === 'kelp'){ ctx.lineCap = 'round'; for (let i = 0; i < b.n; i++){ const ox = (i - b.n / 2) * 4; ctx.strokeStyle = i % 2 ? '#3f6b42' : '#4f7a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ox, 0);
+          for (let k = 1; k <= 6; k++) ctx.lineTo(ox + Math.sin(b.ph * 1.4 + i + k * .6) * k * 1.4, -b.h * k / 6 * (.8 + i * .08)); ctx.stroke(); } }
+      else if (b.k === 'boot'){ ctx.rotate(b.r); ctx.fillStyle = '#2d5a3c'; ctx.beginPath(); ctx.roundRect(-6, -13, 9, 20, 2); ctx.fill(); ctx.beginPath(); ctx.roundRect(-6, 3, 18, 7, [1, 4, 3, 2]); ctx.fill(); }
+      else if (b.k === 'bucket'){ ctx.rotate(b.r); ctx.fillStyle = '#5b7f99'; ctx.beginPath(); ctx.moveTo(-9, -12); ctx.lineTo(9, -12); ctx.lineTo(7, 8); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#7fa3bd'; ctx.fillRect(-10, -14, 20, 3); }
+      else if (b.k === 'crab'){ const bob = Math.abs(Math.sin(b.ph * 6)) * 1.2; ctx.translate(0, -5 - bob); ctx.fillStyle = '#c4573c'; ctx.strokeStyle = '#c4573c'; ctx.lineWidth = 1.4;
+        for (let i = -1; i <= 1; i++){ ctx.beginPath(); ctx.moveTo(-6, i * 2); ctx.lineTo(-11, i * 2 + 4 + Math.sin(b.ph * 10 + i) * 1.5); ctx.moveTo(6, i * 2); ctx.lineTo(11, i * 2 + 4 + Math.cos(b.ph * 10 + i) * 1.5); ctx.stroke(); }
+        ctx.beginPath(); ctx.ellipse(0, 0, 8, 5, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(-8, -1, 16, 2); ctx.beginPath(); ctx.arc(-10, -5, 2.6, 0, 7); ctx.arc(10, -5, 2.6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#24201c'; ctx.fillRect(-3, -6, 1.4, 2); ctx.fillRect(1.6, -6, 1.4, 2); }
+      else if (b.k === 'shell'){ ctx.rotate(b.r); ctx.fillStyle = '#e6d6bd'; ctx.beginPath(); ctx.moveTo(0, -1); ctx.arc(0, 0, 6, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#cdb898'; for (let i = -2; i <= 2; i++) ctx.fillRect(i * 2.2 - .5, -5 + Math.abs(i), 1, 5 - Math.abs(i)); }
+      else { ctx.rotate(b.r); ctx.fillStyle = '#d9c3a0'; ctx.beginPath(); ctx.ellipse(0, -3, 6, 4, -.5, 0, 7); ctx.fill(); ctx.fillStyle = '#bfa47c'; ctx.beginPath(); ctx.arc(3, -4, 2.2, 0, 7); ctx.fill(); }
+      ctx.restore(); });
     if (mys && mys.k === 'chika' && light.on){ const a = Math.sin(Math.min(1, mys.t / MYS.chika.dur) * Math.PI);
       const cg = ctx.createRadialGradient(light.x, light.y, 2, light.x, light.y, 140); cg.addColorStop(0, `rgba(255,250,220,${.9 * a})`); cg.addColorStop(1, 'rgba(255,250,220,0)');
       ctx.fillStyle = cg; ctx.fillRect(light.x - 150, light.y - 150, 300, 300);
@@ -2268,6 +2295,8 @@ function makeUmi(){
       if (f.mysIn <= 0){ const ks = Object.keys(MYS).filter(k => k !== f.mysLast), k = ks[Math.floor(Math.random() * ks.length)];
         mys = {k, t:0, trail:[]}; f.mysLast = k; f.mysIn = rnd(25, 45); if (typeof rpgSay === 'function') rpgSay({t:MYS[k].t, p:''}); } }
     if (mys){ mys.t += dt; if (mys.t > MYS[mys.k].dur){ const a = MYS[mys.k].after; mys = null; if (a && typeof rpgSay === 'function') rpgSay({t:a, p:''}); } }
+    bed.forEach(b => { if (b.k === 'kelp') b.ph += dt; if (b.k === 'crab'){ b.ph += dt; if (Math.sin(b.ph * .7) > .2) b.x += b.dir * 9 * dt; if (b.x < g.px + 20) b.dir = 1; if (b.x > W - 12) b.dir = -1; } });
+    if (giant){ giant.ph += dt; giant.x += giant.dir * 7 * dt; if (giant.x < -160){ giant.dir = 1; giant.dy = rnd(.6, .8); } if (giant.x > W + 160){ giant.dir = -1; giant.dy = rnd(.6, .8); } }   // 巨大な魚影は、ゆっくり
     fauna.forEach(z => { z.ph += dt;
       if (z.ball != null){ z.x += Math.cos(z.ph * 2) * 10 * dt; z.dy += Math.sin(z.ph * 2.6) * .015 * dt; z.x += (z.ball - z.x) * .5 * dt; return; }   // ゴンズイ玉
       z.x += z.dir * z.sp * dt; if (!z.crawl) z.dy += Math.sin(z.ph * 1.3) * .012 * dt;
