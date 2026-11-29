@@ -100,6 +100,12 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
 .sheet .ctl{flex:1;display:flex;flex-direction:column;gap:10px}
 .big{padding:14px 16px;border:1px solid var(--shu);background:rgba(237,109,70,.08);font-size:16px;letter-spacing:.12em;text-align:center;touch-action:none}
 .big:active,.big.down{background:rgba(237,109,70,.28)}
+/* 11/29 矢貫「ゲームの時、小説の紙面はじっくり読まない。RPGのように文字が少し出て、すぐ遊べるように」。遊びながら読める本文の箱（押しても邪魔しない） */
+#rpg{position:fixed;left:10px;right:10px;top:54px;z-index:60;max-width:520px;margin:0 auto;background:rgba(14,13,12,.88);border:1.5px solid #efe8da;border-radius:9px;padding:8px 12px 14px;color:#efe8da;font:500 14px/1.6 "Klee One",sans-serif;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s}
+#rpg.on{opacity:1;transform:none}
+#rpg .pg{position:absolute;right:10px;bottom:3px;font-size:11px;color:#ED6D46;letter-spacing:.05em}
+#rpg .nx{display:inline-block;margin-left:4px;color:#f2c94a;animation:rpgnx .8s steps(2) infinite}
+@keyframes rpgnx{50%{opacity:0}}
 .big[disabled]{opacity:.35;pointer-events:none}
 .meter{font-size:28px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .meter small{font-size:13px;color:var(--dim);margin-left:6px}
@@ -436,6 +442,7 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
     <div class="shiori" id="shis"></div>
     <div class="acts"><button class="big" id="shigo" type="button">遊ぶ</button></div>
   </section>
+  <div id="rpg" aria-live="polite"><span class="tx"></span><span class="pg"></span></div>
   <!-- 遊び終わり -->
   <section id="res" class="cover hide">
     <p class="rt" id="rt"></p>
@@ -1758,9 +1765,24 @@ function makeUmi(){
     'ゴンズイ':'ヒレに毒。さわらずに返す', 'メバル':'夜の常連。小さいので返す', '海藻':'底を引きずって、からんだ', '長靴':'……だれの長靴だろう'};
   const light = {on:false, x:0, rot:0, spin:0, y:0, stage:0, st:0, r:0, sx:0, sy:0, trail:[]};
   const joe = {stage:0, st:0, x:0, y:0, sx:0, kx:0, ky:0, bx:0, lit:0, fx:null};
-  if (new URLSearchParams(location.search).has('dbg')) window.__umi = {f, joe, light};   // 確認用
-  const spawn = (n, near) => { const g = G(); for (let i = 0; i < n; i++){
-    const x = near != null ? near + rnd(-80, 80) : rnd(g.px + 80, g.far), y = rnd(g.sy + 50, g.fy - 30);
+  if (new URLSearchParams(location.search).has('dbg')) window.__umi = {f, joe, light, get sea(){ return sea; }, forceSea:(() => { const v = new URLSearchParams(location.search).get('sea'); if (!v) return null; const [sky, tide, wind] = v.split(','); return Object.fromEntries(Object.entries({sky, tide, wind}).filter(([, x]) => x)); })()};   // &sea=雨のあと,小潮,向かい風   // 確認用
+  // 今夜の海（11/29 矢貫「天気や潮の様子で状況が変わるように」「イカが泳いでいる棚も調べて」）。遊ぶたびに選ぶ。
+  // 調べ：大潮は潮がよく動き活性が上がりやすい・小潮は流れが無く活性が落ちる（ツリハック）。活性が高いと中層でも乗り、低いと底（ツリハック・All About）。
+  // 雨のあとは濁る。月夜・闇夜で海中の明るさが変わる（All About）。月夜と闇夜でタナが変わる根拠は見つからず、ここはゲームの決まり
+  const SEA = {
+    tide:{'大潮':{act:1.25, drift:22, stop:true}, '中潮':{act:1, drift:12, stop:true}, '小潮':{act:.7, drift:4, stop:false}},
+    sky:{'月夜':{see:1.25}, '闇夜':{see:.95}, '雨のあと':{see:.7, murky:true}},
+    wind:{'風なし':{cast:1}, '向かい風':{cast:.78}}};
+  let sea = {tide:'中潮', sky:'月夜', wind:'風なし', tana:'底'};
+  const pickSea = fixed => { const pk = o => Object.keys(o)[Math.floor(Math.random() * Object.keys(o).length)];
+    sea = Object.assign({tide:pk(SEA.tide), sky:pk(SEA.sky), wind:Math.random() < .35 ? '向かい風' : '風なし'}, fixed || {});
+    sea.tana = sea.sky === '月夜' && sea.tide !== '小潮' ? '中層' : '底'; };
+  // 潮止まり：大潮・中潮の夜は、はじめて40〜60秒ごろに約25秒、潮が止まって食いが落ちる
+  const tideStop = () => SEA.tide[sea.tide].stop && f.stopAt && (t - f.t0) > f.stopAt && (t - f.t0) < f.stopAt + 25;
+  const act = () => SEA.tide[sea.tide].act * (tideStop() ? .35 : 1);
+  const tanaY = g => sea.tana === '中層' ? [g.sy + (g.fy - g.sy) * .3, g.fy - 20] : [g.sy + (g.fy - g.sy) * .68, g.fy - 14];
+  const spawn = (n, near) => { const g = G(), ty = tanaY(g); for (let i = 0; i < n; i++){
+    const x = near != null ? near + rnd(-80, 80) : rnd(g.px + 80, g.far), y = rnd(ty[0], ty[1]);
     squids.push({x, y, a:Math.random() < .5 ? 0 : Math.PI, want:0, bite:0, gone:0, s:rnd(.8, 1.2), kind:'ika'}); } };
   // 大物のアオリイカ（本文「１キロはあろうかという大物」）。ときどき、ひとつだけ泳いでくる
   const spawnBig = () => { const g = G(); squids.push({x:W + 40, y:rnd(g.sy + 70, g.fy - 40), a:Math.PI, want:0, bite:0, gone:0, s:2.1, kind:'big'}); };
@@ -1770,10 +1792,13 @@ function makeUmi(){
     const d = dawn;
     sk.addColorStop(0, `rgb(${10 + d * 40},${16 + d * 40},${36 + d * 60})`); sk.addColorStop(1, `rgb(${22 + d * 140},${30 + d * 80},${58 + d * 50})`);
     ctx.fillStyle = sk; ctx.fillRect(0, 0, W, g.sy);
-    if (night === 'minato'){ ctx.fillStyle = '#f3ecd8'; ctx.beginPath(); ctx.arc(W * .8, vh * .1, 16, 0, 7); ctx.fill();
+    if (night === 'minato' || sea.sky === '月夜'){ ctx.fillStyle = '#f3ecd8'; ctx.beginPath(); ctx.arc(W * .8, vh * .1, 16, 0, 7); ctx.fill();
       const mg = ctx.createRadialGradient(W * .8, vh * .1, 10, W * .8, vh * .1, 70); mg.addColorStop(0, 'rgba(243,236,216,.35)'); mg.addColorStop(1, 'rgba(243,236,216,0)'); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, g.sy); }
-    else { ctx.fillStyle = 'rgba(30,34,40,.9)'; ctx.beginPath(); ctx.moveTo(W * .55, g.sy); ctx.lineTo(W * .7, g.sy - 14); ctx.lineTo(W * .9, g.sy - 9); ctx.lineTo(W, g.sy - 16); ctx.lineTo(W, g.sy); ctx.fill(); }
-    for (let i = 0; i < 30; i++){ ctx.fillStyle = `rgba(255,255,255,${(.25 + .2 * Math.sin(t + i)) * (1 - d)})`; ctx.fillRect((i * 137) % W, (i * 59) % (g.sy * .8), 1.4, 1.4); }
+    if (night !== 'minato'){ ctx.fillStyle = 'rgba(30,34,40,.9)'; ctx.beginPath(); ctx.moveTo(W * .55, g.sy); ctx.lineTo(W * .7, g.sy - 14); ctx.lineTo(W * .9, g.sy - 9); ctx.lineTo(W, g.sy - 16); ctx.lineTo(W, g.sy); ctx.fill(); }
+    const nStar = sea.sky === '雨のあと' ? 6 : 30;   // 雨のあとは雲が残り、星が少ない
+    for (let i = 0; i < nStar; i++){ ctx.fillStyle = `rgba(255,255,255,${(.25 + .2 * Math.sin(t + i)) * (1 - d)})`; ctx.fillRect((i * 137) % W, (i * 59) % (g.sy * .8), 1.4, 1.4); }
+    if (sea.wind === '向かい風') for (let i = 0; i < 9; i++){ const x = W - ((t * 140 + i * 97) % (W + 60)), y = 20 + (i * 37) % (g.sy - 30);
+      ctx.strokeStyle = 'rgba(220,230,240,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y); ctx.stroke(); }
   }
   function drawSea(){
     const g = G();
@@ -1783,6 +1808,7 @@ function makeUmi(){
     ctx.strokeStyle = 'rgba(220,230,240,.5)'; ctx.lineWidth = 1.4; ctx.beginPath();
     for (let x = 0; x <= W; x += 8){ const y = g.sy + Math.sin(x / 40 + t * 1.3) * 3 + (light.stage === 3 || light.stage === 4 ? bulge(x) : 0); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.stroke();
+    if (SEA.sky[sea.sky].murky){ ctx.fillStyle = 'rgba(110,96,60,.22)'; ctx.fillRect(0, g.sy, W, vh - g.sy); }   // 雨のあとの濁り
     // 波頭は夜光虫の光できらきら（本文 p.12）
     for (let i = 0; i < 22; i++){ const x = (i * 97 + t * 12) % W, a = Math.max(0, Math.sin(t * 2.3 + i * 1.7)); if (a < .4) continue;
       ctx.fillStyle = `rgba(140,230,220,${(a - .4) * .9})`; ctx.fillRect(x, g.sy + Math.sin(x / 40 + t * 1.3) * 3 - 1, 2, 2); }
@@ -1883,7 +1909,7 @@ function makeUmi(){
   }
   // はじめる前の目的の札（11/19 「0杯／5 が分かりにくい」）
   function drawIntro(){
-    const o = f.intro, cw = Math.min(W - 40, 320), ch = 210, x = W / 2 - cw / 2, y = Math.max(16, vh / 2 - ch / 2);
+    const o = f.intro, cw = Math.min(W - 40, 320), ch = 252, x = W / 2 - cw / 2, y = Math.max(16, vh / 2 - ch / 2);
     ctx.fillStyle = 'rgba(14,13,12,.82)'; ctx.fillRect(0, 0, W, vh);
     ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 14); ctx.fill();
     ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#24201c';
@@ -1892,7 +1918,11 @@ function makeUmi(){
     for (let i = 0; i < (f.goal || 0); i++){ const sx = W / 2 - ((f.goal - 1) * 30) / 2 + i * 30, sy = y + 92;
       ctx.save(); ctx.translate(sx, sy); ctx.rotate(-Math.PI / 2); ctx.strokeStyle = PAL.shu; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(10, 0); ctx.quadraticCurveTo(4, -7, -5, -5); ctx.lineTo(-5, 5); ctx.quadraticCurveTo(4, 7, 10, 0); ctx.stroke(); ctx.restore(); }
     ctx.font = '500 13px "Klee One",sans-serif'; ctx.fillStyle = '#4a443c';
-    o.note.forEach((l, i) => ctx.fillText(l, W / 2, y + 128 + i * 19));
+    ctx.font = '600 13px "Klee One",sans-serif'; ctx.fillStyle = '#16304a';
+    ctx.fillText(`今夜の海：${sea.sky}・${sea.tide}${sea.wind === '向かい風' ? '・向かい風' : ''}`, W / 2, y + 124);
+    ctx.fillStyle = PAL.shu; ctx.fillText(sea.tana === '中層' ? 'イカは中層まで浮いている' : 'イカは底にいる。底まで沈めて', W / 2, y + 144);
+    ctx.font = '500 13px "Klee One",sans-serif'; ctx.fillStyle = '#4a443c';
+    o.note.forEach((l, i) => ctx.fillText(l, W / 2, y + 172 + i * 19));
     ctx.restore();
     chip(ctx, W / 2, y + ch - 22, 'はじめる', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
   }
@@ -2057,7 +2087,11 @@ function makeUmi(){
     if (!sh.classList.contains('play') || view !== 'side' || f.st === 'idle') return;
     if (f.st === 'intro'){ drawIntro(); return; }
     // 杯数と時間は、海の上の左上に（イカの形が朱で埋まる）
-    drawHud(); if (f.card){ drawCard(); return; } drawPop();
+    drawHud();
+    ctx.save(); ctx.font = '600 11px "Klee One",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(239,232,218,.7)';
+    ctx.fillText(`${sea.sky}・${sea.tide}${sea.wind === '向かい風' ? '・向かい風' : ''}・タナ ${sea.tana}`, 8, 60); ctx.restore();
+    if (tideStop() && !f.card) chip(ctx, W - 80, 62, '潮止まり…食いが落ちた', {dpr:DPR, w:W, col:PAL.ai2});
+    if (f.card){ drawCard(); return; } drawPop();
     if (f.st === 'unhook'){ cueLabel(G().px + 70, G().sy - 40, '針を外している…', '#efe8da', false); return; }
     if (f.st === 'ready' && f.pop) return;   // 「釣れた！」を見せているあいだは、次の合図を重ねない
     if (f.st === 'ready') cueLabel(tip[0] + 40, tip[1] - 14, '押して、離すと投げる', '#efe8da', false);
@@ -2103,6 +2137,7 @@ function makeUmi(){
     t += dt; dawn += clamp(dawnTo - dawn, -dt * .15, dt * .15);
     const g = G();
     // 結果の札のあいだは、海も時計も止める（何が起きたかを見せる一拍）
+    if (f.st !== 'intro' && f.st !== 'end' && f.goal){ const st = tideStop(); if (st && !f.wasStop) setHint('潮が止まった。しばらく食いが落ちる。'); if (!st && f.wasStop) setHint('潮が動きだした！'); f.wasStop = st; }
     if (f.card){ f.card.t += dt; f.t0 += dt; if (!f.card.tap && f.card.t > f.card.dur) f.card = null; return; }
     if (f.st === 'end') return;
     // 目的を果たした・時間が来たら、達成（または時間切れ）の札を出す。押すまで物語へ進まない
@@ -2141,12 +2176,12 @@ function makeUmi(){
       if (q === f.hooked) return;
       const dx = f.lx - q.x, dy = f.ly - q.y, d = Math.hypot(dx, dy), inWater = f.st === 'sink' || f.st === 'bottom';
       const nearLight = light.on && light.stage === 0 && Math.abs(f.lx - light.x) < 110;
-      if (inWater && f.jerk > 0 && d < (nearLight ? 260 : 170) && q.gone <= 0 && Math.random() < (night === 'minato' ? .02 : .08)) q.want = 1;
+      if (inWater && f.jerk > 0 && d < (nearLight ? 260 : 170) * SEA.sky[sea.sky].see && q.gone <= 0 && Math.random() < (night === 'minato' ? .02 : .08) * act()) q.want = 1;
       q.gone = Math.max(0, q.gone - dt);
       if (q.want && inWater){ const sp = 60; q.a = Math.atan2(dy, dx) + Math.PI; /* 腕を餌木に向けて寄る */ if (d > 12){ q.x += dx / d * sp * dt; q.y += dy / d * sp * dt; }
-        else if (f.jerk <= 0 && f.st !== 'atari'){ q.bite += dt * (f.st === 'bottom' ? .35 : 1); if (q.bite > (nearLight ? .2 : night === 'minato' ? 1.1 : .5)){ q.bite = 0; atari(q); } } }   // 11/29 調べ：沈んでいく（フォール中の）餌木に腕を伸ばして抱きつく。底でじっとしていると抱きにくい
+        else if (f.jerk <= 0 && f.st !== 'atari'){ q.bite += dt * (f.st === 'bottom' ? .35 : 1) * act(); if (q.bite > (nearLight ? .2 : night === 'minato' ? 1.1 : .5)){ q.bite = 0; atari(q); } } }   // 11/29 調べ：沈んでいく（フォール中の）餌木に腕を伸ばして抱きつく。底でじっとしていると抱きにくい
       else if (q.kind === 'big' && !q.want){ q.x += Math.cos(q.a) * 30 * dt; q.y += Math.sin(t * .5) * 8 * dt; if (q.x < g.px + 60) q.a = 0; if (q.x > W + 60){ squids.splice(squids.indexOf(q), 1); } }
-      else { q.want = 0; q.x += Math.cos(q.a) * 14 * dt; q.y += Math.sin(t * .7 + q.s * 9) * 6 * dt; if (q.x < g.px + 40) q.a = 0; if (q.x > W - 10) q.a = Math.PI; q.y = clamp(q.y, g.sy + 40, g.fy - 20); }
+      else { q.want = 0; q.x += Math.cos(q.a) * 14 * dt; q.y += Math.sin(t * .7 + q.s * 9) * 6 * dt; if (q.x < g.px + 40) q.a = 0; if (q.x > W - 10) q.a = Math.PI; const ty = tanaY(g); q.y = clamp(q.y, ty[0], ty[1]); }
     });
     // 釣り
     if (f.st === 'charge'){ f.pow += f.powDir * dt * .9; if (f.pow > 1){ f.pow = 1; f.powDir = -1; } if (f.pow < 0){ f.pow = 0; f.powDir = 1; } }
@@ -2154,7 +2189,7 @@ function makeUmi(){
       if (f.ly >= g.sy){ f.ly = g.sy; f.st = 'sink'; f.vy = 0; for (let i = 0; i < 8; i++) splash.push({x:f.lx, y:g.sy, vx:rnd(-50, 50), vy:rnd(-160, -60), t:0}); setHint('しゃくって誘い、沈むあいだに抱かせる。'); } }
     if (f.st === 'sink' || f.st === 'bottom'){
       f.jerk = Math.max(0, f.jerk - dt);
-      if (f.jerk > 0){ f.ly -= 120 * dt; f.lx -= 18 * dt; } else if (f.st === 'sink') f.ly += 26 * dt;
+      if (f.jerk > 0){ f.ly -= 120 * dt; f.lx -= 18 * dt; } else if (f.st === 'sink'){ f.ly += 26 * dt; f.lx = Math.min(g.far, f.lx + SEA.tide[sea.tide].drift * (tideStop() ? .1 : 1) * dt); }   // 潮に流される
       if (held.ib) f.holdT += dt;
       if (held.ix || (held.ib && f.holdT > .35)){ f.lx -= 110 * dt; f.ly -= 50 * dt; }
       f.ly = Math.max(g.sy + 6, f.ly);
@@ -2213,7 +2248,7 @@ function makeUmi(){
   };
   ib.onrelease = () => {
     if (f.st === 'charge'){ const g = G(); f.st = 'fly'; f.tries++;
-      const tx = g.px + 40 + f.pow * (g.far - g.px - 40), T = .9; f.lx = g.tip[0]; f.ly = g.tip[1]; f.vx = (tx - f.lx) / T; f.vy = ((g.sy - f.ly) - 210 * T * T) / T;
+      const tx = g.px + 40 + f.pow * SEA.wind[sea.wind].cast * (g.far - g.px - 40), T = .9; f.lx = g.tip[0]; f.ly = g.tip[1]; f.vx = (tx - f.lx) / T; f.vy = ((g.sy - f.ly) - 210 * T * T) / T;
       ib.textContent = 'しゃくる'; setHint('ひゅっ。'); }
   };
 
@@ -2237,6 +2272,7 @@ function makeUmi(){
     night(n){ night = n; squids = []; f.st = 'ready'; f.hooked = null; f.count = 0; view = 'side'; },
     // 釣る。until() が true になったら（いまイカと格闘していなければ）終わる
     async fish(o){
+      pickSea(Object.assign({}, o.sea, window.__umi && window.__umi.forceSea)); f.stopAt = rnd(40, 60); f.wasStop = false;   // forceSea は確認用（?dbg）
       const g = G(); squids = []; spawn(o.squids || 3);
       if (o.light){ light.on = true; light.stage = 0; light.spin = 0; light.x = g.px + (g.far - g.px) * .58; light.y = g.fy - 6; spawn(3, light.x); }
       it.textContent = o.title; setHint(o.hint); sh.classList.add('play'); f.goal = o.goal || 0; ib.textContent = '投げる'; ib.disabled = false; ib.hidden = false; f.st = 'ready'; f.tries = 0; ix.hidden = false; il.hidden = ir.hidden = true; meter(); sheet(true);
@@ -3025,7 +3061,7 @@ const PARTS = {
   await N('満月の大潮で海面はうねりながら輝いていた。', true);
   await N('釣れそうで釣れない時間が過ぎていった。', true);
   await N('こういう時は小さな魚信も逃さないことが何よりも大切だ。', true);
-  const c1 = await u.fish({title:'イカを釣る', hint:'押して離すと投げる（強さは朱の棒）。沈めて、ときどき「しゃくる」。竿先がピクッとしたら合わせる。',
+  const c1 = await u.fish({sea:{tide:'大潮', sky:'月夜'}, title:'イカを釣る', hint:'押して離すと投げる（強さは朱の棒）。沈めて、ときどき「しゃくる」。竿先がピクッとしたら合わせる。',
     until:s => s.count >= 1 || s.secs > 40});
   if (c1) await N('一杯だけ、アオリイカがあがった。');
   await N('竿先に意識を集中している真っ最中に足元で大きな影が横切った。', true);
@@ -3341,6 +3377,17 @@ const SHELF_BG = ['img007.jpg', 'img033.jpg', 'img003.jpg', 'img061.jpg', 'img01
 const BEST_KEY = 'yuhi-game-best';
 const bests = (() => { try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch (e) { return {}; } })();
 const tileIcon = g => `<svg viewBox="-26 -26 52 52" aria-hidden="true"><circle r="23" fill="${KAMI}" stroke="${INK}" stroke-width="1.4"/>${g.icon}</svg>`;
+// RPGの文字の箱：1文字ずつ出して、読み終えて約3秒で消える。null で消す
+let rpgTok = 0;
+async function rpgSay(s){
+  const el = $('#rpg'), tx = el.querySelector('.tx'), my = ++rpgTok;
+  if (!s){ el.classList.remove('on'); return; }
+  tx.textContent = ''; el.querySelector('.pg').textContent = `『夕日の歌』${s.p}`; await sleep(500); if (my !== rpgTok) return; el.classList.add('on');
+  // 1文だけ（11/29 矢貫「文字が少し出る感じ」）
+  for (const ch of s.t[0]){ if (my !== rpgTok) return; tx.textContent += ch; await sleep('、。」'.includes(ch) ? 160 : 38); }
+  tx.insertAdjacentHTML('beforeend', '<span class="nx">▼</span>');
+  await sleep(3200); if (my === rpgTok) el.classList.remove('on');
+}
 const shioriHTML = s => s.t.map(l => `<p>${l}</p>`).join('') + `<span class="pg">${s.p}</span><span class="from">『夕日の歌』</span>`;
 function showShelf(){
   $('#start').classList.add('hide'); $('#tomap').hidden = true; $('#skip').hidden = true;
@@ -3357,10 +3404,9 @@ async function playQuick(id){
   const g = GAMES.find(x => x.id === id); if (!g) return showShelf();
   $('#shelf').classList.add('hide'); $('#start').classList.add('hide');
   $('#tomap').hidden = false; $('#tomap').textContent = '棚'; $('#skip').hidden = true; $('#place').textContent = g.place; $('#clock').textContent = '';
-  // 遊ぶ前：本文の栞
-  $('#shin').textContent = g.name; $('#shis').innerHTML = shioriHTML(g.a); $('#shi').classList.remove('hide');
-  await new Promise(r => { $('#shigo').onclick = r; }); $('#shi').classList.add('hide'); await sleep(300);
-  const r = await g.play(); clear();
+  // 遊ぶ前の本文：紙面は出さず、ゲーム画面の下にRPGのように文字が流れる（11/29 矢貫）。待たずにすぐ遊べる
+  rpgSay(g.a);
+  const r = await g.play(); rpgSay(null); clear();
   // 記録（いちばん良かった回は、その人の端末の中だけに）
   let best = bests[id], isNew = false;
   if (r.score !== null && (!best || r.score > best.score)){ isNew = !!r.rec; best = bests[id] = {score:r.score, rec:r.rec}; try { localStorage.setItem(BEST_KEY, JSON.stringify(bests)); } catch (e) {} }
