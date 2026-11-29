@@ -5105,6 +5105,8 @@ async function playQuick(id){
   $('#tomap').hidden = false; $('#tomap').textContent = '棚'; $('#skip').hidden = true; $('#place').textContent = g.place; $('#clock').textContent = '';
   // 遊ぶ前の本文：紙面は出さず、ゲーム画面の下にRPGのように文字が流れる（11/29 矢貫）。待たずにすぐ遊べる
   rpgSay(g.a);
+  // 11/30 はじめの本文の札が、遊びはじめても左上の数（イカの形）や操作の札にかぶっていた → はじめの札を読むあいだだけ出し、最初のタップで下げる（イカ釣り・自転車）
+  if (g.id === 'ika' || g.id === 'cycle') setTimeout(() => document.addEventListener('pointerdown', () => rpgSay(null), {once:true, capture:true}), 300);
   const r = await g.play(); rpgSay(null); clear();
   // 記録（いちばん良かった回は、その人の端末の中だけに）
   let best = bests[id], isNew = false;
