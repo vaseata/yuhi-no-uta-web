@@ -4854,11 +4854,9 @@ function makeCycle(){
     // ブレーキのレバー（左は押すと握る）と、手
     const lev = (x, s, pull) => { ctx.save(); ctx.translate(x, hy + 22); ctx.rotate(s * (.25 - pull * .22)); ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.roundRect(s > 0 ? -44 : 4, -26, 40, 7, 3); ctx.fill(); ctx.restore(); };
     lev(W * .14, 1, me.brake ? 1 : 0); lev(W * .86, -1, 0);
-    const hand = (x, s, pull) => { ctx.fillStyle = '#16304a'; ctx.beginPath(); ctx.roundRect(x - 24 + s * 18, hy + 26, 48, 40, 14); ctx.fill();   // 袖
-      ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(x - 26, hy + 10, 52, 22, 10); ctx.fill();           // グリップ
-      ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.roundRect(x - 24, hy + 6 - pull * 8, 48, 26, 12); ctx.fill();   // 手
-      ctx.fillStyle = '#b5a07c'; for (let j = 0; j < 3; j++) ctx.fillRect(x - 16 + j * 12, hy + 6 - pull * 8, 3, 12); };
-    hand(W * .12, -1, me.brake ? 1 : 0); hand(W * .88, 1, 0);
+    // 11/30 矢貫「青木の手は消して。ハンドルがあればいい」→ グリップだけ
+    const grip = x => { ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(x - 26, hy + 10, 52, 22, 10); ctx.fill(); ctx.fillStyle = '#24201c'; for (let j = 0; j < 4; j++) ctx.fillRect(x - 18 + j * 11, hy + 12, 3, 18); };
+    grip(W * .12); grip(W * .88);
   }
   function drawMap(){
     if (!mapImg.complete || !mapImg.naturalWidth) return;
