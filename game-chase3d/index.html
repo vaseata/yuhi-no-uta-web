@@ -30,6 +30,7 @@
   #gauge.hot span{color:#ED6D46}
   #cap{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 76px);background:rgba(20,18,16,.72);color:#efe8da;
     font-family:"Hiragino Mincho ProN","Shippori Mincho",serif;font-size:14px;line-height:1.6;padding:8px 12px;pointer-events:none}
+  #cap.top{bottom:auto;top:calc(env(safe-area-inset-top) + 150px)}
   #msg{left:50%;top:46%;transform:translateX(-50%);background:#ED6D46;color:#efe8da;font-size:16px;font-weight:bold}
   #msg.good{background:#f2c94a;color:#141210}
   #tellc{left:0;top:0}
@@ -95,7 +96,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130k"></script>
+<script src="data.js?v=1130m"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -398,25 +399,86 @@ function makeCar(kind) {
   const body = b.mesh(), cabin = cab.mesh(); g.add(body); g.add(cabin); g.userData.cabin = cabin;
   return g;
 }
-// 車内（助手席から。右ハンドルなので運転席は右）
-function makeInterior() {
-  const b = new B();
-  // 縦長の画面では左右が狭いので、見えるのはダッシュボードの上と天井の縁だけ
-  b.box(.45, -.95, -.92, 2.4, .59, .44, 0, COL.sumi);              // ダッシュボード（上の面は y=-0.36）
-  b.box(.45, -.47, -.695, 2.4, .07, .01, 0, COL.koge);             // 木目の帯（暗い面）
-  b.box(.45, -.42, -.695, 2.4, .03, .01, 0, 0x7a5434);             // 木目の帯（明るい面）
-  b.box(.45, -.6, -.69, .2, .1, .01, 0, COL.kinari);               // 時計（下に少しのぞく）
-  b.box(.45, .62, -1.0, 2.6, .12, .3, 0, COL.sumi);                // 天井の縁
-  const g = new THREE.Group(); g.add(b.mesh({fog: false}));
-  const wheel = new THREE.Mesh(new THREE.TorusGeometry(.19, .028, 6, 24), new THREE.MeshLambertMaterial({color: COL.sumi, fog: false}));
-  wheel.position.set(.9, -.36, -.62); wheel.rotation.x = -0.35; g.add(wheel); g.userData.wheel = wheel;
-  const hub = new THREE.Mesh(new THREE.CircleGeometry(.05, 12), new THREE.MeshBasicMaterial({color: COL.kin, fog: false}));
-  hub.position.z = .01; wheel.add(hub);
-  const sp = new THREE.Mesh(new THREE.BoxGeometry(.36, .03, .01), new THREE.MeshLambertMaterial({color: COL.sumi, fog: false})); wheel.add(sp);
-  g.traverse(o => { o.renderOrder = 10; if (o.material) o.material.depthTest = true; });
+// 車内（運転席から。右ハンドル。11/30 矢貫「運転席にして」「ハンドルを握る手をもう少しリアルに」）
+//   平らな色の面だけ（線なし）。陰は少し濃い色の面で1〜2段。手はハンドルの子なので、切った分だけハンドルと一緒に回る
+const SKIN = 0xd9a77c, SKIN2 = 0xb88760, SKIN3 = 0xe8c29c, SUIT = 0x2b2622, SUIT2 = 0x3b3530;
+function makeHand(side) {   // 握った手（低い角数の丸い形を平らな面で）：手の甲・指の付け根の4つのふくらみ・リムにかかる指・親指・手首・シャツの袖口
+  const g = new THREE.Group(), mat = (c) => new THREE.MeshLambertMaterial({color: c, fog: false, flatShading: true});
+  const add = (geo, c, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); g.add(m); return m; };
+  const sph = new THREE.SphereGeometry(1, 7, 5), cyl = new THREE.CylinderGeometry(1, 1, 1, 7);
+  // 手の向き：x＝リムに沿う向き、y＝ハンドルの外へ、z＝運転する人のほう
+  add(sph, SKIN, 0, -.012, .03, 0, 0, 0, .045, .034, .02);                                  // 手の甲
+  add(sph, SKIN2, 0, -.036, .034, 0, 0, 0, .038, .018, .015);                               // 手の甲の下の陰
+  add(sph, SKIN3, 0, .013, .041, 0, 0, 0, .04, .008, .011);                                 // 指の付け根の明るい面
+  add(sph, SKIN, 0, .024, .002, 0, 0, 0, .042, .015, .03);                                  // リムの上にかかる指
+  add(sph, SKIN2, 0, .006, -.03, 0, 0, 0, .04, .019, .012);                                 // リムの裏へ回った指先
+  for (const gx of [-.021, -.007, .007, .021]) add(sph, SKIN3, gx, .036, .012, 0, 0, 0, .0075, .004, .012);   // 4本の指の背（明るい面）
+  add(sph, SKIN, -side * .038, .0, .04, 0, 0, side * .5, .03, .011, .012);                // 親指（リムの内側へそえる）
+  add(cyl, SKIN2, 0, -.07, .06, -.9, 0, 0, .026, .07, .022);                                // 手首
+  add(cyl, COL.kinari, 0, -.095, .09, -.9, 0, 0, .029, .024, .026);                           // シャツの袖口
   return g;
 }
-
+function makeInterior() {
+  const b = new B();
+  b.box(-.55, -.98, -.95, 2.3, .6, .46, 0, COL.sumi);              // ダッシュボード（上の面は y=-0.38）
+  b.box(-.55, -.47, -.72, 2.3, .07, .01, 0, COL.koge);             // 木目の帯（暗い面）
+  b.box(-.55, -.42, -.72, 2.3, .03, .01, 0, 0x7a5434);             // 木目の帯（明るい面）
+  b.box(0, -.52, -.86, .5, .2, .16, 0, COL.sumi, 0x24201c);        // メーターのひさし
+  b.box(-.45, .62, -1.0, 2.6, .12, .3, 0, COL.sumi);               // 天井の縁
+  const g = new THREE.Group(); g.add(b.mesh({fog: false}));
+  for (const gx of [-.1, .1]) {   // 丸いメーター2つ（藍の地に金の針）
+    const d = new THREE.Mesh(new THREE.CircleGeometry(.065, 20), new THREE.MeshBasicMaterial({color: 0x1c2530, fog: false})); d.position.set(gx, -.43, -.775); g.add(d);
+    const n = new THREE.Mesh(new THREE.PlaneGeometry(.006, .05), new THREE.MeshBasicMaterial({color: COL.kin, fog: false})); n.position.set(0, .018, .001); n.rotation.z = -.6; d.add(n); d.userData.n = n; (g.userData.dials = g.userData.dials || []).push(d); }
+  // ハンドル（3本スポーク・墨のリムに少し明るい上の面・金の羽のB）
+  const wheel = new THREE.Group(); wheel.position.set(0, -.33, -.57); wheel.rotation.x = -.35; g.add(wheel); g.userData.wheel = wheel;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.18, .022, 6, 32), new THREE.MeshLambertMaterial({color: 0x24201c, fog: false, flatShading: true})); wheel.add(rim);
+  const wb = new B(); wb.box(-.09, -.012, -.005, .16, .024, .012, 0, COL.sumi); wb.box(.09, -.012, -.005, .16, .024, .012, 0, COL.sumi); wb.box(0, -.12, -.005, .024, .12, .012, 0, COL.sumi);
+  wb.box(0, -.035, -.004, .08, .07, .02, 0, 0x3b3631); wb.box(0, -.006, .007, .05, .012, .004, 0, COL.kin); wheel.add(wb.mesh({fog: false}));
+  // 両手（10時と2時）
+  g.userData.hands = [];
+  for (const side of [-1, 1]) { const h = makeHand(side), ph = side * Math.PI / 3; h.position.set(Math.sin(ph) * .18, Math.cos(ph) * .18, 0); h.rotation.z = -ph; wheel.add(h); g.userData.hands.push(h); }
+  // 腕（背広の袖）：肩から手首へ、毎こま向きを合わせる
+  g.userData.arms = [-1, 1].map(side => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, 1, 7).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({color: SUIT, fog: false, flatShading: true})); g.add(m);
+    return {m, sh: new THREE.Vector3(side * .26, -.72, .05)}; });
+  g.traverse(o => { o.renderOrder = 10; });
+  return g;
+}
+const _v = new THREE.Vector3();
+function updateInterior(steerAngle, v) {
+  const u = interior.userData; u.wheel.rotation.z = -steerAngle;
+  interior.updateMatrixWorld(true);
+  u.hands.forEach((h, k) => { const a = u.arms[k]; h.localToWorld(_v.set(0, -.11, .11)); interior.worldToLocal(_v);
+    a.m.position.copy(_v).add(a.sh).multiplyScalar(.5); a.m.lookAt(interior.localToWorld(_v.clone())); a.m.scale.z = _v.distanceTo(a.sh);
+    // lookAt は世界の向きで回すので、親の向きを差し引く
+    a.m.quaternion.premultiply(interior.getWorldQuaternion(new THREE.Quaternion()).invert()); });
+  u.dials[0].userData.n.rotation.z = 1.9 - clamp(v / 25, 0, 1) * 3.4;   // 速さの針
+}
+// 左の席の大谷さん（足を突っ張って腰を浮かせている）。車の子にして、運転席の視点のときだけ見せる
+function makeOtani() {
+  const g = new THREE.Group(), M = (w, h, d, c, x, y, z, rx = 0, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({color: c, fog: false, flatShading: true})); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); g.add(m); return m; };
+  const X = -.45, G = 0x6b655d, G2 = 0x57524b;
+  M(.44, .52, .26, G, X, .95, .18, -.25);                 // 胴（背広・少しのけぞる）
+  M(.14, .4, .02, COL.kinari, X, 1.0, .04, -.25);         // シャツ
+  M(.04, .26, .022, COL.shu, X, .98, .03, -.25);          // ネクタイ
+  M(.17, .21, .19, SKIN, X, 1.34, .14);                   // 顔
+  M(.17, .07, .03, SKIN2, X, 1.25, .045);                 // あごの陰
+  M(.03, .06, .06, SKIN2, X - .1, 1.34, .14);             // 耳
+  M(.03, .06, .06, SKIN2, X + .1, 1.34, .14);
+  M(.19, .06, .21, COL.sumi, X, 1.47, .15);               // 髪
+  M(.19, .1, .04, COL.sumi, X, 1.42, .24);                // うしろ髪
+  M(.06, .02, .01, COL.sumi, X - .04, 1.37, .044); M(.06, .02, .01, COL.sumi, X + .04, 1.37, .044);   // 目（細い墨の面）
+  M(.03, .04, .03, SKIN2, X, 1.32, .035);                 // 鼻
+  for (const dx of [-.11, .11]) {
+    M(.15, .14, .5, G2, X + dx, .74, -.1, -.35);          // 腿（腰を浮かせて前へ）
+    M(.13, .5, .14, G2, X + dx, .48, -.42, .55);          // すね（床へ突っ張る）
+    M(.13, .08, .24, COL.sumi, X + dx, .24, -.62);        // 靴
+  }
+  M(.1, .42, .1, G, X - .27, 1.18, .08, .2);              // 左腕（ドアの上の取っ手へ）
+  M(.08, .08, .1, SKIN, X - .3, 1.42, .04);               // 左手
+  M(.1, .1, .36, G, X + .25, .86, -.05, .25);             // 右腕（ダッシュボードを押さえる）
+  M(.09, .06, .1, SKIN, X + .27, .8, -.26);               // 右手
+  g.visible = false; return g;
+}
 // ---------- 組み立て ----------
 const t0 = performance.now();
 const terrain = buildTerrain(); scene.add(terrain);
@@ -427,6 +489,7 @@ const SKY = buildSky(); scene.add(SKY.g);
 const lamps = MK.blink.map(([x, y, z]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), new THREE.MeshBasicMaterial({color: 0xfff6c8, fog: false})); m.position.set(x, y, z); scene.add(m); return m; });
 const car = makeCar('bentley'), sedan = makeCar('sedan'); scene.add(car); scene.add(sedan);
 const interior = makeInterior(); camera.add(interior);
+const otani = makeOtani(); car.add(otani);
 const buildMs = Math.round(performance.now() - t0);
 document.getElementById('load').remove();
 
@@ -580,14 +643,14 @@ for (let k = 0; k < 4; k++) { const b = new B(); b.box(-.15, 0, 0, .2, .8, .25, 
   const m = b.mesh(); m.visible = false; scene.add(m); MEN.push(m); }
 const S = {leg: 0, s: LEGS[0][0], v: 0, lat: -1.5, latT: -1.5, steer: 0, mode: 'ready', t: 0, view: ['seat', 'sky'].includes(Q.get('view')) ? Q.get('view') : 'back',
   auto: Q.has('auto'), shake: 0, flash: 0, fade: 0, camInit: 0, catches: 0};
-S.look = 0;
+S.look = 0; S.glance = 0; S.glanceW = 0;
 const sed = {st: 'wait', gap: 40, lat: -1.5, t: 0, n: 0, safe: 0, tell: 1, hit: false, cool: 0, wait: 2};
 let oshi = 0, msg = '', msgT = 0;
 const $ = (id) => document.getElementById(id);
 const vbtn = $('view');
-const VIEWS = [['back', 'うしろ上'], ['seat', '助手席'], ['sky', '空から']];
+const VIEWS = [['back', 'うしろ上'], ['seat', '運転席'], ['sky', '空から']];
 function setView(v) { S.view = v; S.camInit = 0; vbtn.innerHTML = '視点　' + VIEWS.map(([k, t]) => k === v ? `<b>● ${t}</b>` : t).join('　') + '　<small>押して切りかえ</small>';
-  interior.visible = v === 'seat'; car.userData.cabin.visible = v !== 'seat'; window.__seat = v === 'seat'; resize(); }
+  $('cap').classList.toggle('top', v === 'seat'); interior.visible = v === 'seat'; otani.visible = v === 'seat'; car.userData.cabin.visible = v !== 'seat'; window.__seat = v === 'seat'; resize(); }
 const nextView = () => setView(VIEWS[(VIEWS.findIndex(q => q[0] === S.view) + 1) % VIEWS.length][0]);
 vbtn.addEventListener('pointerdown', e => { e.stopPropagation(); nextView(); });
 setView(S.view);
@@ -608,7 +671,7 @@ const HELP = [
   ['③ 押し込まれゲージ', '押されると増え、壁際で押し付けられるともっと増える。抜けると減る。<br>いっぱいになると「追いつめられた」。その区間からやり直せる。',
    `<rect width="240" height="130" fill="#0f2236"/><rect x="40" y="52" width="160" height="22" fill="#141210"/><rect x="40" y="52" width="104" height="22" fill="#ED6D46"/>
     <text x="40" y="44" font-size="12" fill="#efe8da" font-weight="bold">押し込まれ</text><text x="40" y="98" font-size="11" fill="#efe8da">押される・壁際 ＋</text><text x="200" y="98" text-anchor="end" font-size="11" fill="#f2c94a">抜ける －</text>`],
-  ['④ コツ', '・商店街と下町の路地は並ばれないが、うしろから追突される<br>・本港はトラックの間をぬける<br>・上のバックミラーに、うしろの黒いセダンが映る<br>・視点「空から」で、いまどこを走っているかが分かる<br>・天気は遊ぶたびに変わる。まれに、海で不思議なことも',
+  ['④ コツ', '・商店街と下町の路地は並ばれないが、うしろから追突される<br>・本港はトラックの間をぬける<br>・上のバックミラーに、うしろの黒いセダンが映る<br>・視点「運転席」はハンドルを握る目から。「空から」で、いまどこを走っているかが分かる<br>・天気は遊ぶたびに変わる。まれに、海で不思議なことも',
    `<rect width="240" height="130" fill="#0f2236"/><rect x="20" y="20" width="60" height="90" fill="#a39c90"/><rect x="160" y="20" width="60" height="90" fill="#a39c90"/><rect x="80" y="20" width="80" height="90" fill="#4a4540"/>
     <rect x="96" y="40" width="22" height="34" fill="#efe8da"/><rect x="96" y="40" width="22" height="8" fill="#16304a"/><rect x="122" y="76" width="22" height="30" rx="4" fill="#141210"/><circle cx="214" cy="112" r="8" fill="#fff3c4"/><circle cx="214" cy="112" r="13" fill="#f2c94a" opacity=".3"/>`],
 ];
@@ -629,7 +692,7 @@ let hinted = true; function hintOff() { if (hinted && S.mode !== 'ready') { hint
 // 字幕（本文）。区間に入るたびに前の残りは捨てる
 let caps = [], capT = 0;
 function caption(lines) { caps = lines.slice(); capT = 0; showCap(); }
-function showCap() { const c = $('cap'); if (!caps.length) { c.style.display = 'none'; return; } c.textContent = caps[0]; c.style.display = ''; capT = 2.2 + caps[0].length * .09; }
+function showCap() { const c = $('cap'); if (!caps.length) { c.style.display = 'none'; return; } c.textContent = caps[0]; if (caps[0].includes('大谷さん') && S.view === 'seat') S.glance = 3.2; c.style.display = ''; capT = 2.2 + caps[0].length * .09; }
 function say(m) { msg = m; msgT = 1.6; }
 function go() { SFX.init(); SFX.play('start'); S.mode = 'drive'; $('start').style.display = 'none'; setTimeout(() => $('hint').style.display = 'none', 6000); caption(CAP[LEGS[S.leg][2]] || []); }
 function startLeg(k, fresh) {
@@ -738,7 +801,7 @@ function life(dt, p) {
 }
 // 行き止まりの見せ場と、記録
 function endShow(dt) {
-  interior.visible = false; car.userData.cabin.visible = true; $('hint').style.display = 'none';
+  interior.visible = false; otani.visible = false; car.userData.cabin.visible = true; $('hint').style.display = 'none';
   if (S.t > 1.6) MEN.forEach((m, k) => {   // 黒ずくめの4人がセダンから降りて、こちらへ歩いてくる
     // セダンの左右のドアから降り、ベントレーをかこむ位置まで歩く
     const w = clamp((S.t - 1.6 - k * .3) / 2.6, 0, 1); if (S.t < 1.6 + k * .3) return; m.visible = true;
@@ -815,15 +878,22 @@ function step(dt) {
     const a = (S.t - 1) * .35 + Math.atan2(-p.fx, -p.fz) + Math.PI * .85, r = 16;
     camera.position.set(car.position.x + Math.sin(a) * r, car.position.y + 6.5, car.position.z + Math.cos(a) * r); camera.lookAt(car.position.x, car.position.y + 1, car.position.z);
   } else if (S.view === 'seat') {
-    const cx = car.position.x + rx * -0.45 + p.fx * 0.2, cz = car.position.z + rz * -0.45 + p.fz * 0.2, cy = car.position.y + 1.3;
+    const cx = car.position.x + rx * 0.45 + p.fx * 0.2, cz = car.position.z + rz * 0.45 + p.fz * 0.2, cy = car.position.y + 1.3;   // 運転席（右）
     camera.position.set(cx + jx, cy + jy, cz);
     const f = at(S.s + 22);
-    tmp.set(f.x + rx * S.lat * .6, cy + (f.y - p.y) * .85 - 0.4, f.z + rz * S.lat * .6);
+    tmp.set(f.x + rx * S.lat * .6, cy + (f.y - p.y) * .85 + 0.3, f.z + rz * S.lat * .6);
     // 横に並ばれたら、そちらへ顔を向ける（縦長の画面は左右が狭いので）
     S.look += ((['along', 'tell', 'shove'].includes(sed.st) ? .55 : 0) - S.look) * Math.min(1, dt * 3);
     if (S.look > .01) { tmp2.set(sedan.position.x, sedan.position.y + 1.2, sedan.position.z); tmp.lerp(tmp2, S.look); }
     else if (orb.st === 'rise' && orb.t < 7) { tmp2.copy(ORB.position); tmp.lerp(tmp2, .35 * Math.min(1, orb.t)); }   // 光る球のほうへ少し顔を上げる
+    // 大谷さんの字幕のあいだは、左の席の大谷さんへちらりと目を向ける（向きを混ぜる）
+    S.glanceW += ((S.glance > 0 ? .42 : 0) - S.glanceW) * Math.min(1, dt * 2.5); S.glance = Math.max(0, S.glance - dt);
+    if (S.glanceW > .01) { otani.updateMatrixWorld(true); otani.localToWorld(tmp2.set(-.45, 1.2, .0));
+      const d1 = tmp.clone().sub(camera.position).normalize(), d2 = tmp2.sub(camera.position).normalize(); tmp.copy(camera.position).addScaledVector(d1.lerp(d2, S.glanceW).normalize(), 10); }
     camera.lookAt(tmp);
+    // ハンドルの角度：道の曲がり（舵角の比 14・ホイールベース 3.2m）＋なぞった分
+    const a1 = at(S.s + 3), a2 = at(S.s + 11), cs = (a1.fx * a2.fz - a1.fz * a2.fx) / 8;
+    updateInterior(clamp(cs * 3.2 * 14 + S.steer * .9, -1.6, 1.6), S.v);
   } else if (S.view === 'sky') {
     const bb = at(S.s - 70); tmp.set(bb.x, Math.max(bb.y, p.y) + 75, bb.z);
     if (!S.camInit) { camera.position.copy(tmp); S.camInit = 1; } else camera.position.lerp(tmp, Math.min(1, dt * 1.5));
