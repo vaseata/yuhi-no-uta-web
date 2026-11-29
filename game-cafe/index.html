@@ -1894,28 +1894,28 @@ function makeUmi(){
   }
   // 外道（フグ・カサゴ・タコ）。平らな塗り＋墨の線
   function drawGedo(name, x, y, ang = 0){
-    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.strokeStyle = '#24201c'; ctx.lineWidth = 1.5;
-    if (name === 'フグ'){ ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(17, -6); ctx.lineTo(17, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    else if (name === 'カサゴ'){ ctx.fillStyle = '#b5523a'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(-4, -13); ctx.lineTo(0, -6); ctx.lineTo(4, -12); ctx.lineTo(8, -6); ctx.fill(); ctx.stroke(); }
-    else if (name === 'エソ'){ ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(-24, -5); ctx.lineTo(-24, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.lineWidth = 1.5;   // 11/29 矢貫「フラットデザインで。魚は線画でなくベタ塗りで」→ 輪郭線を外した
+    if (name === 'フグ'){ ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(17, -6); ctx.lineTo(17, 6); ctx.closePath(); ctx.fill(); }
+    else if (name === 'カサゴ'){ ctx.fillStyle = '#b5523a'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 7, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(-4, -13); ctx.lineTo(0, -6); ctx.lineTo(4, -12); ctx.lineTo(8, -6); ctx.fill(); }
+    else if (name === 'エソ'){ ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 5, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(-24, -5); ctx.lineTo(-24, 5); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#efe8da'; for (let i = 0; i < 3; i++) ctx.fillRect(11 + i * 2.2, 1, 1.2, 2.2); }
-    else if (name === 'ゴンズイ'){ ctx.fillStyle = '#3b3326'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f2c94a'; ctx.fillRect(-12, -1.5, 24, 1.8); ctx.fillRect(-11, 1.8, 21, 1.4);
+    else if (name === 'ゴンズイ'){ ctx.fillStyle = '#3b3326'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#f2c94a'; ctx.fillRect(-12, -1.5, 24, 1.8); ctx.fillRect(-11, 1.8, 21, 1.4);
       ctx.strokeStyle = '#3b3326'; ctx.lineWidth = 1.2; for (let i = 0; i < 3; i++){ ctx.beginPath(); ctx.moveTo(-6, 3); ctx.lineTo(-9 - i * 2, 8); ctx.stroke(); } }
-    else if (name === 'ネンブツダイ'){ ctx.fillStyle = '#d98f7a'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 6, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-15, -5); ctx.lineTo(-15, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    else if (name === 'ネンブツダイ'){ ctx.fillStyle = '#d98f7a'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 6, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-15, -5); ctx.lineTo(-15, 5); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#24201c'; ctx.fillRect(-2, -6, 2.2, 12); }
-    else if (name === 'ダツ'){ ctx.fillStyle = '#8fb0a8'; ctx.beginPath(); ctx.ellipse(-2, 0, 18, 3.2, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(15, -1); ctx.lineTo(28, 0); ctx.lineTo(15, 1.5); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-19, 0); ctx.lineTo(-25, -4); ctx.lineTo(-25, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    else if (name === 'メバル'){ ctx.fillStyle = '#6b6052'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-19, -6); ctx.lineTo(-19, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    else if (name === 'ダツ'){ ctx.fillStyle = '#8fb0a8'; ctx.beginPath(); ctx.ellipse(-2, 0, 18, 3.2, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(15, -1); ctx.lineTo(28, 0); ctx.lineTo(15, 1.5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-19, 0); ctx.lineTo(-25, -4); ctx.lineTo(-25, 4); ctx.closePath(); ctx.fill(); }
+    else if (name === 'メバル'){ ctx.fillStyle = '#6b6052'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-19, -6); ctx.lineTo(-19, 6); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(-4, -2, 3.2, 0, 7); ctx.fill(); }
     else if (name === '海藻'){ ctx.strokeStyle = '#4f7a4a'; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let i = -1; i <= 1; i++){ ctx.beginPath(); ctx.moveTo(i * 5, 10); ctx.quadraticCurveTo(i * 5 + 8 * Math.sin(t * 3 + i), 0, i * 4, -12); ctx.stroke(); } ctx.restore(); return; }
-    else if (name === '長靴'){ ctx.fillStyle = '#2d5a3c'; ctx.beginPath(); ctx.roundRect(-6, -13, 9, 20, 2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-6, 3, 18, 7, [1, 4, 3, 2]); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
+    else if (name === '長靴'){ ctx.fillStyle = '#2d5a3c'; ctx.beginPath(); ctx.roundRect(-6, -13, 9, 20, 2); ctx.fill(); ctx.beginPath(); ctx.roundRect(-6, 3, 18, 7, [1, 4, 3, 2]); ctx.fill(); ctx.restore(); return; }
     else {   // タコ（11/29 矢貫「直立のままなので、泳いでいる感じを」）：頭をふくらませては縮め、足は後ろへなびかせて波打つ。張り付いたら平たく広がる
       // 11/29 調べ：口は足の付け根。足のあいだの膜を広げて獲物を包み込み、口へ入れる（ダイワ・ナゾロジー）。
       //   掛かっているあいだ（hug）は、足で餌木を包み込み、足先が内側へ巻く。足の付け根の下に餌木（＝口元）
       const flat = f.stuck && f.st === 'fight', hug = f.st === 'fight' && !flat, pump = Math.sin(t * 6);
       if (flat) ctx.scale(1.35, .7); else ctx.scale(1 - pump * .06, 1 + pump * .1);
       if (hug){ ctx.fillStyle = 'rgba(181,82,58,.35)'; ctx.beginPath(); ctx.moveTo(-7, 3); ctx.quadraticCurveTo(-9, 14, 0, 17); ctx.quadraticCurveTo(9, 14, 7, 3); ctx.fill(); }   // 足のあいだの膜
-      ctx.fillStyle = '#b5523a'; ctx.beginPath(); ctx.ellipse(0, -5, 8, 10, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#b5523a'; ctx.lineCap = 'round';
+      ctx.fillStyle = '#b5523a'; ctx.beginPath(); ctx.ellipse(0, -5, 8, 10, 0, 0, 7); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#b5523a'; ctx.lineCap = 'round';
       for (let i = 0; i < 6; i++){ const sx = -6 + i * 2.4, w = Math.sin(t * 7 + i * .9) * (flat ? 1.5 : hug ? 1.2 : 3.5);
         ctx.beginPath(); ctx.moveTo(sx, 3);
         if (hug){ const side = i < 3 ? -1 : 1; ctx.quadraticCurveTo(sx + side * 6 + w, 12, -side * 1.5, 18 + w); }   // 足先を内側へ巻いて、餌木を抱える
@@ -1983,7 +1983,7 @@ function makeUmi(){
     const iy = big ? -ch / 2 + 92 : -ch / 2 + 92;
     if (c.kind === 'catch') paperSquid(0, iy, -Math.PI / 2 + Math.sin(c.t * 9) * .12 * Math.max(0, 1 - c.t), c.big ? 2.1 : 1.6, 1);
     if (c.kind === 'miss') paperSquid(-30 + c.t * 90, iy, Math.PI, 1.4, Math.max(0, 1 - c.t / 1.4));
-    if (c.kind === 'gedo') drawGedo(c.gedo, 0, iy);
+    if (c.kind === 'gedo'){ ctx.save(); ctx.translate(0, iy); ctx.scale(2, 2); drawGedo(c.gedo, 0, 0); ctx.restore(); }   // 札の上は2倍で
     if (big){ for (let i = 0; i < (f.goal || 0); i++){ const on = i < f.count, sx = -((f.goal - 1) * 34) / 2 + i * 34, pk = Math.max(0, Math.min(1, (c.t - .25 - i * .14) / .2));
         ctx.save(); ctx.translate(sx, iy - 6); ctx.rotate(-Math.PI / 2); ctx.scale(.8 + pk * .5 - (pk >= 1 ? .3 : 0), .8 + pk * .5 - (pk >= 1 ? .3 : 0));
         ctx.fillStyle = on && pk > 0 ? PAL.shu : 'rgba(36,32,28,.08)'; ctx.strokeStyle = on ? PAL.shu : 'rgba(36,32,28,.35)'; ctx.lineWidth = 1.6;
@@ -1999,9 +1999,9 @@ function makeUmi(){
   }
   // 札の上のイカ（生成りの紙に墨の線。海の中の絵は紙の色に溶けるため）
   function paperSquid(x, y, a, s, al){
-    ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); ctx.fillStyle = '#fbf7ee'; ctx.strokeStyle = '#24201c'; ctx.lineWidth = 1.4 / s;
-    ctx.beginPath(); ctx.moveTo(18, 0); ctx.quadraticCurveTo(10, -8, -6, -5); ctx.lineTo(-6, 5); ctx.quadraticCurveTo(10, 8, 18, 0); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(24, -6); ctx.lineTo(22, 0); ctx.lineTo(24, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); ctx.fillStyle = '#c9a98a'; ctx.strokeStyle = '#c9a98a'; ctx.lineWidth = 2.2 / s;   // ベタ塗り（足は同じ色の太い線）
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.quadraticCurveTo(10, -8, -6, -5); ctx.lineTo(-6, 5); ctx.quadraticCurveTo(10, 8, 18, 0); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(24, -6); ctx.lineTo(22, 0); ctx.lineTo(24, 6); ctx.closePath(); ctx.fill();
     for (let i = -2; i <= 2; i++){ ctx.beginPath(); ctx.moveTo(-6, i * 2); ctx.quadraticCurveTo(-14, i * 3 + Math.sin(t * 6 + i) * 2, -20, i * 4); ctx.stroke(); }
     ctx.fillStyle = '#24201c'; ctx.beginPath(); ctx.arc(-2, -3, 1.7, 0, 7); ctx.arc(-2, 3, 1.7, 0, 7); ctx.fill(); ctx.restore();
   }
