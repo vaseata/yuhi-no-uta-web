@@ -104,7 +104,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130za"></script>
+<script src="data.js?v=1130zb"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -366,7 +366,7 @@ function buildAlley() {
       if (corners.some(([x, z]) => roadIn(x, z, .15)) || nearSide(p.x + nx * off, p.z + nz * off)) { s += 2; continue; }
       const gy = Math.min(...corners.map(([x, z]) => groundAt(x, z))), y0 = Math.min(gy, p.y) - 1, wc = WALL[Math.floor(rand() * WALL.length)];
       b.box(cx, y0, cz, d, p.y - y0 + h, w - .25, ry, wc);
-      b.box(cx - nx * .35, p.y + h, cz - nz * .35, d + .9, .35, w + .1, ry, ROOF[Math.floor(rand() * ROOF.length)]);   // 屋根（道の上に少し張りだす軒）
+      b.box(cx - nx * .15, p.y + h, cz - nz * .15, d + .5, .35, w + .1, ry, ROOF[Math.floor(rand() * ROOF.length)]);   // 屋根（道の上に少し張りだす軒）
       const fx = p.x + nx * (off - .03), fz = p.z + nz * (off - .03);   // 道に向いた面：1階の戸と2階の窓
       const shop = rand() < .3;
       b.box(fx, p.y + .1, fz, .06, 2.1, w * .55, ry, shop ? 0x2a2622 : COL.sumi);
@@ -603,6 +603,58 @@ const terrain = buildTerrain(); scene.add(terrain);
 scene.add(buildRoads());
 scene.add(buildBuildings());
 scene.add(buildAlley());
+// 商店街の細い道を歩く人とおにゃんどん（11/30 矢貫「ここは観光客や地元の人が歩く道。おにゃんどんもよく歩く」）
+//   ふだんは道の端をゆっくり歩き、車が近づくと家の壁に身を寄せて車を見る（車とは当たらない）
+const PEDS = [];
+{
+  let r = 11; const rand = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  let s0 = 0; while (s0 < RS[N - 1] && ZONE[at(s0).i] !== 'shitamachi') s0 += 3; let s1 = s0; while (s1 < RS[N - 1] && ZONE[at(s1).i] === 'shitamachi') s1 += 3;
+  const FUKU = [COL.ai, COL.shu, COL.kinari, COL.hai, COL.kin, 0x4f6b3a, 0x2a5a85, 0xf6f1e6], HADA = 0xd9b48f;
+  const person = (k) => {
+    const b = new B(), kids = k % 5 === 4, sc = kids ? .7 : 1, fuku = FUKU[k % FUKU.length];
+    b.box(-.11 * sc, 0, 0, .14 * sc, .8 * sc, .16 * sc, 0, k % 3 ? 0x3a3630 : COL.ai); b.box(.11 * sc, 0, 0, .14 * sc, .8 * sc, .16 * sc, 0, k % 3 ? 0x3a3630 : COL.ai);   // 足
+    b.box(0, .78 * sc, 0, .46 * sc, .68 * sc, .26 * sc, 0, fuku);                                    // からだ
+    b.box(-.29 * sc, .86 * sc, 0, .11 * sc, .58 * sc, .12 * sc, 0, fuku); b.box(.29 * sc, .86 * sc, 0, .11 * sc, .58 * sc, .12 * sc, 0, fuku);   // 腕
+    b.box(0, 1.47 * sc, 0, .26 * sc, .28 * sc, .26 * sc, 0, HADA);                                   // 顔
+    b.box(0, 1.7 * sc, 0, .28 * sc, .1 * sc, .28 * sc, 0, k % 4 === 1 ? COL.kinari : 0x2a2622);         // 髪・帽子
+    if (k % 4 === 1) b.box(0, 1.7 * sc, .12, .42, .03, .2, 0, COL.kinari);                              // つば（観光客の帽子）
+    if (k % 3 === 2) b.box(.3 * sc, .5 * sc, .05, .2, .28, .1, 0, [COL.shu, COL.kin, COL.kinari][k % 3]);   // 手さげ・買い物袋
+    return b.mesh();
+  };
+  for (let k = 0; k < 11; k++) {
+    const s = s0 + 20 + (s1 - s0 - 40) * (k + rand() * .6) / 11, sd = k % 2 ? 1 : -1, m = person(k);
+    scene.add(m); PEDS.push({m, s, sd, dir: rand() < .5 ? 1 : -1, v: .8 + rand() * .5, lat: 0, ph: rand() * 6, s0: s0 + 5, s1: s1 - 5});
+  }
+  // おにゃんどん：灰色のサバトラ（しま模様）。くろば亭の前あたり（魚のにおい）をうろうろ
+  const cat = new B(), G1 = 0x9a9590, G2 = 0x4a4540, W = 0xe9e4da;
+  cat.box(0, .12, 0, .2, .2, .46, 0, G1);                                     // からだ
+  for (const z of [-.14, -.03, .08]) cat.box(0, .315, z, .21, .012, .045, 0, G2);   // せなかのしま
+  for (const [x, z] of [[-.07, -.17], [.07, -.17], [-.07, .17], [.07, .17]]) cat.box(x, 0, z, .05, .14, .05, 0, G1);   // 足
+  cat.box(0, .22, -.29, .19, .17, .15, 0, G1); cat.box(0, .23, -.37, .1, .07, .02, 0, W);   // 頭・口もと
+  cat.box(0, .38, -.29, .17, .012, .1, 0, G2);                                // 頭のしま
+  cat.tri([-.095, .385, -.33], [-.035, .385, -.33], [-.07, .47, -.31], G1); cat.tri([.035, .385, -.33], [.095, .385, -.33], [.07, .47, -.31], G1);   // 耳
+  cat.box(-.045, .3, -.366, .03, .02, .01, 0, 0x2a2622); cat.box(.045, .3, -.366, .03, .02, .01, 0, 0x2a2622);   // 目
+  const catM = cat.mesh(), tail = new B(); tail.box(0, 0, .12, .04, .04, .26, 0, G1); tail.box(0, 0, .2, .045, .045, .04, 0, G2); const tailM = tail.mesh();
+  tailM.position.set(0, .26, .22); catM.add(tailM); catM.scale.setScalar(1.3); scene.add(catM);
+  let sk = s0; { const mk = C.marks.find(m => m[4] === 'くろば亭'); if (mk) { let best = 1e9; for (let s = s0; s < s1; s += 1) { const q = at(s), d = Math.hypot(q.x - mk[1], q.z - mk[2]); if (d < best) { best = d; sk = s; } } } }
+  const lab = {x: 0, y: 0, z: 0, t: 'おにゃんどん', far: 28}; LABELS.push(lab);
+  PEDS.push({m: catM, s: sk + 4, sd: -1, dir: 1, v: .45, lat: 0, ph: 0, s0: sk - 10, s1: sk + 14, cat: true, tail: tailM, lab});
+}
+function pedStep(dt) {
+  const t = performance.now() / 1000;
+  for (const P of PEDS) {
+    const p = at(P.s), hw = HW(p.i), d = Math.min(Math.hypot(car.position.x - p.x, car.position.z - p.z), Math.hypot(sedan.position.x - p.x, sedan.position.z - p.z));
+    const near = d < (P.cat ? 14 : 22) && S.mode === 'drive';
+    const latT = P.sd * (near ? hw + (P.cat ? -.05 : .05) : hw - (P.cat ? .6 : .8));   // 車が来たら壁ぎわ（家の軒下）へ
+    P.lat += (latT - P.lat) * Math.min(1, dt * (near ? 5 : 1.5));
+    if (!near) { P.s += P.dir * P.v * dt; if (P.s > P.s1) P.dir = -1; if (P.s < P.s0) P.dir = 1; }
+    const q = at(P.s), x = q.x - q.fz * P.lat, z = q.z + q.fx * P.lat;
+    const walk = !near ? Math.abs(Math.sin(t * (P.cat ? 9 : 7) + P.ph)) : 0;
+    P.m.position.set(x, q.y + .12 + walk * (P.cat ? .015 : .04), z);
+    P.m.rotation.y = near ? Math.atan2(car.position.x - x, car.position.z - z) + (P.cat ? Math.PI : 0) : Math.atan2(-q.fx * P.dir, -q.fz * P.dir) + (P.cat ? 0 : Math.PI);
+    if (P.cat) { P.tail.rotation.y = Math.sin(t * 2.5) * .5; P.tail.rotation.x = near ? -.6 : -.2; P.lab.x = x; P.lab.y = q.y + .9; P.lab.z = z; }
+  }
+}
 const MK = buildMarks(); scene.add(MK.mesh); BOATS.forEach(m => scene.add(m));
 const SKY = buildSky(); scene.add(SKY.g);
 const lamps = MK.blink.map(([x, y, z]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), new THREE.MeshBasicMaterial({color: 0xfff6c8, fog: false})); m.position.set(x, y, z); scene.add(m); return m; });
@@ -1016,6 +1068,7 @@ S.time = 0;
 // 生きた背景（漁船のゆれ・かもめ）と、まれな不思議
 function life(dt, p) {
   const t = performance.now() / 1000;
+  pedStep(dt);
   for (const m of BOATS) { const ph = m.userData.ph; m.position.y = Math.sin(t * 1.3 + ph) * .25; m.rotation.z = Math.sin(t * 1.1 + ph) * .05; m.rotation.x = Math.sin(t * .9 + ph * 2) * .03; }
   const kc = S.mode === 'boat' && BT.grp ? BT.grp.position : car.position; KCENTER.lerp(tmp2.set(kc.x, 0, kc.z), Math.min(1, dt * (S.mode === 'boat' ? .6 : .15)));   // 船に乗ったら、トンビも船の上を回る   // 輪の中心は、車のあとをゆっくり追う
   for (const g of GULLS) { const u = g.userData, a = t * u.sp + u.ph;
