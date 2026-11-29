@@ -1760,9 +1760,11 @@ function makeUmi(){
     gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:26, back:6}};   // 外道は小さいので、イカの半分ほどで上がる
   let squids = [], inks = [], splash = [];
   // 外道（イカ以外に掛かる物）。11/29 矢貫「ほかに釣れてしまう物も入れて」→ 夜のエギングでよく掛かる魚と、海藻・ゴミを足した
-  const GEDO = ['フグ', 'カサゴ', 'タコ', 'エソ', 'ゴンズイ', 'メバル', '海藻', '長靴'];
-  const GEDO_NOTE = {'フグ':'餌木をかじりに来た', 'カサゴ':'岩のすき間から飛びついた', 'タコ':'餌木に抱きついていた', 'エソ':'歯がするどい。そっと外す',
-    'ゴンズイ':'ヒレに毒。さわらずに返す', 'メバル':'夜の常連。小さいので返す', '海藻':'底を引きずって、からんだ', '長靴':'……だれの長靴だろう'};
+  // 11/29 調べ：堤防でよく掛かるのはフグ・エソ・ネンブツダイなど（シマノ）。タコも同じ場所で餌木に乗る（シマノ）。夜はゴンズイ（毒）・ダツ（明かりに向かって飛ぶ）に注意（ツリハック）。
+  //   カサゴ・メバルは根拠が見つからず外した。並びの重さ＝出やすさ
+  const GEDO = ['フグ', 'フグ', 'フグ', 'タコ', 'タコ', 'エソ', 'エソ', 'ネンブツダイ', 'ネンブツダイ', 'ゴンズイ', 'ダツ', '海藻', '長靴'];
+  const GEDO_NOTE = {'フグ':'餌木をかじりに来た', 'タコ':'餌木に抱きついていた', 'エソ':'歯がするどい。そっと外す', 'ネンブツダイ':'小さな群れの一匹',
+    'ゴンズイ':'ヒレに毒。さわらずに返す', 'ダツ':'明かりに向かって飛んでくる', '海藻':'底を引きずって、からんだ', '長靴':'……だれの長靴だろう'};
   const light = {on:false, x:0, rot:0, spin:0, y:0, stage:0, st:0, r:0, sx:0, sy:0, trail:[]};
   const joe = {stage:0, st:0, x:0, y:0, sx:0, kx:0, ky:0, bx:0, lit:0, fx:null};
   if (new URLSearchParams(location.search).has('dbg')) window.__umi = {f, joe, light, get sea(){ return sea; }, forceSea:(() => { const v = new URLSearchParams(location.search).get('sea'); if (!v) return null; const [sky, tide, wind] = v.split(','); return Object.fromEntries(Object.entries({sky, tide, wind}).filter(([, x]) => x)); })()};   // &sea=雨のあと,小潮,向かい風   // 確認用
@@ -1899,16 +1901,26 @@ function makeUmi(){
       ctx.fillStyle = '#efe8da'; for (let i = 0; i < 3; i++) ctx.fillRect(11 + i * 2.2, 1, 1.2, 2.2); }
     else if (name === 'ゴンズイ'){ ctx.fillStyle = '#3b3326'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f2c94a'; ctx.fillRect(-12, -1.5, 24, 1.8); ctx.fillRect(-11, 1.8, 21, 1.4);
       ctx.strokeStyle = '#3b3326'; ctx.lineWidth = 1.2; for (let i = 0; i < 3; i++){ ctx.beginPath(); ctx.moveTo(-6, 3); ctx.lineTo(-9 - i * 2, 8); ctx.stroke(); } }
+    else if (name === 'ネンブツダイ'){ ctx.fillStyle = '#d98f7a'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 6, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-15, -5); ctx.lineTo(-15, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#24201c'; ctx.fillRect(-2, -6, 2.2, 12); }
+    else if (name === 'ダツ'){ ctx.fillStyle = '#8fb0a8'; ctx.beginPath(); ctx.ellipse(-2, 0, 18, 3.2, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(15, -1); ctx.lineTo(28, 0); ctx.lineTo(15, 1.5); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-19, 0); ctx.lineTo(-25, -4); ctx.lineTo(-25, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     else if (name === 'メバル'){ ctx.fillStyle = '#6b6052'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-19, -6); ctx.lineTo(-19, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(-4, -2, 3.2, 0, 7); ctx.fill(); }
     else if (name === '海藻'){ ctx.strokeStyle = '#4f7a4a'; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let i = -1; i <= 1; i++){ ctx.beginPath(); ctx.moveTo(i * 5, 10); ctx.quadraticCurveTo(i * 5 + 8 * Math.sin(t * 3 + i), 0, i * 4, -12); ctx.stroke(); } ctx.restore(); return; }
     else if (name === '長靴'){ ctx.fillStyle = '#2d5a3c'; ctx.beginPath(); ctx.roundRect(-6, -13, 9, 20, 2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-6, 3, 18, 7, [1, 4, 3, 2]); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
     else {   // タコ（11/29 矢貫「直立のままなので、泳いでいる感じを」）：頭をふくらませては縮め、足は後ろへなびかせて波打つ。張り付いたら平たく広がる
-      const flat = f.stuck && f.st === 'fight', pump = Math.sin(t * 6);
+      // 11/29 調べ：口は足の付け根。足のあいだの膜を広げて獲物を包み込み、口へ入れる（ダイワ・ナゾロジー）。
+      //   掛かっているあいだ（hug）は、足で餌木を包み込み、足先が内側へ巻く。足の付け根の下に餌木（＝口元）
+      const flat = f.stuck && f.st === 'fight', hug = f.st === 'fight' && !flat, pump = Math.sin(t * 6);
       if (flat) ctx.scale(1.35, .7); else ctx.scale(1 - pump * .06, 1 + pump * .1);
+      if (hug){ ctx.fillStyle = 'rgba(181,82,58,.35)'; ctx.beginPath(); ctx.moveTo(-7, 3); ctx.quadraticCurveTo(-9, 14, 0, 17); ctx.quadraticCurveTo(9, 14, 7, 3); ctx.fill(); }   // 足のあいだの膜
       ctx.fillStyle = '#b5523a'; ctx.beginPath(); ctx.ellipse(0, -5, 8, 10, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#b5523a'; ctx.lineCap = 'round';
-      for (let i = 0; i < 6; i++){ const sx = -6 + i * 2.4, spread = flat ? (i - 2.5) * 5 : (i - 2.5) * (1.6 - pump * .8), w = Math.sin(t * 7 + i * .9) * (flat ? 1.5 : 3.5);
-        ctx.beginPath(); ctx.moveTo(sx, 3); ctx.quadraticCurveTo(sx + spread * .6 + w, 11, sx + spread + w * .6, flat ? 9 : 18 + pump * 2); ctx.stroke(); }
+      for (let i = 0; i < 6; i++){ const sx = -6 + i * 2.4, w = Math.sin(t * 7 + i * .9) * (flat ? 1.5 : hug ? 1.2 : 3.5);
+        ctx.beginPath(); ctx.moveTo(sx, 3);
+        if (hug){ const side = i < 3 ? -1 : 1; ctx.quadraticCurveTo(sx + side * 6 + w, 12, -side * 1.5, 18 + w); }   // 足先を内側へ巻いて、餌木を抱える
+        else { const spread = flat ? (i - 2.5) * 5 : (i - 2.5) * (1.6 - pump * .8); ctx.quadraticCurveTo(sx + spread * .6 + w, 11, sx + spread + w * .6, flat ? 9 : 18 + pump * 2); }
+        ctx.stroke(); }
       ctx.lineCap = 'butt'; }
     ctx.fillStyle = '#24201c'; ctx.beginPath(); ctx.arc(-3, -3, 1.4, 0, 7); ctx.fill(); ctx.restore();
   }
@@ -1976,8 +1988,10 @@ function makeUmi(){
         ctx.save(); ctx.translate(sx, iy - 6); ctx.rotate(-Math.PI / 2); ctx.scale(.8 + pk * .5 - (pk >= 1 ? .3 : 0), .8 + pk * .5 - (pk >= 1 ? .3 : 0));
         ctx.fillStyle = on && pk > 0 ? PAL.shu : 'rgba(36,32,28,.08)'; ctx.strokeStyle = on ? PAL.shu : 'rgba(36,32,28,.35)'; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(12, 0); ctx.quadraticCurveTo(5, -8, -6, -6); ctx.lineTo(-6, 6); ctx.quadraticCurveTo(5, 8, 12, 0); ctx.fill(); ctx.stroke(); ctx.restore(); } }
-    ctx.fillStyle = '#24201c'; ctx.font = '15px "DotGothic16",sans-serif'; ctx.fillText(c.sub || '', 0, big ? 24 : ch / 2 - 52);
-    ctx.fillStyle = '#6a6258'; ctx.font = '13px "DotGothic16",sans-serif'; (c.note || []).forEach((l, i) => ctx.fillText(l, 0, (big ? 50 : ch / 2 - 28) + i * 18));
+    // 札の幅に収まらない文は、字を小さくして収める
+    const fitText = (txt, px, yy, col) => { let sz = px; ctx.font = `${sz}px "DotGothic16",sans-serif`; while (sz > 10 && ctx.measureText(txt).width > cw - 28){ sz -= 1; ctx.font = `${sz}px "DotGothic16",sans-serif`; } ctx.fillStyle = col; ctx.fillText(txt, 0, yy); };
+    fitText(c.sub || '', 15, big ? 24 : ch / 2 - 52, '#24201c');
+    (c.note || []).forEach((l, i) => fitText(l, 13, (big ? 50 : ch / 2 - 28) + i * 18, '#6a6258'));
     ctx.restore();
     if (c.tap && c.t > .8) chip(ctx, cx, cy + ch / 2 - 26, 'つぎへ', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
     // 自動で閉じる札は、閉じるまでの細い線（待てば次へ）
@@ -2035,8 +2049,10 @@ function makeUmi(){
       ctx.restore();
       // 水の中は横向きに引かれ、抜き上げたら（水面より上）餌木からぶら下がる
       if (f.hooked){ const air = f.ly < G().sy; f.hooked.x = air ? f.lx + 2 : f.lx + 22; f.hooked.y = air ? f.ly + 22 : f.ly + 2; f.hooked.a = air ? Math.PI / 2 + Math.sin(t * 5) * .15 : 0;
-        const tang = f.gedo === 'タコ' && !air ? (f.stuck ? 0 : -1.3 + Math.sin(t * 3) * .15) : 0;   // タコは頭を岸へ向け、足をなびかせて進む
-        f.gedo ? drawGedo(f.gedo, air ? f.lx : f.lx + 16, air ? f.ly + 16 : f.ly + 2, tang) : drawSquid(f.hooked); }
+        // タコは餌木を足で抱えたまま、足のほう（口元）から岸へ引かれ、頭（胴）は後ろに。足の付け根の少し先に餌木が来るように置く
+        const tako = f.gedo === 'タコ' && !air, tang = tako ? (f.stuck ? 0 : 1.3 + Math.sin(t * 3) * .12) : 0;
+        if (tako && !f.stuck) drawGedo('タコ', f.lx + 13 * Math.sin(tang), f.ly - 13 * Math.cos(tang), tang);
+        else f.gedo ? drawGedo(f.gedo, air ? f.lx : f.lx + 16, air ? f.ly + 16 : f.ly + 2, tang) : drawSquid(f.hooked); }
       // 取り込み：僕が玉網を差し出し、すくって引き上げる（本文「玉網に収まり引き上げた」）
       if (f.st === 'land' && f.landNet){ const g = G(), hx = g.px * .55 + 8, hy = g.sy - 48, k = Math.min(1, f.landT / .45);
         const nx = hx + (f.lx + 12 - hx) * k, ny = hy + (f.ly + 6 - hy) * k;
