@@ -2399,7 +2399,7 @@ function makeUmi(){
       const want = f.stuck ? 'stuck' : f.hookT > 0 ? 'hook' : f.ten > hi ? 'hi' : f.ten < lo ? 'lo' : 'ok';
       if (want !== f.cueWant){ f.cueWant = want; f.cueWantAt = t; }
       if (!f.cueShow || want === 'hook' || want === 'stuck' || want === 'lo' || f.cueShow === 'stuck' || (f.cueWant !== f.cueShow && t - f.cueWantAt > .3 && t - (f.cueShowAt || 0) > .9)){ if (f.cueShow !== f.cueWant){ f.cueShow = f.cueWant; f.cueShowAt = t; } }
-      const CUE = {stuck:['張り付いた！ 強く押して、一気にはがす', '#ED6D46', true], hook:['むむむ…乗った！', '#ED6D46', true], hi:['張りすぎ！ 指を離す', '#ED6D46', true], lo:['ゆるんでる！ 押して張る', '#ED6D46', true],
+      const CUE = {stuck:['張り付いた！ 強く押して、一気にはがす', '#ED6D46', true], hook:[f.gedo && f.gedo !== 'タコ' ? '…引きがちがう。外道かも' : 'むむむ…乗った！', '#ED6D46', true], hi:['張りすぎ！ 指を離す', '#ED6D46', true], lo:['ゆるんでる！ 押して張る', '#ED6D46', true],
         ok:['緑のまま寄せる（押すと巻く・離すとゆるむ）', '#efe8da', false]}[f.cueShow];
       // 11/29 矢貫「メッセージが、切れる・寄せる・外れるの棒の上部にかぶる」→ 札は棒の上の端より上に（札の下の端が棒の8px上）
       cueLabel(x, Math.min(y - 66, byy - 37), CUE[0], CUE[1], CUE[2]);
@@ -2551,7 +2551,7 @@ function makeUmi(){
         const cut = f.ten >= 1, g0 = f.gedo; drop(); f.gedo = null; f.st = 'sink'; ib.textContent = 'しゃくる'; inks.push({x:f.lx, y:f.ly, t:0});
         if (q0.kind === 'ika' && !g0) spawn(1, light.on ? light.x : null);
         setHint(cut ? '強く巻きすぎて、イカの身が切れた。' : '糸がゆるんで、イカが餌木を離した。');
-        showCard(g0 ? 'gedo' : 'miss', g0 ? {gedo:g0, title:`${g0}が外れた`, sub:'外道。数には入らない', note:['']} :
+        showCard(g0 ? 'gedo' : 'miss', g0 ? (cut ? {gedo:g0, title:`${g0}が外れた`, sub:'外道。数には入らない', note:[''], dur:1} : {gedo:g0, title:`${g0}を外した`, sub:'ゆるめて、海へ返した', note:[''], dur:1}) :   /* 11/29 矢貫「外道はゆるめて外し、短い時間でイカ3杯を競う予定」→ 外道を外した札は短く */
           {title:'逃げられた…', sub:cut ? (q0.kind === 'big' ? '張りすぎて、糸が切れた' : '強く巻きすぎて、イカの身が切れた') : '糸がゆるんで、餌木を離した',
            note:[cut ? '「切れる」に近づいたら、指を離す' : '「イカ釣りはテンションを緩めてはいけない」', q0.kind === 'big' ? '大物は、また来るかも' : '']});
       }
@@ -2658,13 +2658,58 @@ function makeUmi(){
     const btn = document.createElement('button'); btn.id = 'ikaHelpBtn'; btn.type = 'button'; btn.textContent = '？'; btn.setAttribute('aria-label', '遊び方とコツ');
     btn.style.cssText = 'position:fixed;top:9px;right:62px;z-index:70;width:30px;height:30px;border-radius:50%;border:1.5px solid #efe8da;background:rgba(14,13,12,.6);color:#efe8da;font:16px "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1;cursor:pointer';
     document.body.appendChild(btn);
-    const S = (body) => `<svg viewBox="0 0 120 70" style="width:100%;height:auto;display:block;background:#16304a;border-radius:8px">${body}</svg>`;
-    const sea = '<rect y="26" width="120" height="44" fill="#0d1d30"/><rect x="0" y="22" width="22" height="48" fill="#6f7378"/><circle cx="12" cy="14" r="4" fill="#ED6D46"/>';
+    // 11/29 矢貫「説明・コツのイラストをもう少し丁寧に」：ゲームの画面と同じ描き方（夜空・月・城ヶ島・堤防の青木・海の層）。矢印・指のしるし・短い文字で手順を示す
+    const FT = 'font-family="Hiragino Kaku Gothic ProN,Hiragino Sans,sans-serif" font-weight="bold"';
+    const S = (body) => `<svg viewBox="0 0 240 140" style="width:100%;height:auto;display:block;border-radius:8px">${body}</svg>`;
+    const lab = (x, y, txt, col = '#efe8da', bg = 'rgba(14,13,12,.7)') => { const w = txt.length * 8.6 + 10; return `<rect x="${x - w / 2}" y="${y - 9}" width="${w}" height="16" rx="8" fill="${bg}"/><text x="${x}" y="${y + 3.2}" text-anchor="middle" font-size="9" fill="${col}" ${FT}>${txt}</text>`; };
+    const arrow = (d, col = '#f2c94a') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"/>`;
+    const finger = (x, y, txt) => `<g transform="translate(${x} ${y})"><circle r="9" fill="rgba(242,201,74,.25)"/><circle r="5" fill="#f2c94a"/><path d="M2 2 l7 9 h5 l-1 -7 l-6 -3 z" fill="#efe8da"/>${txt ? `<text x="16" y="4" font-size="8.5" fill="#f2c94a" ${FT}>${txt}</text>` : ''}</g>`;
+    const defs = `<defs><marker id="ah" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#f2c94a"/></marker>
+      <radialGradient id="lg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient></defs>`;
+    const SKY = `<rect width="240" height="52" fill="#16243c"/>` + [[30,8],[70,14],[110,6],[150,16],[200,10],[225,22],[90,26],[178,30]].map(([x, y]) => `<rect x="${x}" y="${y}" width="1.6" height="1.6" fill="#efe8da" opacity=".7"/>`).join('') +
+      `<circle cx="205" cy="16" r="7" fill="#f3ecd8"/><path d="M92 52 L108 45 L130 43 L150 47 L172 41 L200 45 L240 46 L240 52 Z" fill="#05070c"/>`;
+    const SEA = `<rect y="52" width="240" height="88" fill="#16304a"/><rect y="52" width="240" height="20" fill="#2a6f78" opacity=".25"/><rect y="96" width="240" height="44" fill="#0a1424" opacity=".55"/>
+      <path d="M0 52 Q30 49 60 52 T120 52 T180 52 T240 52" stroke="#bfe6f0" stroke-width=".8" fill="none" opacity=".7"/><rect y="130" width="240" height="10" fill="#1b1a16"/>`;
+    const PIER = `<rect x="0" y="44" width="40" height="96" fill="#6f7378"/><rect x="0" y="42" width="40" height="3" fill="#a6aaad"/>`;
+    const AOKI = (rodX, rodY) => `<g><rect x="11" y="30" width="5" height="12" rx="2.5" fill="#2d3a4c"/><rect x="17" y="30" width="5" height="12" rx="2.5" fill="#2d3a4c"/>
+      <rect x="9" y="16" width="15" height="16" rx="5" fill="#d9cdb5"/><rect x="10" y="18" width="13" height="10" rx="3.5" fill="#ED6D46"/><rect x="10" y="23" width="13" height="1.6" fill="#f2c94a"/>
+      <circle cx="17" cy="10" r="6" fill="#f1d9bf"/><path d="M11 9 A6 6 0 0 1 23 9 Z" fill="#2d3a4c"/><rect x="17" y="7.6" width="9" height="2.4" rx="1.2" fill="#2d3a4c"/><circle cx="20" cy="6.5" r="1.6" fill="#fff6dc"/><circle cx="20" cy="11" r=".9" fill="#24201c"/>
+      <path d="M22 22 L${rodX} ${rodY}" stroke="#2a2a2a" stroke-width="1.8"/><rect x="2" y="34" width="8" height="8" rx="1.5" fill="#e9e4da"/><rect x="1.6" y="32.6" width="8.8" height="2.4" rx="1" fill="#ED6D46"/>
+      <path d="M2 32.6 C2 28 4 26 5.5 26 L6 23.5 L7.4 25.6 L8.6 23.5 L9 26 C10.4 26.4 11 28.6 10.4 32.6 Z" fill="#16140f"/><rect x="5.6" y="27.2" width=".9" height=".9" fill="#f2c94a"/><rect x="7.6" y="27.2" width=".9" height=".9" fill="#f2c94a"/></g>`;
+    const IKA = (x, y, a = 0, s = 1, col = '#d8cfc2') => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M18 0 Q10 -8 -6 -5 L-6 5 Q10 8 18 0 Z M18 0 L24 -6 L22 0 L24 6 Z" fill="${col}"/>${[-2, -1, 0, 1, 2].map(k => `<path d="M-6 ${k * 2} Q-14 ${k * 3} -20 ${k * 4}" stroke="${col}" stroke-width="1.3" fill="none"/>`).join('')}<circle cx="-2" cy="-3" r="1.3" fill="#24201c"/><circle cx="-2" cy="3" r="1.3" fill="#24201c"/></g>`;
+    const EGI = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="7" ry="2.8" fill="#ED6D46"/><rect x="-2.4" y="-.8" width="4.8" height="1.6" fill="#f2d16b"/><path d="M-2 1.6 L-4.6 4.6 L0 2.4 Z" fill="#f2c94a"/></g>`;
+    const LIGHT = (x, y) => `<circle cx="${x}" cy="${y}" r="18" fill="url(#lg)"/><circle cx="${x}" cy="${y}" r="2.6" fill="#fff6dc"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map(k => `<circle cx="${(x + Math.cos(k * .8) * 11).toFixed(1)}" cy="${(y + Math.sin(k * .8) * 4).toFixed(1)}" r=".9" fill="#c8f0ff"/>`).join('');
+    const GAUGE = (x, y, mark) => `<rect x="${x - 1}" y="${y - 1}" width="12" height="62" rx="2" fill="rgba(14,13,12,.7)"/><rect x="${x}" y="${y}" width="10" height="14" fill="#ED6D46"/><rect x="${x}" y="${y + 14}" width="10" height="28" fill="#6faa6f"/><rect x="${x}" y="${y + 42}" width="10" height="18" fill="#5d574e"/>
+      <polygon points="${x - 7},${y + mark - 4} ${x - 1},${y + mark} ${x - 7},${y + mark + 4}" fill="#fff"/>
+      <text x="${x + 14}" y="${y + 9}" font-size="7.5" fill="#efe8da" ${FT}>切れる</text><text x="${x + 14}" y="${y + 31}" font-size="7.5" fill="#efe8da" ${FT}>寄せる</text><text x="${x + 14}" y="${y + 55}" font-size="7.5" fill="#efe8da" ${FT}>外れる</text>`;
     const P = [
-      {h:'① 投げて、底へ', b:'押して離すと投げる。白い印が光の位置。<br>光のそばの底まで沈め、ときどきタップでしゃくる。', svg:S(sea + '<path d="M14 12 Q60 -6 86 26" stroke="#efe8da" stroke-width="1" fill="none" stroke-dasharray="3 3"/><line x1="86" y1="26" x2="86" y2="60" stroke="#efe8da" stroke-width=".8" stroke-dasharray="2 2"/><circle cx="86" cy="63" r="5" fill="#fff6dc" opacity=".8"/><ellipse cx="86" cy="58" rx="4" ry="1.6" fill="#ED6D46"/>')},
-      {h:'② 抱いたら、合わせる', b:'竿先がピクッとしたら、すぐ押す。<br>イカは沈む餌木に抱きつく。', svg:S(sea + '<path d="M14 12 L40 4" stroke="#6faa6f" stroke-width="2"/><circle cx="40" cy="4" r="2.5" fill="#ED6D46"/><text x="48" y="12" fill="#f2c94a" font-size="9" font-family="Hiragino Kaku Gothic ProN, sans-serif" font-weight="bold">ピクッ！</text><ellipse cx="80" cy="50" rx="10" ry="4" fill="#d8cfc2"/><ellipse cx="70" cy="50" rx="4" ry="1.6" fill="#ED6D46"/>')},
-      {h:'③ 緩めずに、寄せる', b:'押すと巻く・離すとゆるむ。棒の緑のまま寄せる。<br>「！」のあとイカは沖へ走る。少しゆるめて耐える。<br>朱は身切れ、灰は外れる。テンションを緩めてはいけない。', svg:S(sea + '<rect x="96" y="20" width="10" height="44" fill="#5d574e"/><rect x="96" y="30" width="10" height="22" fill="#6faa6f"/><rect x="96" y="20" width="10" height="10" fill="#ED6D46"/><polygon points="90,38 95,41 90,44" fill="#fff"/><circle cx="66" cy="44" r="9" fill="#f2c94a"/><text x="62.5" y="48" fill="#24201c" font-size="11">！</text><path d="M70 50 l14 8" stroke="#8cc8e6" stroke-width="2" stroke-dasharray="2 2"/>')},
-      {h:'④ コツ', b:'・今夜の海で変わる。月夜は遠くまで見える、潮が動くとよく抱く。タナ（深さ）を見て沈める<br>・外道も掛かる。タコは岩に張り付く、強く引いてはがす<br>・アオリイカは夫婦。片割れは、もう食いつかない<br>・3杯釣ると、海の底の光が……', svg:S(sea + '<circle cx="98" cy="10" r="6" fill="#f3ecd8"/><circle cx="60" cy="62" r="4" fill="#fff6dc"/><circle cx="60" cy="62" r="12" fill="#fff6dc" opacity=".15"/><ellipse cx="44" cy="50" rx="7" ry="3" fill="#d8cfc2"/><ellipse cx="54" cy="47" rx="7" ry="3" fill="#d8cfc2"/><circle cx="84" cy="60" r="5" fill="#b5523a"/>')}];
+      {h:'① 投げて、底へ', b:'押して離すと投げる。白い印が光の位置。<br>光のそばの底まで沈め、ときどきタップでしゃくる。',
+       svg:S(defs + SKY + SEA + PIER + LIGHT(150, 126) + AOKI(44, 2) +
+         `<path d="M44 2 Q100 -18 148 52" stroke="#efe8da" stroke-width="1" fill="none" stroke-dasharray="3 3"/>` + `<ellipse cx="150" cy="53" rx="16" ry="4" fill="none" stroke="#f2c94a" stroke-width="1.4" stroke-dasharray="3 2"/>` +
+         arrow('M150 60 L150 112') + EGI(150, 118, -24) + lab(184, 66, '光の上へ', '#24201c', '#f2c94a') + lab(196, 96, '底まで沈める') + finger(64, 74, '押して→離す'))},
+      {h:'② 抱いたら、合わせる', b:'竿先がピクッとしたら、すぐ押す。<br>イカは沈む餌木に腕で抱きつく。',
+       svg:S(defs + SKY + SEA + PIER + AOKI(52, 4) + `<circle cx="52" cy="4" r="2.6" fill="#ED6D46"/><path d="M57 0 l6 -3 M58 5 l7 0 M57 9 l6 3" stroke="#f2c94a" stroke-width="1.5"/>` +
+         `<text x="68" y="9" font-size="11" fill="#f2c94a" ${FT}>ピクッ！</text>` + `<path d="M52 6 Q90 60 150 100" stroke="#efe8da" stroke-width=".8" fill="none" opacity=".8"/>` +
+         LIGHT(170, 126) + EGI(150, 102, 0) + IKA(170, 104, 180, 1.6) + lab(176, 82, '腕で抱く') + finger(96, 82, 'すぐ押す！'))},
+      {h:'③ 緩めずに、寄せる', b:'押すと巻く・離すとゆるむ。棒の緑のまま寄せる。<br>「！」のあとイカは沖の底へ走る。少しゆるめて耐える。<br>朱は身切れ、灰は外れる。テンションを緩めてはいけない。',
+       svg:S(defs + SKY + SEA + PIER + AOKI(48, 10) + `<path d="M48 10 Q70 20 112 80" stroke="#efe8da" stroke-width=".9" fill="none"/>` + EGI(112, 80, 30) + IKA(126, 86, 30, 1.2) +
+         `<circle cx="126" cy="66" r="7" fill="#f2c94a"/><text x="126" y="70" text-anchor="middle" font-size="10" fill="#24201c" ${FT}>！</text>` +
+         arrow('M138 94 Q160 110 176 120') + lab(150, 124, '沖の底へ走る') + `<circle cx="126" cy="86" r="15" fill="none" stroke="#ED6D46" stroke-width="1.4"/>` +
+         GAUGE(200, 62, 26) + finger(60, 96, '') + `<text x="72" y="94" font-size="8.5" fill="#efe8da" ${FT}>押す＝巻く</text><text x="72" y="106" font-size="8.5" fill="#efe8da" ${FT}>離す＝ゆるむ</text>`)},
+      {h:'④ コツ', b:'・今夜の海で変わる。月夜は遠くまで見え、潮が動くとよく抱く。タナ（深さ）を見て沈める<br>・外道も掛かる。タコは岩に張り付く、強く引いてはがす<br>・アオリイカは夫婦。片割れは、もう食いつかない<br>・3杯釣ると、海の底の光が……',
+       svg:S(defs + `<rect width="240" height="140" fill="#0e1a2c"/>` +
+         // 1 月夜と潮・タナ
+         `<g><rect x="4" y="4" width="114" height="64" rx="6" fill="#16304a"/><rect x="4" y="4" width="114" height="20" rx="6" fill="#16243c"/><circle cx="104" cy="13" r="5" fill="#f3ecd8"/>
+           <path d="M10 36 h80" stroke="#8cc8e6" stroke-width="1.4" stroke-dasharray="6 4"/><path d="M84 32 l8 4 l-8 4" fill="none" stroke="#8cc8e6" stroke-width="1.4"/><text x="12" y="31" font-size="7.5" fill="#8cc8e6" ${FT}>潮の流れ</text>
+           <rect x="10" y="44" width="100" height="10" fill="#6faa6f" opacity=".35"/><text x="12" y="52" font-size="7.5" fill="#efe8da" ${FT}>タナ（深さ）</text>${IKA(92, 49, 180, .55)}</g>` +
+         // 2 タコは張り付く
+         `<g><rect x="122" y="4" width="114" height="64" rx="6" fill="#16304a"/><rect x="122" y="54" width="114" height="14" fill="#2a2a28"/><path d="M150 54 Q160 40 176 46 Q186 50 196 54 Z" fill="#3a3830"/>
+           <ellipse cx="170" cy="48" rx="12" ry="5" fill="#b5523a"/>${[0, 1, 2, 3, 4, 5].map(k => `<path d="M${160 + k * 4} 51 q${(k - 2.5) * 2} 4 ${(k - 2.5) * 4} 4" stroke="#b5523a" stroke-width="2" fill="none"/>`).join('')}
+           <path d="M170 43 L170 12" stroke="#efe8da" stroke-width=".9"/>${arrow('M190 40 L190 14')}<text x="196" y="26" font-size="7.5" fill="#f2c94a" ${FT}>強く</text><text x="128" y="16" font-size="8" fill="#efe8da" ${FT}>張り付いたら</text></g>` +
+         // 3 夫婦
+         `<g><rect x="4" y="72" width="114" height="64" rx="6" fill="#16304a"/>${IKA(42, 104, 180, 1)}${IKA(70, 112, 180, .95)}<path d="M50 96 q10 -10 22 4" fill="none" stroke="#ED6D46" stroke-width="1.2"/><text x="56" y="92" font-size="9" fill="#ED6D46" ${FT}>♥</text><text x="10" y="132" font-size="8" fill="#efe8da" ${FT}>アオリイカは夫婦で泳ぐ</text></g>` +
+         // 4 海の底の光
+         `<g><rect x="122" y="72" width="114" height="64" rx="6" fill="#16304a"/><rect x="122" y="124" width="114" height="12" fill="#1b1a16"/>${LIGHT(179, 120)}<text x="179" y="98" text-anchor="middle" font-size="16" fill="#f2c94a" ${FT}>？</text><text x="128" y="86" font-size="8" fill="#efe8da" ${FT}>3杯釣ると……</text></g>`)}];
     btn.onclick = () => { f.paused = true; let i = 0;
       const ov = document.createElement('div'); ov.id = 'ikaHelp';
       ov.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(8,10,16,.75);display:flex;align-items:center;justify-content:center;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
