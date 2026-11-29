@@ -95,7 +95,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130i"></script>
+<script src="data.js?v=1130j"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -177,6 +177,7 @@ const NARROW_Z = {shotengai: 1, shitamachi: 1};
 const DECK = (i) => R[i][5] === 1;
 const HIGH = (i) => DECK(i) || (R[i][3] >= 0 && R[i][2] - R[i][3] > 2.5);   // 橋・高架
 const QUAY = (i) => !DECK(i) && R[i][3] < 0;                               // 岸壁（下が海）
+const LAMPS = [];   // 大橋の街灯の頭（トンビが止まる）
 let IB0 = 0; while (!DECK(IB0)) IB0++; let IB1 = IB0; while (IB1 + 1 < N && DECK(IB1 + 1)) IB1++;   // 1度目の大橋
 function at(s) {   // 道の上の s(m) の位置
   s = Math.max(0, Math.min(RS[N - 1] - 0.01, s));
@@ -263,6 +264,14 @@ function buildRoads() {
     const p = at(s0 + (s1 - s0) * k / 12), base = Math.max(-6, p.g < 0 ? -6 : p.g - 1);
     if (underRoad(p)) continue;
     b.box(p.x, base, p.z, 5.2, p.y - 3.2 - base, 2.6, Math.atan2(-p.fx, -p.fz), COL.hai);
+  }
+  // 大橋の街灯（両側に 40m ごと。灰の柱と腕、生成りの灯り）
+  for (let s = s0 + 20; s < s1 - 10; s += 40) for (const sd of [-1, 1]) {
+    const p = at(s), hw = 4.6 + .35, x = p.x - p.fz * sd * hw, z = p.z + p.fx * sd * hw, ry = Math.atan2(-p.fx, -p.fz);
+    b.box(x, p.y + .1, z, .22, 8, .22, ry, COL.hai);
+    const ax = p.x - p.fz * sd * (hw - 1.3), az = p.z + p.fx * sd * (hw - 1.3);
+    b.box((x + ax) / 2, p.y + 7.9, (z + az) / 2, .16, .16, 1.4, ry + Math.PI / 2, COL.hai); b.box(ax, p.y + 7.55, az, .5, .3, .7, ry, COL.kinari);
+    LAMPS.push({x, y: p.y + 8.1, z, rail: {x: p.x - p.fz * sd * 4.6, y: p.y + .67, z: p.z + p.fx * sd * 4.6}, ry});
   }
   // ほかの高い所（ループ・取付道路）は 30m ごとに柱
   for (let s = 0; s < RS[N - 1]; s += 30) {
@@ -456,11 +465,24 @@ const END = LEGS[LEGS.length - 1][1];
 const SFX = (() => {
   let ac = null, master = null, nb = null, on = true, eng = null, sq = null;
   try { on = localStorage.getItem('umiSfx') !== '0'; } catch (e) {}
-  const init = () => { try { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = new AC(); master = ac.createGain(); master.gain.value = on ? .55 : 0; master.connect(ac.destination);
+  // iPhone（11/30 矢貫「音が聞こえなかった」）：①音の出口を「再生」にして消音スイッチでも鳴るように（navigator.audioSession・Safari 17〜）
+  //   ②古い iOS には、無音の <audio> を指で触れた時に流しておく（同じ効き目）③触れるたび（touchend・click も）に resume ④音量を上げる
+  let tag = null;
+  const silentTag = () => { if (tag) return; try {
+      const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+      tag = new Audio(URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}))); tag.loop = true; tag.setAttribute('playsinline', ''); tag.volume = .01; tag.play().catch(() => {});
+    } catch (e) {} };
+  const init = () => { try {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    silentTag();
+    if (ac) { if (ac.state !== 'running') ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = new AC(); master = ac.createGain(); master.gain.value = on ? .9 : 0; master.connect(ac.destination);
+    const sb = ac.createBufferSource(); sb.buffer = ac.createBuffer(1, 1, 22050); sb.connect(ac.destination); sb.start(0);   // 最初のひと鳴らし（iOS の目覚まし）
+    if (ac.state !== 'running') ac.resume();
     nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // エンジン（低いうなり）とタイヤの軋み（ずっと鳴らして、大きさだけ変える）
-    const o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 40; lp.type = 'lowpass'; lp.frequency.value = 420; g.gain.value = 0;
+    const o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 90; lp.type = 'lowpass'; lp.frequency.value = 1300; g.gain.value = 0;   // 電話のスピーカーでも聞こえる高さ
     o.connect(lp); lp.connect(g); g.connect(master); o.start(); eng = {o, g, lp};
     const n = ac.createBufferSource(), bq = ac.createBiquadFilter(), g2 = ac.createGain(); n.buffer = nb; n.loop = true; bq.type = 'bandpass'; bq.frequency.value = 2300; bq.Q.value = 9; g2.gain.value = 0;
     n.connect(bq); bq.connect(g2); g2.connect(master); n.start(); sq = {g: g2};
@@ -475,8 +497,8 @@ const SFX = (() => {
   const notes = (list, o = {}) => list.forEach(([fr, at, d]) => tone(fr, d || .14, Object.assign({}, o, {at})));
   const P = {
     start() { notes([[523, 0], [784, .08]], {vol: .05}); tone(70, .5, {type: 'sawtooth', to: 140, vol: .06}); },        // エンジンをかける
-    hit() { tone(90, .25, {type: 'sine', to: 45, vol: .3}); noise(.25, {f: 700, to: 200, vol: .22}); },                 // どすん
-    shove() { tone(70, .35, {type: 'sine', to: 40, vol: .32}); noise(.4, {f: 1200, to: 300, q: .7, vol: .25}); noise(.15, {f: 4000, vol: .08, at: .05}); },
+    hit() { tone(220, .25, {type: 'square', to: 90, vol: .12}); noise(.3, {f: 900, to: 300, vol: .3}); },                 // どすん
+    shove() { tone(200, .35, {type: 'square', to: 80, vol: .12}); noise(.4, {f: 1200, to: 300, q: .7, vol: .25}); noise(.15, {f: 4000, vol: .08, at: .05}); },
     tell() { tone(988, .07, {type: 'square', vol: .035}); },                                                            // 幅寄せの前触れ
     counter() { noise(.2, {f: 900, to: 300, vol: .2}); notes([[784, .05], [1047, .15], [1319, .25, .2]], {vol: .06}); },   // 当て返した
     dodge() { notes([[659, 0, .08], [880, .08, .14]], {vol: .05}); noise(.25, {f: 2500, to: 600, q: 1.5, vol: .06}); },
@@ -486,27 +508,46 @@ const SFX = (() => {
     over() { notes([[440, 0], [349, .12], [262, .26, .35]], {vol: .05, type: 'triangle'}); },
     end() { tone(60, .8, {type: 'sawtooth', to: 30, vol: .05}); notes([[392, .4, .2], [523, .6, .2], [659, .8, .2], [784, 1.0, .5]], {vol: .055}); },
     mys() { [0, 1, 2].forEach(i => tone(880 * Math.pow(1.5, i), 1.6, {type: 'sine', vol: .022, at: i * .25, att: .4})); },
-    gull() { notes([[1650, 0, .08], [1400, .1, .12]], {type: 'sine', vol: .018}); },
+    gull() { tone(1900, .5, {type: 'sine', to: 1500, vol: .035, att: .05}); [0, 1, 2, 3, 4].forEach(i => tone(1500 - i * 40, .07, {type: 'sine', to: 1250, vol: .025, at: .55 + i * .09})); },   // ピーヒョロロ
   };
   return {
     init, play(k) { if (!ac || !on || !P[k]) return; try { P[k](); } catch (e) {} },
     get on() { return on; },
-    toggle() { on = !on; try { localStorage.setItem('umiSfx', on ? '1' : '0'); } catch (e) {} init(); if (master) master.gain.setTargetAtTime(on ? .55 : 0, ac.currentTime, .05); return on; },
+    toggle() { on = !on; try { localStorage.setItem('umiSfx', on ? '1' : '0'); } catch (e) {} init(); if (master) master.gain.setTargetAtTime(on ? .9 : 0, ac.currentTime, .05); return on; },
     drive(v, squeal, run) {   // 毎こま：エンジンの音の高さと大きさ、タイヤの軋み
       if (!ac || !eng) return; const t = ac.currentTime;
-      eng.o.frequency.setTargetAtTime(36 + v * 3.4, t, .08); eng.g.gain.setTargetAtTime(run ? .035 + v * .0018 : 0, t, .1);
+      eng.o.frequency.setTargetAtTime(85 + v * 8, t, .08); eng.g.gain.setTargetAtTime(run ? .05 + v * .0025 : 0, t, .1);
       sq.g.gain.setTargetAtTime(run ? squeal * .05 : 0, t, .05);
     },
   };
 })();
-// ── 生きた背景：かもめ（平らな三角の羽を羽ばたかせて、車のまわりの海の上を回る）──
-const GULLS = [];
-for (let k = 0; k < 6; k++) {
-  const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({color: COL.kinari, side: THREE.DoubleSide, fog: true});
-  const wing = (sd) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.25, 0, 0, .3, sd * 1.1, 0, 0], 3)); const m = new THREE.Mesh(geo, mat); g.add(m); return m; };
-  g.userData = {l: wing(-1), r: wing(1), ph: Math.random() * 6, rad: 16 + Math.random() * 22, h: 7 + Math.random() * 9, sp: (.15 + Math.random() * .15) * (k % 2 ? 1 : -1)};
-  g.add(new THREE.Mesh(new THREE.BoxGeometry(.18, .18, .7), mat)); g.scale.setScalar(2.6); scene.add(g); GULLS.push(g);
+['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => SFX.init(), {passive: true}));
+// ── 生きた背景：トンビ（11/30 矢貫「鳩のように見えるのでトンビに。もっと上空を滑空。大橋では欄干や街灯によく止まっている」）──
+//   空：高い所（海面から 55〜110m）を、大きな輪（半径 70〜140m）を描いてゆっくり滑空（羽ばたきはまれ）
+//   大橋：街灯の上と欄干に止まっていて、車が近づくと飛び立つ
+function kite(perched) {
+  const g = new THREE.Group(), b = new B(), C1 = COL.koge, C2 = 0x6e4c34;
+  if (perched) {   // 止まっている：たたんだ羽の胴と頭・くちばし
+    b.box(0, 0, 0, .34, .62, .42, 0, C1); b.box(0, .62, -.06, .24, .22, .24, 0, C2); b.box(0, .66, -.22, .06, .06, .1, 0, COL.kin); b.box(0, -.05, .26, .16, .08, .4, 0, C1);
+    g.add(b.mesh()); g.scale.setScalar(1.25); return g;
+  }
+  b.box(0, 0, 0, .26, .2, .9, 0, C1); b.box(0, .04, -.5, .18, .16, .22, 0, C2);
+  b.tri([-.1, 0, .35], [.1, 0, .35], [0, 0, .95], C1); b.tri([-.25, 0, .95], [0, 0, .7], [.25, 0, .95], C1);   // 尾（浅い切れこみ）
+  g.add(b.mesh());
+  const wing = (sd) => { const w = new B(); w.quad([0, 0, -.25], [sd * 1.7, .12, -.1], [sd * 1.7, .12, .25], [0, 0, .3], C1);
+    w.tri([sd * 1.7, .12, -.1], [sd * 2.1, .14, .05], [sd * 1.7, .12, .25], C2); w.tri([sd * 1.2, .09, -.14], [sd * 1.45, .1, -.14], [sd * 1.35, .1, .05], COL.kami);   // 羽の先と白い斑
+    const m = w.mesh(); g.add(m); return m; };
+  g.userData.l = wing(-1); g.userData.r = wing(1); g.scale.setScalar(1.5); return g;
 }
+const GULLS = [];   // 空を滑空するトンビ
+for (let k = 0; k < 4; k++) { const g = kite(false); g.userData.ph = Math.random() * 6; g.userData.rad = 70 + Math.random() * 70; g.userData.h = 55 + Math.random() * 55;
+  g.userData.sp = (.06 + Math.random() * .05) * (k % 2 ? 1 : -1); g.userData.flap = 0; scene.add(g); GULLS.push(g); }
+const PERCH = [];   // 大橋に止まっているトンビ
+{ const picks = LAMPS.slice().sort(() => Math.random() - .5).slice(0, 7);
+  picks.forEach((L, k) => { const onRail = k % 3 === 2, at0 = onRail ? L.rail : L, g = kite(true), fly = kite(false);
+    g.position.set(at0.x, at0.y + (onRail ? .35 : .35), at0.z); g.rotation.y = L.ry + (Math.random() - .5) * 2; scene.add(g);
+    fly.visible = false; scene.add(fly); PERCH.push({g, fly, x: at0.x, y: at0.y + .5, z: at0.z, st: 'sit', t: 0, dx: 0, dz: 0}); }); }
+const KCENTER = new THREE.Vector3();
 // ── まれな不思議：海から光る球が昇る（本文の「直径十メートルの球体」。大橋の上で、5回に1回ほど）──
 const ORB = new THREE.Group();
 ORB.add(new THREE.Mesh(new THREE.IcosahedronGeometry(7, 1), new THREE.MeshBasicMaterial({color: 0xe6fbff, fog: false})));
@@ -577,46 +618,55 @@ function say(m) { msg = m; msgT = 1.6; }
 function go() { SFX.init(); SFX.play('start'); S.mode = 'drive'; $('start').style.display = 'none'; setTimeout(() => $('hint').style.display = 'none', 6000); caption(CAP[LEGS[S.leg][2]] || []); }
 function startLeg(k, fresh) {
   S.leg = k; S.s = LEGS[k][0]; S.v = fresh ? 0 : Math.max(S.v, 8); const hw = HW(at(S.s).i); S.lat = S.latT = -hw / 2;
-  if (fresh) { Object.assign(sed, {st: 'wait', gap: 40, wait: 2, n: 0, safe: 0}); oshi = 0; }
-  else Object.assign(sed, {st: sed.st === 'wait' ? 'wait' : 'follow', gap: Math.max(22, Math.min(sed.gap, 30)), n: 0, safe: 3});
+  if (fresh) { Object.assign(sed, {st: 'wait', gap: 40, wait: 2, n: 0, safe: 0, rv: 0, lat: -hw / 2}); oshi = 0; }
+  else Object.assign(sed, {st: sed.st === 'wait' ? 'wait' : 'follow', gap: Math.max(22, Math.min(sed.gap, 30)), n: 0, safe: 3, rv: 0, lat: -hw / 2});
   TRUCKS.forEach(t => t.hitT = 0); S.camInit = 0;
 }
 function restart(fromStart) { $('over').style.display = 'none'; S.catches++; startLeg(fromStart ? 0 : S.leg, true); S.mode = 'drive'; caption([fromStart ? 'もう一度、商店街から。' : 'もう一度、ここから。']); }
-$('again1').onclick = () => restart(false); $('again0').onclick = () => restart(true); $('again2').onclick = () => { $('endp').style.display = 'none'; vbtn.style.display = ''; MEN.forEach(m => m.visible = false); TWO.forEach(m => m.visible = false); Object.keys(ST).forEach(k => ST[k] = 0); S.time = 0; S.catches = -1; restart(true); setView(S.view); };
+$('again1').onclick = () => restart(false); $('again0').onclick = () => restart(true); $('again2').onclick = () => { PERCH.forEach(k => { k.st = 'sit'; k.g.visible = true; k.fly.visible = false; }); $('endp').style.display = 'none'; vbtn.style.display = ''; MEN.forEach(m => m.visible = false); TWO.forEach(m => m.visible = false); Object.keys(ST).forEach(k => ST[k] = 0); S.time = 0; S.catches = -1; restart(true); setView(S.view); };
 const placeEl = $('place'), infoEl = $('info'), fpsEl = $('fps');
 function nameAt(i) { let z = C.names[0][1]; for (const [k, t] of C.names) if (i >= k) z = t; return z; }
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
 let slowSec = 0, last = performance.now(), fr = 0, facc = 0, fpsShown = 0, frameMax = 0;
 
-function counter() { Object.assign(sed, {st: 'cool', t: 0, cool: 10, safe: 10}); sed.gap = Math.max(sed.gap, 6); S.shake = .35; say('押し返した！'); ST.counter++; SFX.play('counter'); }
+function counter() { Object.assign(sed, {st: 'cool', t: 0, cool: 10, safe: 10}); sed.rv = 3.5;   // 押し返すと、ぐっと下がる（車間は少しずつ開く）
+  S.shake = .35; say('押し返した！'); ST.counter++; SFX.play('counter'); }
+// セダンの動き（11/30 矢貫「動きが急すぎる。いきなり横についたり、幅寄せすると消えるように後方に戻る」）：
+//   車間は「こちらとの速さの差 rv（m/秒・＋で離れる）」で動かし、rv は 1秒に 2.5m/秒 までしか変えない。横の動きも 1秒に 1.6m まで
+const toward = (v, t, d) => v + clamp(t - v, -d, d);
 function sedanStep(dt, zone, hw) {
-  sed.safe = Math.max(0, sed.safe - dt);
+  sed.safe = Math.max(0, sed.safe - dt); sed.rv = sed.rv || 0;
   const narrow = NARROW(zone), chase = sed.safe <= 0 && sed.n < 3;
-  if (sed.st === 'wait') { sed.gap += S.v * dt; sed.wait -= dt; if (sed.wait <= 0) sed.st = 'follow'; }
+  let rvT = 0, latT = S.lat;
+  if (sed.st === 'wait') { sed.rv = S.v; sed.wait -= dt; if (sed.wait <= 0) sed.st = 'follow'; }
   else if (sed.st === 'follow' || sed.st === 'cool') {
     // 追う速さ：こちらが遅い（壁・トラック）ほど詰めてくる
     const vs = Math.max(S.v, (VMAX[zone] || 14) * .92) + (narrow ? .5 : chase ? 1.6 : -.6);
-    sed.gap -= (vs - S.v) * dt; sed.gap = Math.min(sed.gap, 60);
-    sed.lat += (S.lat - sed.lat) * Math.min(1, dt * 1.5);
-    if (sed.st === 'cool') { sed.t += dt; sed.gap = Math.max(sed.gap, 14); if (sed.t > sed.cool) sed.st = 'follow'; }
-    if (narrow && sed.gap < 3) { oshi += .15; S.shake = .45; S.flash = .4; S.v *= .7; sed.gap = 11; say('うしろから追突された！'); ST.hit++; SFX.play('hit'); }
+    rvT = S.v - vs;
+    if (sed.st === 'cool') { sed.t += dt; rvT = sed.gap < 18 ? 2.5 : 0; if (sed.gap < 7) latT = sed.lat;   // 横にいるうちは車線を変えず、じわじわ下がる
+      if (sed.t > sed.cool && sed.gap > 8) sed.st = 'follow'; }
+    if (narrow && sed.gap < 3) { oshi += .15; S.shake = .45; S.flash = .4; S.v *= .7; sed.rv = 4; say('うしろから追突された！'); ST.hit++; SFX.play('hit'); }
     else if (!narrow && sed.st === 'follow' && sed.gap < 10 && chase) { Object.assign(sed, {st: 'along', t: 0, hit: false}); sed.n++; }
-    sed.gap = Math.max(sed.gap, 2.6);
   } else {   // 並ぶ → 前触れ → 押す
-    sed.t += dt; sed.gap += (-5.5 - sed.gap) * Math.min(1, dt * 2.5);
-    if (sed.st === 'along') { sed.lat += (Math.min(S.lat + 2.5, hw - .95) - sed.lat) * Math.min(1, dt * 3); if (sed.t > 2) { sed.st = 'tell'; sed.t = 0; sed.beep = 0; sed.tell = QUAY(at(S.s).i) || DECK(at(S.s).i) ? 1.2 : 1; } }
+    sed.t += dt; rvT = clamp((-5.5 - sed.gap) * .5, -2.2, 2.2);
+    if (sed.st === 'along') { latT = Math.min(S.lat + 2.6, hw - .95);   // 右の車線へ移ってから、じわじわ横へ並ぶ
+      if (sed.t > 2 && sed.gap < -3.5) { sed.st = 'tell'; sed.t = 0; sed.beep = 0; sed.tell = QUAY(at(S.s).i) || DECK(at(S.s).i) ? 1.2 : 1; } }
     else if (sed.st === 'tell') { sed.beep -= dt; if (sed.beep <= 0) { sed.beep = .22; SFX.play('tell'); }
-      sed.lat += (Math.min(S.lat + 3.0, hw - .8) - sed.lat) * Math.min(1, dt * 4);
+      latT = Math.min(S.lat + 3.0, hw - .8);
       if (sed.t > sed.tell - .35 && S.steer > .45) return counter();
       if (sed.t > sed.tell) { sed.st = 'shove'; sed.t = 0; } }
     else {
       if (sed.t < .15 && S.steer > .45) return counter();
-      sed.lat -= dt * 6.5;
+      sed.lat -= dt * 6.5; latT = sed.lat;
       const touch = Math.abs(sed.lat - S.lat) < 2.05;
-      if (touch) { if (!sed.hit) { sed.hit = true; oshi += .2; S.shake = .5; S.flash = .25; say('幅寄せ！'); ST.hit++; SFX.play('shove'); } S.lat -= dt * 3; S.latT = Math.min(S.latT, S.lat); S.v = Math.max(0, S.v - 6 * dt); sed.lat = S.lat + 2.05; }
-      if (sed.t > .4) { if (!sed.hit) { say('かわした！'); ST.dodge++; SFX.play('dodge'); } Object.assign(sed, {st: 'cool', t: 0, cool: rnd(6, 8)}); sed.gap = 6; }
+      if (touch) { if (!sed.hit) { sed.hit = true; oshi += .2; S.shake = .5; S.flash = .25; say('幅寄せ！'); ST.hit++; SFX.play('shove'); } S.lat -= dt * 3; S.latT = Math.min(S.latT, S.lat); S.v = Math.max(0, S.v - 6 * dt); sed.lat = S.lat + 2.05; latT = sed.lat; }
+      if (sed.t > .4) { if (!sed.hit) { say('かわした！'); ST.dodge++; SFX.play('dodge'); } Object.assign(sed, {st: 'cool', t: 0, cool: rnd(6, 8)}); }
     }
   }
+  if (sed.st !== 'wait') { sed.rv = toward(sed.rv, rvT, 2.5 * dt); sed.gap += sed.rv * dt; }
+  else sed.gap += S.v * dt;
+  sed.gap = Math.min(sed.gap, 60); if (sed.st === 'follow' && sed.gap < 2.6) { sed.gap = 2.6; sed.rv = Math.max(sed.rv, 0); }   // うしろから突き抜けない
+  if (sed.st !== 'shove') sed.lat = toward(sed.lat, latT, (sed.st === 'tell' ? 2.4 : 1.6) * dt);
   // 押し込まれゲージ
   const wallL = S.lat <= -hw + 1.2, near = !['follow', 'wait'].includes(sed.st) || sed.gap < 15, touching = sed.st === 'shove' && sed.hit;
   if (touching && wallL) oshi += .35 * dt; else if (near && (wallL || S.v < 6)) oshi += .15 * dt; else oshi -= .25 * dt;
@@ -644,10 +694,21 @@ S.time = 0;
 function life(dt, p) {
   const t = performance.now() / 1000;
   for (const m of BOATS) { const ph = m.userData.ph; m.position.y = Math.sin(t * 1.3 + ph) * .25; m.rotation.z = Math.sin(t * 1.1 + ph) * .05; m.rotation.x = Math.sin(t * .9 + ph * 2) * .03; }
+  KCENTER.lerp(tmp2.set(car.position.x, 0, car.position.z), Math.min(1, dt * .15));   // 輪の中心は、車のあとをゆっくり追う
   for (const g of GULLS) { const u = g.userData, a = t * u.sp + u.ph;
-    g.position.set(car.position.x + Math.cos(a) * u.rad, Math.max(car.position.y, 0) + u.h + Math.sin(t * .7 + u.ph) * 2, car.position.z + Math.sin(a) * u.rad);
-    g.rotation.y = -a + (u.sp > 0 ? 0 : Math.PI); const f = Math.sin(t * 7 + u.ph) * .5; u.l.rotation.z = f; u.r.rotation.z = -f; }
-  if (Math.random() < dt * .04 && S.mode === 'drive') SFX.play('gull');
+    g.position.set(KCENTER.x + Math.cos(a) * u.rad, u.h + Math.sin(t * .23 + u.ph) * 4, KCENTER.z + Math.sin(a) * u.rad);
+    g.rotation.order = 'YXZ'; g.rotation.y = -a + (u.sp > 0 ? Math.PI : 0); g.rotation.z = u.sp > 0 ? -.28 : .28;   // 輪の内側へ傾けて滑空
+    u.flap = Math.max(0, u.flap - dt); if (Math.random() < dt * .03) u.flap = 1.2;
+    const f = u.flap > 0 ? Math.sin(t * 9) * .35 : .06; u.l.rotation.z = f; u.r.rotation.z = -f; }
+  for (const k of PERCH) {
+    if (k.st === 'sit' && Math.hypot(car.position.x - k.x, car.position.z - k.z) < 30 && S.mode === 'drive') {   // 近づくと飛び立つ
+      k.st = 'fly'; k.t = 0; k.g.visible = false; k.fly.visible = true; const a = Math.random() * 6.28; k.dx = Math.cos(a); k.dz = Math.sin(a); if (Math.random() < .5) SFX.play('gull'); }
+    if (k.st === 'fly') { k.t += dt; const f = k.fly;
+      f.position.set(k.x + k.dx * k.t * 9, k.y + k.t * k.t * 1.6 + k.t * 3, k.z + k.dz * k.t * 9); f.rotation.y = Math.atan2(-k.dx, -k.dz) + Math.PI;
+      const fl = Math.sin(t * 10) * (k.t < 3 ? .5 : .15); f.userData.l.rotation.z = fl; f.userData.r.rotation.z = -fl;
+      if (k.t > 12) { k.st = 'gone'; f.visible = false; } }
+  }
+  if (Math.random() < dt * .02 && S.mode === 'drive') SFX.play('gull');
   // 光る球：大橋の上にいるとき、海から昇って水平線のほうへ
   if (orb.st === 'wait' && S.mode === 'drive' && DECK(p.i) && RS[p.i] - RS[IB0] > 120) {
     const side = Math.random() < .5 ? -1 : 1; orb.x = p.x + p.fx * 330 - p.fz * side * 45; orb.z = p.z + p.fz * 330 + p.fx * side * 45; orb.dx = p.fx; orb.dz = p.fz;   // 行く手の海、少し横
