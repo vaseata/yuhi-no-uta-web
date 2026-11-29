@@ -4220,7 +4220,7 @@ function makeCycle(){
   const el = $('#jiten'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), sh = $('#cyc'), yt = $('#yt'), yh = $('#yh');
   const DPR = Math.min(2, devicePixelRatio || 1), rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let W = 1, H = 1, vh = 1, hz = 1, F = 1, raf = 0, last = 0, t = 0, mode = 'idle';
-  const fit = () => { const r = el.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; };
+  const fit = () => { W = el.clientWidth || 1; H = el.clientHeight || 1; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); };
   const sheet = on => { sh.classList.toggle('on', on); $('#box').style.visibility = on ? 'hidden' : ''; };
   // ── 実際の道（11/30 矢貫「ベントレー同様、リアルな道をサイクリングしたい」）──
   //   道：OSRM（OpenStreetMap の道路・自転車）で 城ヶ島 → 城ヶ島大橋 → 大橋のたもとの交差点 → 県道（上宮田金田三崎港線）を東へ → 宮川湾の上 → 宮川公園（実際 3.3km）。
@@ -4767,7 +4767,9 @@ function makeCycle(){
     ['画面の右をトントン＝こぐ（リズムよく）', '画面の左を押す＝ブレーキ', '6〜15m を保つ。離れすぎると、見失う', 'ふらついたら、典子を押して「前みれー」', '車と信号に気をつけて'].forEach((l, i) => ctx.fillText(l, W / 2, y + 94 + i * 21));
     ctx.restore(); chip(ctx, W / 2, y + ch - 22, 'はじめる', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
   }
-  const loop = now => { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; update(dt); draw(dt); raf = requestAnimationFrame(loop); };
+  const loop = now => { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    if (Math.abs(el.clientWidth - W) > .5 || Math.abs(el.clientHeight - H) > .5) fit();   // iPhone はバーの出入りで画面の高さが変わるのに resize が来ないことがあり、絵が縦につぶれた（11/30）
+    update(dt); draw(dt); raf = requestAnimationFrame(loop); };
   const wait = test => new Promise(res => { const iv = setInterval(() => { if (test()){ clearInterval(iv); res(); } }, 100); });
   if (new URLSearchParams(location.search).has('dbg')) window.__cyc = {me, nori, st, SIG, noriBox, PARK, SG, get cars(){ return cars; }, get mode(){ return mode; }, set mode(v){ mode = v; },
     sim(sec){ for (let i = 0; i < sec * 60; i++){ update(1 / 60); if (i % 6 === 0) draw(0); } }, warp(z){ me.z = z; nori.z = z + 11; draw(0); }, draw(){ draw(0); }};
