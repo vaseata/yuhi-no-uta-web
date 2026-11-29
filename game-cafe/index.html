@@ -4343,6 +4343,7 @@ function makeCycle(){
     me.v += imp; me.phT += Math.PI; me.taps.push(t); SFX.play('pedal'); if (!st.started) nori.pt = 6; st.started = true;
   }
   function say(m, s = 1.6){ st.msg = m; st.msgT = s; }
+  function sigSay(m){ if (Math.abs(SIG.find(g => g.s > me.z - 3)?.s - me.z) > 95) return; st.sigMsg = m; st.sigT = 1.8; SFX.play('warn'); }
   function shout(){
     st.say = 1.8; st.shouts++; SFX.play('shout');
     const d = nori.z - me.z;
@@ -4456,7 +4457,7 @@ function makeCycle(){
 
   // ── 動き ──
   function update(dt){
-    t += dt; st.msgT -= dt; st.say -= dt; st.placeT -= dt; st.lookT -= dt; st.goodT -= dt; st.fujiT -= dt;
+    t += dt; st.msgT -= dt; st.say -= dt; st.placeT -= dt; st.sigT = (st.sigT || 0) - dt; st.lookT -= dt; st.goodT -= dt; st.fujiT -= dt;
     BIRDS.forEach(b => { b.az += b.w * dt; b.ph += dt * (b.gull ? 7 : 1.4); });
     if (st.card){ st.card.t += dt; return; }
     if (mode === 'arriving'){ // 公園の入口の前で、右（入口）を向いて止まる。典子は門の内で止まって振り返らずに待つ
@@ -4481,16 +4482,17 @@ function makeCycle(){
     let vt = clamp(7.6 - gN * 20 + day.w * 2.5, 4, 9.5);
     // 11/30 矢貫「うつむく頻度が多すぎ」「うつむくと速度が落ちて、路肩やセンターラインにふらふら」：
     //   ふだんは前を見てまっすぐ（8〜14秒）。ときどきスマホを見る（5〜8秒）。見ているあいだは遅くなり（7割ほど）、路肩かセンターラインのほうへ寄っていく
-    nori.pt -= dt;
+    // 11/30 矢貫「ちょうどいい距離にいる時は、うつむく確率は下がる。遠く離れると上がる」：前を見ている時間の減り方を、間で変える
+    { const dd = nori.z - me.z; nori.pt -= dt * (nori.phone ? 1 : dd >= 6 && dd <= 15 ? .5 : dd > 22 ? 1.9 : 1); }
     if (nori.phone){ nori.wob += (Math.random() - .5) * dt * 1.6; nori.wob *= Math.pow(.6, dt);
       nori.x = clamp(nori.x + (nori.drift * .16 + nori.wob) * dt * 1.6, -1.05, 1.05); vt = vt * .72 + Math.sin(t * 1.3) * .5;
       if (nori.pt <= 0){ nori.phone = false; nori.pt = rnd(8, 14); } }
     else { nori.x += (0 - nori.x) * dt * 1.6; if (nori.pt <= 0 && st.started){ nori.phone = true; nori.pt = rnd(5, 8); nori.drift = Math.random() < .5 ? -1 : 1; nori.wob = 0; } }
     // 信号：黄 → 赤で、典子は止まる線の手前で止まる。青になっても、スマホを見ていると気づかない
     SIG.forEach(sg => {
-      if (sg.sch && !sg.done && sg.st === 'g' && me.z > sg.s - 62){ sg.st = 'y'; sg.T = 3; }
+      if (sg.sch && !sg.done && sg.st === 'g' && me.z > sg.s - 62){ sg.st = 'y'; sg.T = 3; sigSay('信号が黄色になった'); }
       if (sg.st === 'r' && !sg.ext && nori.v < .4 && Math.abs(sg.s - 1.2 - nori.z) < 2.5){ sg.ext = true; sg.T = Math.max(sg.T, 7.5); }   // 典子が止まってから、少なくとも7秒半は赤
-      if (sg.st !== 'g'){ sg.T -= dt; if (sg.T <= 0){ if (sg.st === 'y'){ sg.st = 'r'; sg.T = 9.5; } else { sg.st = 'g'; sg.done = true; sg.go = t + (nori.phone ? 3.2 : .5); } } }
+      if (sg.st !== 'g'){ sg.T -= dt; if (sg.T <= 0){ if (sg.st === 'y'){ sg.st = 'r'; sg.T = 9.5; sigSay('赤信号。止まる'); } else { sg.st = 'g'; sg.done = true; sigSay('青になった！'); sg.go = t + (nori.phone ? 3.2 : .5); } } }
       const dn = sg.s - 1.2 - nori.z;
       // 黄で止まれる所にいれば止まる（止まれないほど近ければ通る）。赤では必ず止まる線の手前で止まる（11/30 前は勢いで通り過ぎていた）
       if (sg.st === 'g') sg.hold = false;
@@ -4521,7 +4523,7 @@ function makeCycle(){
     // 場所の名前
     const k = me.z / END;
     while (st.pi + 1 < PLACES.length && k >= PLACES[st.pi + 1][0]){ st.pi++; st.place = PLACES[st.pi][1]; st.placeT = 2.4; SFX.play('place');
-      const B = BOOK[st.place]; if (B && typeof rpgSay === 'function') rpgSay(B); }
+      const B = BOOK[st.place]; if (B && typeof rpgSay === 'function') rpgSay(Object.assign({bottom:true}, B)); }   /* 上の信号・数の札を隠さないよう、下寄りに */
     if (me.z >= END - 2 || (nori.z > END - 3 && me.z > END - 16)){ yh.textContent = '宮川公園の入口に着いた。'; mode = 'arriving'; st.arrT = 3.6; st.yaw = st.yaw || 0; SFX.play('arrive'); }
   }
   // 車：うしろから追い抜く車（同じ車線）と、すれ違う車（対向車線）。赤信号では止まる
@@ -4937,9 +4939,13 @@ function makeCycle(){
       ctx.fillStyle = `rgba(237,109,70,${a})`; ctx.fillRect(W / 2 + 4, 76, W / 2 - 8, vh - 190); ctx.fillStyle = `rgba(239,232,218,${a * .8})`; ctx.fillRect(4, 76, W / 2 - 8, vh - 190);
       ctx.save(); ctx.font = '15px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; [['rgba(14,13,12,.6)', 1.5], ['#efe8da', 0]].forEach(([cl, o]) => { ctx.fillStyle = cl; ctx.fillText('ここをトントン', W * .75 + o, vh * .5 + o); ctx.fillText('ここを押す', W * .25 + o, vh * .5 + o); }); ctx.restore(); }
     if (st.run >= 9){ ctx.save(); ctx.font = '12px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,232,218,.75)'; const yy = vh - 152;
-      ctx.fillText(me.brake ? '◀ ブレーキ中' : '◀ 押す＝ブレーキ', W * .2, yy); ctx.fillText('トントン＝こぐ ▶', W * .8, yy); ctx.restore(); }
+      if (!SIG.some(g => g.st !== 'g' && g.s > me.z - 1 && g.s - me.z < 45)) ctx.fillText(me.brake ? '◀ ブレーキ中' : '◀ 押す＝ブレーキ', W * .2, yy); if (!(t - me.lastTap > 2.5 && me.v < 2)) ctx.fillText('トントン＝こぐ ▶', W * .8, yy); ctx.restore(); }
+    { const g = SIG.find(q => q.s > me.z - 2 && q.s - me.z < 95); if (g){ ctx.save(); ctx.fillStyle = 'rgba(14,13,12,.6)'; ctx.beginPath(); ctx.roundRect(10, 74, 112, 26, 13); ctx.fill();
+        [['g', '#4fb3a0'], ['y', '#f2c94a'], ['r', '#ED6D46']].forEach(([k, c], i) => { ctx.fillStyle = g.st === k ? c : '#3a3f44'; ctx.beginPath(); ctx.arc(26 + i * 16, 87, 6, 0, 7); ctx.fill(); });
+        ctx.font = '12px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#efe8da'; ctx.fillText(`信号 ${Math.max(0, Math.round(g.s - me.z))}m`, 66, 91); ctx.restore(); } }
+    if (st.sigT > 0) chip(ctx, W / 2, 120, st.sigMsg, {dpr:DPR, w:W, col:st.sigMsg.startsWith('青') ? '#4fb3a0' : PAL.shu, pulse:true});
     if (st.lookT > 0 && noriBox.ok) chip(ctx, noriBox.x + noriBox.w / 2, noriBox.y - 22, '前を向いた！', {dpr:DPR, w:W, col:PAL.kin});
-    if (st.goodT > 0) chip(ctx, W * .36, 88, st.goodTxt, {dpr:DPR, w:W, col:PAL.kin});
+    if (st.goodT > 0) chip(ctx, W * .36, 154, st.goodTxt, {dpr:DPR, w:W, col:PAL.kin});
     if (st.fujiT > 0) chip(ctx, W / 2, hz - 40, '富士山が見えた！', {dpr:DPR, w:W, col:PAL.kin, pulse:true});
     if (END - me.z < 70 && END - me.z > 8 && st.placeT <= 0) chip(ctx, W / 2, 62, `宮川公園（風車の下）まで ${Math.round(END - me.z)}m`, {dpr:DPR, w:W, col:PAL.kin});
     if (st.placeT > 0) chip(ctx, W / 2, 62, st.place, {dpr:DPR, w:W, col:PAL.kin});
