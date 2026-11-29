@@ -1756,8 +1756,8 @@ function makeUmi(){
   // 掛かったイカの手ごわさ。band＝ちょうどよい張り（竿のしなり）、pull＝イカが引いたときの張りの跳ね、every＝引く間隔、speed＝寄ってくる速さ
   // 11/29 矢貫「釣れるまでが短すぎて、調節する楽しさが味わえない」→ 寄る速さを3分の1に、引くたびに少し沖へ戻される（back）。ふつう約8〜10秒・大物約15秒
   // 11/29 実際のエギングは、掛けてから取り込みまでふつう数十秒、大物は1分を超えることもある（目安・未確認）。ゲームでは縮めて、うまくやってふつう約14秒・大物約25秒
-  const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:19, back:12}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:13, back:12},
-    gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:26, back:6}};   // 外道は小さいので、イカの半分ほどで上がる
+  const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:34, back:14}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:26, back:14},
+    gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:45, back:8}};   // 外道は小さいので、イカの半分ほどで上がる
   let squids = [], inks = [], splash = [];
   // 外道（イカ以外に掛かる物）。11/29 矢貫「ほかに釣れてしまう物も入れて」→ 夜のエギングでよく掛かる魚と、海藻・ゴミを足した
   // 11/29 調べ：堤防でよく掛かるのはフグ・エソ・ネンブツダイなど（シマノ）。タコも同じ場所で餌木に乗る（シマノ）。夜はゴンズイ（毒）・ダツ（明かりに向かって飛ぶ）に注意（ツリハック）。
@@ -1772,7 +1772,7 @@ function makeUmi(){
   // 調べ：大潮は潮がよく動き活性が上がりやすい・小潮は流れが無く活性が落ちる（ツリハック）。活性が高いと中層でも乗り、低いと底（ツリハック・All About）。
   // 雨のあとは濁る。月夜・闇夜で海中の明るさが変わる（All About）。月夜と闇夜でタナが変わる根拠は見つからず、ここはゲームの決まり
   const SEA = {
-    tide:{'大潮':{act:1.25, drift:22, stop:true}, '中潮':{act:1, drift:12, stop:true}, '小潮':{act:.7, drift:4, stop:false}},
+    tide:{'大潮':{act:1.25, drift:13, stop:true}, '中潮':{act:1, drift:7, stop:true}, '小潮':{act:.7, drift:2, stop:false}},
     sky:{'月夜':{see:1.25}, '闇夜':{see:.95}, '雨のあと':{see:.7, murky:true}},
     wind:{'風なし':{cast:1}, '向かい風':{cast:.78}}};
   let sea = {tide:'中潮', sky:'月夜', wind:'風なし', tana:'底'};
@@ -1782,10 +1782,10 @@ function makeUmi(){
   // 潮止まり：大潮・中潮の夜は、はじめて40〜60秒ごろに約25秒、潮が止まって食いが落ちる
   const tideStop = () => SEA.tide[sea.tide].stop && f.stopAt && (t - f.t0) > f.stopAt && (t - f.t0) < f.stopAt + 25;
   const act = () => SEA.tide[sea.tide].act * (tideStop() ? .35 : 1);
-  const tanaY = g => sea.tana === '中層' ? [g.sy + (g.fy - g.sy) * .3, g.fy - 20] : [g.sy + (g.fy - g.sy) * .68, g.fy - 14];
+  const tanaY = g => sea.tana === '中層' ? [g.sy + (g.fy - g.sy) * .42, g.fy - 20] : [g.sy + (g.fy - g.sy) * .68, g.fy - 14]; /* 表層（上から4割）にはいない */
   const spawn = (n, near) => { const g = G(), ty = tanaY(g); for (let i = 0; i < n; i++){
-    const x = near != null ? near + rnd(-80, 80) : rnd(g.px + 80, g.far), y = rnd(ty[0], ty[1]);
-    squids.push({x, y, a:Math.random() < .5 ? 0 : Math.PI, want:0, bite:0, gone:0, s:rnd(.8, 1.2), kind:'ika'}); } };
+    const x = near != null ? near + rnd(-70, 70) : rnd(g.px + 80, g.far), y = near != null ? rnd(g.fy - 55, g.fy - 12) : rnd(ty[0], ty[1]); /* 光に集まるイカは海底の近く */
+    squids.push({x, y, a:Math.random() < .5 ? 0 : Math.PI, want:0, bite:0, gone:0, s:rnd(.8, 1.2), kind:'ika', home:near}); } };   // home：光に集まったイカは光のまわりにとどまる
   // 大物のアオリイカ（本文「１キロはあろうかという大物」）。ときどき、ひとつだけ泳いでくる
   const spawnBig = () => { const g = G(); squids.push({x:W + 40, y:rnd(g.sy + 70, g.fy - 40), a:Math.PI, want:0, bite:0, gone:0, s:2.1, kind:'big'}); };
 
@@ -1827,7 +1827,8 @@ function makeUmi(){
     const bx = g.px * .55, by = g.sy - 26;
     // 仲間たち（本文「仲間たち数人で…並んで」）は暗い影のまま後ろに
     ctx.fillStyle = '#0d0f12';
-    if (night === 'jogashima') [[-g.px * .35, .9], [-g.px * .15, 1.05]].forEach(([dx, s]) => { ctx.fillRect(bx + dx - 5, by - 30 * s, 10, 30 * s); ctx.beginPath(); ctx.arc(bx + dx, by - 37 * s, 6 * s, 0, 7); ctx.fill(); });
+    // 11/29 矢貫「誰もいない海岸なので、僕以外の人影は消して」→ 仲間の影は描かない（戻すときは false を外す）
+    if (false && night === 'jogashima') [[-g.px * .35, .9], [-g.px * .15, 1.05]].forEach(([dx, s]) => { ctx.fillRect(bx + dx - 5, by - 30 * s, 10, 30 * s); ctx.beginPath(); ctx.arc(bx + dx, by - 37 * s, 6 * s, 0, 7); ctx.fill(); });
     // 僕（11/29 矢貫「棒人形ではなく、もう少しデザインして」）。追浜の車のように平らで角の丸い形・太い線なし・点の目。
     // 夜釣りの身なり：つばの帽子にヘッドライト、朱のライフジャケット、長靴。足もとにクーラー。海（右）を向いて竿を両手で
     const fight = f.st === 'fight', lean = fight ? -3 : (f.pose || 0) * 4;   // 掛けているあいだは少しのけぞる
@@ -1907,7 +1908,13 @@ function makeUmi(){
       ctx.beginPath(); ctx.moveTo(-19, 0); ctx.lineTo(-25, -4); ctx.lineTo(-25, 4); ctx.closePath(); ctx.fill(); }
     else if (name === 'メバル'){ ctx.fillStyle = '#6b6052'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-19, -6); ctx.lineTo(-19, 6); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(-4, -2, 3.2, 0, 7); ctx.fill(); }
-    else if (name === '海藻'){ ctx.strokeStyle = '#4f7a4a'; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let i = -1; i <= 1; i++){ ctx.beginPath(); ctx.moveTo(i * 5, 10); ctx.quadraticCurveTo(i * 5 + 8 * Math.sin(t * 3 + i), 0, i * 4, -12); ctx.stroke(); } ctx.restore(); return; }
+    else if (name === '海藻'){   // 11/29 矢貫「引っかかって、下へ糸のようになびく動きに」：餌木（原点）に引っかかり、細い葉が下へ垂れて、先ほど大きく揺れる
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 5; i++){ const len = 30 + i * 5, ph = t * 2.4 + i * 1.3;
+        ctx.strokeStyle = i % 2 ? '#5d8a52' : '#4f7a4a'; ctx.lineWidth = 2.4 - i * .25; ctx.beginPath(); ctx.moveTo(-3 + i * 1.5, 0);
+        for (let k = 1; k <= 6; k++){ const yy = len * k / 6, sway = Math.sin(ph + k * .7) * k * 1.3; ctx.lineTo(-3 + i * 1.5 + sway + k * .8, yy); }
+        ctx.stroke(); }
+      ctx.restore(); return; }
     else if (name === '長靴'){ ctx.fillStyle = '#2d5a3c'; ctx.beginPath(); ctx.roundRect(-6, -13, 9, 20, 2); ctx.fill(); ctx.beginPath(); ctx.roundRect(-6, 3, 18, 7, [1, 4, 3, 2]); ctx.fill(); ctx.restore(); return; }
     else {   // タコ（11/29 矢貫「直立のままなので、泳いでいる感じを」）：頭をふくらませては縮め、足は後ろへなびかせて波打つ。張り付いたら平たく広がる
       // 11/29 調べ：口は足の付け根。足のあいだの膜を広げて獲物を包み込み、口へ入れる（ダイワ・ナゾロジー）。
@@ -2030,7 +2037,7 @@ function makeUmi(){
     if (light.on && light.stage === 0 && (f.st === 'ready' || f.st === 'charge') && sh.classList.contains('play')){
       ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(242,201,74,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(light.x, g.sy + 4, 46, 12, 0, 0, 7); ctx.stroke(); ctx.restore();
       ctx.strokeStyle = 'rgba(242,201,74,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(light.x, g.sy + 16); ctx.lineTo(light.x, light.y - 8); ctx.stroke();
-      chip(ctx, light.x, g.sy - 34, 'ここを狙う', {dpr:DPR, w:W, col:PAL.kin}); }
+      chip(ctx, light.x, g.sy - 34, 'ここに投げて底へ', {dpr:DPR, w:W, col:PAL.kin}); }
     squids.forEach(q => { if (q !== f.hooked){ if (q.kind === 'big'){ ctx.save(); ctx.globalAlpha = .75; drawSquid(q); ctx.restore(); } else drawSquid(q); } });
     // 墨
     inks.forEach(k => { ctx.fillStyle = `rgba(5,6,8,${.6 * (1 - k.t)})`; ctx.beginPath(); ctx.arc(k.x, k.y, 8 + k.t * 26, 0, 7); ctx.fill(); });
@@ -2052,6 +2059,7 @@ function makeUmi(){
         // タコは餌木を足で抱えたまま、足のほう（口元）から岸へ引かれ、頭（胴）は後ろに。足の付け根の少し先に餌木が来るように置く
         const tako = f.gedo === 'タコ' && !air, tang = tako ? (f.stuck ? 0 : 1.3 + Math.sin(t * 3) * .12) : 0;
         if (tako && !f.stuck) drawGedo('タコ', f.lx + 13 * Math.sin(tang), f.ly - 13 * Math.cos(tang), tang);
+        else if (f.gedo === '海藻') drawGedo('海藻', f.lx + 4, f.ly + 2);   // 海藻は餌木から下へ垂れる
         else f.gedo ? drawGedo(f.gedo, air ? f.lx : f.lx + 16, air ? f.ly + 16 : f.ly + 2, tang) : drawSquid(f.hooked); }
       // 取り込み：僕が玉網を差し出し、すくって引き上げる（本文「玉網に収まり引き上げた」）
       if (f.st === 'land' && f.landNet){ const g = G(), hx = g.px * .55 + 8, hy = g.sy - 48, k = Math.min(1, f.landT / .45);
@@ -2149,7 +2157,7 @@ function makeUmi(){
     else if (f.st === 'fight'){
       // 11/29 本文どおり：「テンションを緩めてはいけない。竿のしなりで少しずつ獲物を引き寄せる」。
       // 糸の張りを緑に保つと寄ってくる。押すと張る・離すとゆるむ。イカが引く前に「引くぞ…」、引いたら張りが跳ねる
-      const air = f.ly < G().sy, x = air ? f.lx + 2 : f.lx + 22, y = air ? f.ly + 22 : f.ly, p = f.prm || PRM.ika, lo = p.band[0], hi = p.band[1];
+      const air = f.ly < G().sy, sw = f.gedo === '海藻', x = sw ? f.lx + 6 : air ? f.lx + 2 : f.lx + 22, y = sw ? f.ly + 16 : air ? f.ly + 22 : f.ly, p = f.prm || PRM.ika, lo = p.band[0], hi = p.band[1];
       const bh = 96, bxx = Math.min(W - 30, x + 36), byy = Math.max(vh * .36, Math.min(vh - bh - 30, y - bh / 2));
       ctx.fillStyle = 'rgba(14,13,12,.7)'; ctx.beginPath(); ctx.roundRect(bxx - 2, byy - 2, 18, bh + 4, 6); ctx.fill();
       ctx.fillStyle = PAL.shu; ctx.fillRect(bxx, byy, 14, bh * (1 - hi));                       // 張りすぎ（切れる）
@@ -2219,13 +2227,14 @@ function makeUmi(){
     squids.forEach(q => {
       if (q === f.hooked) return;
       const dx = f.lx - q.x, dy = f.ly - q.y, d = Math.hypot(dx, dy), inWater = f.st === 'sink' || f.st === 'bottom';
-      const nearLight = light.on && light.stage === 0 && Math.abs(f.lx - light.x) < 110;
-      if (inWater && f.jerk > 0 && d < (nearLight ? 260 : 170) * SEA.sky[sea.sky].see && q.gone <= 0 && Math.random() < (night === 'minato' ? .02 : .08) * act()) q.want = 1;
+      const nearLight = light.on && light.stage === 0 && Math.hypot(f.lx - light.x, f.ly - light.y) < 110;/* 11/29 本文「海底でチカッと光るもの…その周辺に」→ 光の近くまで沈めた時だけ（横だけでなく深さも） */
+      if (inWater && f.jerk > 0 && d < (nearLight ? 200 : 130) * SEA.sky[sea.sky].see && q.gone <= 0 && Math.random() < (night === 'minato' ? .02 : .08) * act()) q.want = 1;
       q.gone = Math.max(0, q.gone - dt);
       if (q.want && inWater){ const sp = 60; q.a = Math.atan2(dy, dx) + Math.PI; /* 腕を餌木に向けて寄る */ if (d > 12){ q.x += dx / d * sp * dt; q.y += dy / d * sp * dt; }
-        else if (f.jerk <= 0 && f.st !== 'atari'){ q.bite += dt * (f.st === 'bottom' ? .35 : 1) * act(); if (q.bite > (nearLight ? .2 : night === 'minato' ? 1.1 : .5)){ q.bite = 0; atari(q); } } }   // 11/29 調べ：沈んでいく（フォール中の）餌木に腕を伸ばして抱きつく。底でじっとしていると抱きにくい
+        else if (f.jerk <= 0 && f.st !== 'atari'){ q.bite += dt * (f.st === 'bottom' && !nearLight ? .35 : 1) * act(); /* 光のそばの底は別 */ if (q.bite > (nearLight ? .2 : night === 'minato' ? 1.1 : .5)){ q.bite = 0; atari(q); } } }   // 11/29 調べ：沈んでいく（フォール中の）餌木に腕を伸ばして抱きつく。底でじっとしていると抱きにくい
       else if (q.kind === 'big' && !q.want){ q.x += Math.cos(q.a) * 30 * dt; q.y += Math.sin(t * .5) * 8 * dt; if (q.x < g.px + 60) q.a = 0; if (q.x > W + 60){ squids.splice(squids.indexOf(q), 1); } }
-      else { q.want = 0; q.x += Math.cos(q.a) * 14 * dt; q.y += Math.sin(t * .7 + q.s * 9) * 6 * dt; if (q.x < g.px + 40) q.a = 0; if (q.x > W - 10) q.a = Math.PI; const ty = tanaY(g); q.y = clamp(q.y, ty[0], ty[1]); }
+      else { q.want = 0; q.x += Math.cos(q.a) * 14 * dt; q.y += Math.sin(t * .7 + q.s * 9) * 6 * dt; if (q.x < g.px + 40) q.a = 0; if (q.x > W - 10) q.a = Math.PI;
+        if (q.home != null && light.on){ if (q.x < light.x - 70) q.a = 0; if (q.x > light.x + 70) q.a = Math.PI; q.y += ((g.fy - 30) - q.y) * .5 * dt; } const ty = tanaY(g); q.y = clamp(q.y, ty[0], ty[1]); }
     });
     // 釣り
     if (f.st === 'charge'){ f.pow += f.powDir * dt * .9; if (f.pow > 1){ f.pow = 1; f.powDir = -1; } if (f.pow < 0){ f.pow = 0; f.powDir = 1; } }
@@ -2233,7 +2242,7 @@ function makeUmi(){
       if (f.ly >= g.sy){ f.ly = g.sy; f.st = 'sink'; f.vy = 0; for (let i = 0; i < 8; i++) splash.push({x:f.lx, y:g.sy, vx:rnd(-50, 50), vy:rnd(-160, -60), t:0}); setHint('しゃくって誘い、沈むあいだに抱かせる。'); } }
     if (f.st === 'sink' || f.st === 'bottom'){
       f.jerk = Math.max(0, f.jerk - dt);
-      if (f.jerk > 0){ f.ly -= 120 * dt; f.lx -= 18 * dt; } else if (f.st === 'sink'){ f.ly += 26 * dt; f.lx = Math.min(g.far, f.lx + SEA.tide[sea.tide].drift * (tideStop() ? .1 : 1) * dt); }   // 潮に流される
+      if (f.jerk > 0){ f.ly -= 120 * dt; f.lx -= 18 * dt; } else if (f.st === 'sink'){ f.ly += 85 * dt; f.lx = Math.min(g.far, f.lx + SEA.tide[sea.tide].drift * (tideStop() ? .1 : 1) * dt); }   // 潮に流される
       if (held.ib) f.holdT += dt;
       if (held.ix || (held.ib && f.holdT > .35)){ f.lx -= 110 * dt; f.ly -= 50 * dt; }
       f.ly = Math.max(g.sy + 6, f.ly);
