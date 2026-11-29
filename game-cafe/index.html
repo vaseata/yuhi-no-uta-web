@@ -14,7 +14,7 @@
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Shippori+Mincho:wght@400;600&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#0e0d0c; --paper:#efe8da; --dim:#a39c90; --shu:#ED6D46; --shu-deep:#c8432a;
@@ -101,7 +101,7 @@ button{touch-action:manipulation;-webkit-touch-callout:none}
 .big{padding:14px 16px;border:1px solid var(--shu);background:rgba(237,109,70,.08);font-size:16px;letter-spacing:.12em;text-align:center;touch-action:none}
 .big:active,.big.down{background:rgba(237,109,70,.28)}
 /* 11/29 矢貫「ゲームの時、小説の紙面はじっくり読まない。RPGのように文字が少し出て、すぐ遊べるように」。遊びながら読める本文の箱（押しても邪魔しない） */
-#rpg{position:fixed;left:10px;right:10px;top:54px;z-index:60;max-width:520px;margin:0 auto;background:rgba(14,13,12,.88);border:1.5px solid #efe8da;border-radius:9px;padding:8px 12px 14px;color:#efe8da;font:500 14px/1.6 "Klee One",sans-serif;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s}
+#rpg{position:fixed;left:10px;right:10px;top:54px;z-index:60;max-width:520px;margin:0 auto;background:rgba(14,13,12,.9);border:2px solid #efe8da;border-radius:3px;box-shadow:0 0 0 2px #0e0d0c,inset 0 0 0 2px #0e0d0c;padding:8px 12px 14px;color:#efe8da;font:400 14px/1.6 "DotGothic16",sans-serif;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s}
 #rpg.on{opacity:1;transform:none}
 #rpg .pg{position:absolute;right:10px;bottom:3px;font-size:11px;color:#ED6D46;letter-spacing:.05em}
 #rpg .nx{display:inline-block;margin-left:4px;color:#f2c94a;animation:rpgnx .8s steps(2) infinite}
@@ -527,14 +527,14 @@ if (new URLSearchParams(location.search).has('mark')) document.body.classList.ad
 const PAL = {g0:'#8b8f93', g1:'#a6aaad', wh:'#f4f2ee', win:'#3c4247', ink:'#2a2a2a', ai:'#2d4f6e', ai2:'#3d6688', wood:'#c9a77a', kin:'#f2c94a', shu:'#ED6D46'};
 function chip(ctx, x, y, txt, o = {}){
   const W = ctx.canvas.width / (o.dpr || 1), col = o.col || PAL.wh, t = performance.now() / 1000;
-  ctx.save(); ctx.font = '600 14px "Klee One","Hiragino Maru Gothic ProN",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.font = '14px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const w = ctx.measureText(txt).width + 24, h = 30, cx = Math.max(w / 2 + 6, Math.min((o.w || W) - w / 2 - 6, x)), cy = Math.max(h / 2 + 6, y);
   const k = o.pulse ? 1 + .06 * Math.sin(t * 14) : 1;
   ctx.translate(cx, cy); ctx.scale(k, k); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2 + 3, w, h, 15); ctx.fill();
   ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 15); ctx.fill();
   ctx.fillStyle = col === PAL.wh || col === PAL.kin ? PAL.ink : '#fff'; ctx.fillText(txt, 0, 1); ctx.restore();
 }
-function hudText(ctx, txt){ ctx.save(); ctx.font = '600 15px "Shippori Mincho",serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillText(txt, 13, 26); ctx.fillStyle = PAL.wh; ctx.fillText(txt, 12, 24); ctx.restore(); }
+function hudText(ctx, txt){ ctx.save(); ctx.font = '15px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillText(txt, 13, 26); ctx.fillStyle = PAL.wh; ctx.fillText(txt, 12, 24); ctx.restore(); }
 
 // ── 場面 ─────────────────────────────
 const SCENES = {
@@ -904,7 +904,7 @@ function koiGame(){
     fish.slice().sort((p, q) => (p.k.gold ? 1 : 0) - (q.k.gold ? 1 : 0)).forEach(drawKoi);   // 金色の鯉はいちばん上
     // 鯉ごとに、食べた数の丸い札（背の上。まだ食べていない鯉は朱の輪）
     const fs = Math.max(11, U * .03);
-    ctx.font = `600 ${fs}px "Shippori Mincho",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `${fs}px "DotGothic16",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     fish.forEach(f => {
       const L = U * .2 * (f.k.scale || 1), bx = f.x, by = f.y - L * .32, r = fs * .85;
       // 太った鯉は札が朱の塗り
@@ -926,7 +926,7 @@ function koiGame(){
         chip(ctx, gold.x, gold.y - GL * .78, yosi > 0 ? '「よーしよーし、待て」' : `待て　${Math.ceil(sit)}`, {dpr:DPR, w:W, col:PAL.kin});
       }
       else if (cd <= 0) chip(ctx, gold.x, gold.y - GL * .6, '押すと、待て（おすわり）', {dpr:DPR, w:W});
-      ctx.font = `600 ${fs}px "Shippori Mincho",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `${fs}px "DotGothic16",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       hudText(ctx, `団子 ${left}`);
       if (left === DANGO) chip(ctx, W / 2, H - 40, '池を押して、団子を投げる', {dpr:DPR, w:W}); }
     if (!over && left <= 0 && foods.length === 0) finish();
@@ -1114,13 +1114,13 @@ function makeYard(){
     ctx.fillStyle = '#262a2e'; ctx.fillRect(x0, APR, RX0 - x0, y1 - APR); ctx.fillRect(RX1, APR, x1 - RX1, y1 - APR);
     ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2; ctx.setLineDash([26, 30]);
     ctx.beginPath(); ctx.moveTo(RXC, APR + 10); ctx.lineTo(RXC, SY + 200); ctx.stroke(); ctx.setLineDash([]);
-    ctx.font = '600 15px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.4)';
+    ctx.font = '15px "DotGothic16",sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.4)';
     ctx.fillText('↑ Ａ〜Ｄエリア', RXC + 4, 560); ctx.fillText('↑ Ａ〜Ｄエリア', RXC + 4, 900);
     // 広場の路面に、エリアごとの大きな字と番台
     AREAS.forEach((ar, i) => {
       const j0 = LA.indexOf(i), xa = (laneX(j0) + laneX(j0 + ar.n - 1)) / 2;
-      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.font = '600 84px sans-serif'; ctx.fillText(ar.c, xa, 250);
-      ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.font = '600 14px sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.font = '84px "DotGothic16",sans-serif'; ctx.fillText(ar.c, xa, 250);
+      ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.font = '14px "DotGothic16",sans-serif';
       ctx.fillText(`${ar.c}エリア　${ar.from * 100}〜${(ar.from + ar.n - 1) * 100}`, xa, 320);
     });
     // エリアの間の仕切り（レーンの両わき）
@@ -1145,8 +1145,8 @@ function makeYard(){
       const x = laneX(j); if (x < x0 - P || x > x1 + P) continue;
       // 入口の路面の番号。字を小さくして、レーンの幅に収める（隣と重ならない）
       ctx.fillStyle = 'rgba(244,206,74,.85)'; ctx.fillRect(x - P / 2 + 3, 20, P - 6, 30);
-      ctx.fillStyle = '#23272b'; ctx.font = '700 10px sans-serif'; ctx.fillText(String(LN[j]) + '00', x, 36, P - 10);
-      ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.34)';
+      ctx.fillStyle = '#23272b'; ctx.font = '10px "DotGothic16",sans-serif'; ctx.fillText(String(LN[j]) + '00', x, 36, P - 10);
+      ctx.font = '11px "DotGothic16",sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.34)';
       for (let k = 0; k < E[j]; k++){ const y = -(k + .5) * S; if (y > y0 - S && y < y1 + S) ctx.fillText(slotNo(j, k), x, y); }
       for (let k = E[j]; k < E[j] + FILL; k++){
         const y = -(k + .5) * S; if (y < y0 - S || y > y1 + S) continue;
@@ -1200,7 +1200,7 @@ function makeYard(){
         ctx.restore();
         const m = Math.round(d * 5 / S);   // 1台ぶん＝約5メートル
         const lx = sx + Math.cos(ang) * (R + 30), ly = sy + Math.sin(ang) * (R + 30);
-        ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '12px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,24,28,.75)'; ctx.strokeText(`${zen(m)}ｍ`, lx, ly);
         ctx.fillStyle = '#fff'; ctx.fillText(`${zen(m)}ｍ`, lx, ly);
       }
@@ -1218,7 +1218,7 @@ function makeYard(){
       ctx.fillStyle = joy.on ? 'rgba(237,109,70,.9)' : 'rgba(237,109,70,.45)'; ctx.beginPath(); ctx.arc(kx, ky, 24, 0, 7); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(kx, ky, 24, 0, 7); ctx.stroke();
       if (!joy.on){   // 説明は2行（1行だと画面からはみ出した。オーナー 2026-11-19）
-        ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(239,232,218,.75)';
+        ctx.font = '12px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(239,232,218,.75)';
         const tx0 = bx + JR + 10, tw = W - tx0 - 8;
         // 白い車や路面の字の上でも読めるように、字の下に暗い敷き（2026-11-26）
         const pw = Math.min(tw, Math.max(ctx.measureText('指を置いて、行く向きへ倒す').width, ctx.measureText('（手前に倒すとブレーキ）').width)) + 12;
@@ -1451,7 +1451,7 @@ function makeKawa(){
     // 両はしを抱える腕
     ctx.fillStyle = '#efe8da'; ctx.fillRect(-L / 2 - 14, -10, 16, 10); ctx.fillRect(L / 2 - 2, -10, 16, 10);
     ctx.restore();
-    ctx.font = '600 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#efe8da';
+    ctx.font = '13px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#efe8da';
     ctx.fillText('僕', W / 2 - L / 2, wy - 46 - tl * L * .1); ctx.fillText('義男', W / 2 + L / 2, wy - 46 + tl * L * .1);
     // こぼれた砂
     net.spill.forEach(p => { ctx.fillStyle = `rgba(163,156,144,${1 - p.t})`; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); });
@@ -1489,7 +1489,7 @@ function makeKawa(){
       ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.fillRect(gx - gw / 2, gy - 6, gw, 12); ctx.strokeStyle = 'rgba(239,232,218,.5)'; ctx.lineWidth = 1; ctx.strokeRect(gx - gw / 2, gy - 6, gw, 12);
       ctx.fillStyle = 'rgba(237,109,70,.5)'; ctx.fillRect(gx - gw / 2 + gw * .12, gy - 6, gw * .7, 12);
       ctx.fillStyle = '#efe8da'; ctx.fillRect(gx - gw / 2 + gw * k - 2, gy - 10, 4, 20);
-      ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,232,218,.7)';
+      ctx.font = '11px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,232,218,.7)';
       ctx.fillText('ゆっくり', gx - gw / 2 + gw * .08, gy + 22); ctx.fillText('ちょうど', gx - gw / 2 + gw * .47, gy + 22); ctx.fillText('はやすぎ', gx + gw / 2 - gw * .07, gy + 22);
     }
     if (mode === 'pick'){   // 瓶
@@ -1756,8 +1756,8 @@ function makeUmi(){
   // 掛かったイカの手ごわさ。band＝ちょうどよい張り（竿のしなり）、pull＝イカが引いたときの張りの跳ね、every＝引く間隔、speed＝寄ってくる速さ
   // 11/29 矢貫「釣れるまでが短すぎて、調節する楽しさが味わえない」→ 寄る速さを3分の1に、引くたびに少し沖へ戻される（back）。ふつう約8〜10秒・大物約15秒
   // 11/29 実際のエギングは、掛けてから取り込みまでふつう数十秒、大物は1分を超えることもある（目安・未確認）。ゲームでは縮めて、うまくやってふつう約14秒・大物約25秒
-  const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:16, back:10}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:13, back:10},
-    gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:30, back:6}};   // 外道は小さいので、イカの半分ほどで上がる
+  const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:28, back:12}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:22, back:12},
+    gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:42, back:6}};   // 外道は小さいので、イカの半分ほどで上がる
   let squids = [], inks = [], splash = [];
   // 外道（イカ以外に掛かる物）。11/29 矢貫「ほかに釣れてしまう物も入れて」→ 夜のエギングでよく掛かる魚と、海藻・ゴミを足した
   const GEDO = ['フグ', 'カサゴ', 'タコ', 'エソ', 'ゴンズイ', 'メバル', '海藻', '長靴'];
@@ -1828,7 +1828,7 @@ function makeUmi(){
     if (night === 'jogashima') [[-g.px * .35, .9], [-g.px * .15, 1.05]].forEach(([dx, s]) => { ctx.fillRect(bx + dx - 5, by - 30 * s, 10, 30 * s); ctx.beginPath(); ctx.arc(bx + dx, by - 37 * s, 6 * s, 0, 7); ctx.fill(); });
     // 僕（11/29 矢貫「棒人形ではなく、もう少しデザインして」）。追浜の車のように平らで角の丸い形・太い線なし・点の目。
     // 夜釣りの身なり：つばの帽子にヘッドライト、朱のライフジャケット、長靴。足もとにクーラー。海（右）を向いて竿を両手で
-    const fight = f.st === 'fight', lean = fight ? -3 : 0;   // 掛けているあいだは少しのけぞる
+    const fight = f.st === 'fight', lean = fight ? -3 : (f.pose || 0) * 4;   // 掛けているあいだは少しのけぞる
     // ヘッドライトの明かり（竿先と海へ）
     ctx.fillStyle = 'rgba(255,240,200,.10)'; ctx.beginPath(); ctx.moveTo(bx + 4 + lean, by - 47); ctx.lineTo(bx + 90, by - 70); ctx.lineTo(bx + 90, by + 4); ctx.closePath(); ctx.fill();
     // クーラー（白い箱に朱のふた）
@@ -1855,14 +1855,28 @@ function makeUmi(){
     ctx.fillStyle = '#2d3a4c'; ctx.beginPath(); ctx.arc(1, -28, 7.4, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.roundRect(1, -29.5, 11, 3, 1.5); ctx.fill();   // つばの帽子
     ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(5, -31, 2, 0, 7); ctx.fill();   // ヘッドライト
     ctx.restore(); ctx.lineCap = 'butt';
-    if (sh.classList.contains('play')){ ctx.save(); ctx.font = '600 11px "Klee One",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,232,218,.85)'; ctx.fillText('僕', bx, by - 56); ctx.restore(); }
+    if (sh.classList.contains('play')){ ctx.save(); ctx.font = '11px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,232,218,.85)'; ctx.fillText('僕', bx + 1, by - 70); ctx.restore(); }   // 11/29「僕の文字がキャラクターとかぶる」→ 帽子の上へ
     // 掛けているあいだは、張りのぶんだけ竿がしなる（本文「竿が満月のようにしなった」）
     const bend = f.st === 'fight' ? 6 + f.ten * 40 : 0;
-    const tw = f.twitch > 0 ? Math.sin(t * 70) * 5 : 0, tip = [g.tip[0] - bend * .25, g.tip[1] + tw + bend];
+    // 11/29 矢貫「寄せるとき竿をあげてリールを巻く動きを」→ 押して巻いているあいだは竿を立てる（ポンピング）
+    f.lift = Math.max(0, Math.min(1, (f.lift || 0) + ((f.st === 'fight' && held.ib) ? .08 : -.06)));
+    let tip0 = [g.tip[0] - bend * .25 - f.lift * 22, g.tip[1] + bend - f.lift * 34];
+    // 11/29 矢貫「餌を投げる時も僕にモーションを」→ ためているあいだは竿を後ろへ振りかぶり、離すと前へ振り出す（手元を軸に竿を回す）
+    f.pose = f.pose || 0;
+    if (f.st === 'charge') f.pose += (-.45 - f.pow * .75 - f.pose) * .25; else if (f.castT > 0) f.pose += (.55 - f.pose) * .5; else f.pose += (0 - f.pose) * .12;
+    if (Math.abs(f.pose) > .01){ const hx = bx + 6, hy = by - 24, vx0 = tip0[0] - hx, vy0 = tip0[1] - hy, a = f.pose * 1.25;
+      tip0 = [hx + vx0 * Math.cos(a) - vy0 * Math.sin(a), hy + vx0 * Math.sin(a) + vy0 * Math.cos(a)]; }
+    const tw = f.twitch > 0 ? Math.sin(t * 70) * 5 : 0, tip = [tip0[0], tip0[1] + tw];
+    f.tipX = tip[0]; f.tipY = tip[1];
     ctx.strokeStyle = f.st === 'fight' ? (f.ten > (f.prm ? f.prm.band[1] : .8) ? PAL.shu : f.ten < (f.prm ? f.prm.band[0] : .3) ? '#8a8578' : '#6faa6f') : '#2a2a2a';
     ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(bx + 6, by - 24);
     ctx.quadraticCurveTo((bx + tip[0]) / 2 + bend * .2, (by - 24 + tip[1]) / 2 - 8 - bend * .6, tip[0], tip[1]); ctx.stroke();
     ctx.fillStyle = f.twitch > 0 ? '#ED6D46' : '#d8d0c0'; ctx.beginPath(); ctx.arc(tip[0], tip[1], 2.5, 0, 7); ctx.fill();
+    // リール（手元）。巻いているあいだはハンドルが回る
+    const rx = bx + 4, ry = by - 19, ra = (f.st === 'fight' && held.ib) ? t * 16 : (f.reelA || 0); f.reelA = ra;
+    ctx.fillStyle = '#8a8f96'; ctx.beginPath(); ctx.arc(rx, ry, 3.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#d8d0c0'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + Math.cos(ra) * 5.5, ry + Math.sin(ra) * 5.5); ctx.stroke();
+    ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(rx + Math.cos(ra) * 5.5, ry + Math.sin(ra) * 5.5, 1.4, 0, 7); ctx.fill();
     return tip;
   }
   function drawSquid(q){
@@ -1905,7 +1919,7 @@ function makeUmi(){
     if (f.limit && f.st !== 'end'){ const left = Math.max(0, f.limit - (f.st === 'intro' ? 0 : t - f.t0)), bw = n * 26 - 6;
       ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.fillRect(8, 36, bw, 6); ctx.strokeStyle = 'rgba(239,232,218,.5)'; ctx.lineWidth = 1; ctx.strokeRect(8, 36, bw, 6);
       ctx.fillStyle = PAL.kin; ctx.fillRect(8, 36, bw * left / f.limit, 6);
-      ctx.save(); ctx.font = '600 12px "Klee One",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = PAL.kin; ctx.fillText(`のこり ${Math.ceil(left)}秒`, bw + 14, 43); ctx.restore(); }
+      ctx.save(); ctx.font = '12px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = PAL.kin; ctx.fillText(`のこり ${Math.ceil(left)}秒`, bw + 14, 43); ctx.restore(); }
   }
   // はじめる前の目的の札（11/19 「0杯／5 が分かりにくい」）
   function drawIntro(){
@@ -1913,15 +1927,15 @@ function makeUmi(){
     ctx.fillStyle = 'rgba(14,13,12,.82)'; ctx.fillRect(0, 0, W, vh);
     ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 14); ctx.fill();
     ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#24201c';
-    ctx.font = '600 13px "Klee One",sans-serif'; ctx.fillText(o.place, W / 2, y + 30);
-    ctx.font = '700 21px "Shippori Mincho",serif'; ctx.fillText(o.goal, W / 2, y + 62);
+    ctx.font = '13px "DotGothic16",sans-serif'; ctx.fillText(o.place, W / 2, y + 30);
+    ctx.font = '21px "DotGothic16",sans-serif'; ctx.fillText(o.goal, W / 2, y + 62);
     for (let i = 0; i < (f.goal || 0); i++){ const sx = W / 2 - ((f.goal - 1) * 30) / 2 + i * 30, sy = y + 92;
       ctx.save(); ctx.translate(sx, sy); ctx.rotate(-Math.PI / 2); ctx.strokeStyle = PAL.shu; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(10, 0); ctx.quadraticCurveTo(4, -7, -5, -5); ctx.lineTo(-5, 5); ctx.quadraticCurveTo(4, 7, 10, 0); ctx.stroke(); ctx.restore(); }
-    ctx.font = '500 13px "Klee One",sans-serif'; ctx.fillStyle = '#4a443c';
-    ctx.font = '600 13px "Klee One",sans-serif'; ctx.fillStyle = '#16304a';
+    ctx.font = '13px "DotGothic16",sans-serif'; ctx.fillStyle = '#4a443c';
+    ctx.font = '13px "DotGothic16",sans-serif'; ctx.fillStyle = '#16304a';
     ctx.fillText(`今夜の海：${sea.sky}・${sea.tide}${sea.wind === '向かい風' ? '・向かい風' : ''}`, W / 2, y + 124);
     ctx.fillStyle = PAL.shu; ctx.fillText(sea.tana === '中層' ? 'イカは中層まで浮いている' : 'イカは底にいる。底まで沈めて', W / 2, y + 144);
-    ctx.font = '500 13px "Klee One",sans-serif'; ctx.fillStyle = '#4a443c';
+    ctx.font = '13px "DotGothic16",sans-serif'; ctx.fillStyle = '#4a443c';
     o.note.forEach((l, i) => ctx.fillText(l, W / 2, y + 172 + i * 19));
     ctx.restore();
     chip(ctx, W / 2, y + ch - 22, 'はじめる', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
@@ -1947,7 +1961,7 @@ function makeUmi(){
     ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 16); ctx.fill();
     const good = c.kind === 'catch' || c.kind === 'clear', col = good ? PAL.shu : '#5d574e';
     ctx.fillStyle = col; ctx.fillRect(-cw / 2, -ch / 2 + 14, 5, 34);
-    ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.font = `700 ${big ? 28 : 25}px "Shippori Mincho",serif`; ctx.fillText(c.title, 0, -ch / 2 + 42);
+    ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.font = `${big ? 28 : 25}px "DotGothic16",sans-serif`; ctx.fillText(c.title, 0, -ch / 2 + 42);
     // 絵：釣れたイカ（縦に）・逃げていくイカ（右へ薄れる）・外道
     const iy = big ? -ch / 2 + 92 : -ch / 2 + 92;
     if (c.kind === 'catch') paperSquid(0, iy, -Math.PI / 2 + Math.sin(c.t * 9) * .12 * Math.max(0, 1 - c.t), c.big ? 2.1 : 1.6, 1);
@@ -1957,8 +1971,8 @@ function makeUmi(){
         ctx.save(); ctx.translate(sx, iy - 6); ctx.rotate(-Math.PI / 2); ctx.scale(.8 + pk * .5 - (pk >= 1 ? .3 : 0), .8 + pk * .5 - (pk >= 1 ? .3 : 0));
         ctx.fillStyle = on && pk > 0 ? PAL.shu : 'rgba(36,32,28,.08)'; ctx.strokeStyle = on ? PAL.shu : 'rgba(36,32,28,.35)'; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(12, 0); ctx.quadraticCurveTo(5, -8, -6, -6); ctx.lineTo(-6, 6); ctx.quadraticCurveTo(5, 8, 12, 0); ctx.fill(); ctx.stroke(); ctx.restore(); } }
-    ctx.fillStyle = '#24201c'; ctx.font = '600 15px "Klee One",sans-serif'; ctx.fillText(c.sub || '', 0, big ? 24 : ch / 2 - 52);
-    ctx.fillStyle = '#6a6258'; ctx.font = '500 13px "Klee One",sans-serif'; (c.note || []).forEach((l, i) => ctx.fillText(l, 0, (big ? 50 : ch / 2 - 28) + i * 18));
+    ctx.fillStyle = '#24201c'; ctx.font = '15px "DotGothic16",sans-serif'; ctx.fillText(c.sub || '', 0, big ? 24 : ch / 2 - 52);
+    ctx.fillStyle = '#6a6258'; ctx.font = '13px "DotGothic16",sans-serif'; (c.note || []).forEach((l, i) => ctx.fillText(l, 0, (big ? 50 : ch / 2 - 28) + i * 18));
     ctx.restore();
     if (c.tap && c.t > .8) chip(ctx, cx, cy + ch / 2 - 26, 'つぎへ', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
     // 自動で閉じる札は、閉じるまでの細い線（待てば次へ）
@@ -2014,7 +2028,9 @@ function makeUmi(){
       ctx.fillStyle = 'rgba(242,201,74,.85)'; ctx.beginPath(); ctx.moveTo(-3, 2); ctx.lineTo(-6, 6 + Math.sin(t * 9) * 1.6); ctx.lineTo(0, 3); ctx.fill();
       ctx.strokeStyle = '#c9c2b6'; ctx.lineWidth = .9; for (let a = -2; a <= 2; a++){ ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(13, a * 1.6); ctx.stroke(); }
       ctx.restore();
-      if (f.hooked){ f.hooked.x = f.lx + 22; f.hooked.y = f.ly + 2; f.hooked.a = 0; f.gedo ? drawGedo(f.gedo, f.lx + 16, f.ly + 2) : drawSquid(f.hooked); }
+      // 水の中は横向きに引かれ、抜き上げたら（水面より上）餌木からぶら下がる
+      if (f.hooked){ const air = f.ly < G().sy; f.hooked.x = air ? f.lx + 2 : f.lx + 22; f.hooked.y = air ? f.ly + 22 : f.ly + 2; f.hooked.a = air ? Math.PI / 2 + Math.sin(t * 5) * .15 : 0;
+        f.gedo ? drawGedo(f.gedo, air ? f.lx : f.lx + 16, air ? f.ly + 16 : f.ly + 2) : drawSquid(f.hooked); }
     } else { ctx.fillStyle = '#ED6D46'; ctx.beginPath(); ctx.ellipse(tip[0], tip[1] + 14, 7, 3, 1.4, 0, 7); ctx.fill(); }
     splash.forEach(p => { ctx.fillStyle = `rgba(220,235,245,${1 - p.t})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill(); });
     drawCue(tip);
@@ -2074,7 +2090,7 @@ function makeUmi(){
       ctx.strokeStyle = 'rgba(220,235,245,.6)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(joe.sx, joe.y); ctx.lineTo(joe.x - 20, joe.y - 6); ctx.moveTo(joe.sx, joe.y + 12); ctx.lineTo(joe.x - 20, joe.y + 6); ctx.stroke();
       ctx.fillStyle = '#05070a'; ctx.beginPath(); ctx.ellipse(joe.x, joe.y, 26, 9, 0, 0, 7); ctx.fill();
-      ctx.font = '12px sans-serif'; ctx.fillStyle = 'rgba(239,232,218,.6)'; ctx.textAlign = 'right'; ctx.fillText('城ヶ島 →', W - 12, 24);
+      ctx.font = '12px "DotGothic16",sans-serif'; ctx.fillStyle = 'rgba(239,232,218,.6)'; ctx.textAlign = 'right'; ctx.fillText('城ヶ島 →', W - 12, 24);
     }
     if (joe.stage === 5){ ctx.fillStyle = '#b5523a'; const hx = bx + 20, hy = ey + 18; ctx.beginPath(); ctx.arc(hx, hy, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#b5523a'; ctx.lineWidth = 2.4;
       for (let i = 0; i < 6; i++){ ctx.beginPath(); ctx.moveTo(hx - 6 + i * 2.4, hy + 6); ctx.quadraticCurveTo(hx - 10 + i * 4 + Math.sin(t * 8 + i) * 5, hy + 12, hx - 8 + i * 3.2, hy + 18); ctx.stroke(); } }
@@ -2088,7 +2104,7 @@ function makeUmi(){
     if (f.st === 'intro'){ drawIntro(); return; }
     // 杯数と時間は、海の上の左上に（イカの形が朱で埋まる）
     drawHud();
-    ctx.save(); ctx.font = '600 11px "Klee One",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(239,232,218,.7)';
+    ctx.save(); ctx.font = '11px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(239,232,218,.7)';
     ctx.fillText(`${sea.sky}・${sea.tide}${sea.wind === '向かい風' ? '・向かい風' : ''}・タナ ${sea.tana}`, 8, 60); ctx.restore();
     if (tideStop() && !f.card) chip(ctx, W - 80, 62, '潮止まり…食いが落ちた', {dpr:DPR, w:W, col:PAL.ai2});
     if (f.card){ drawCard(); return; } drawPop();
@@ -2105,7 +2121,7 @@ function makeUmi(){
     else if (f.st === 'fight'){
       // 11/29 本文どおり：「テンションを緩めてはいけない。竿のしなりで少しずつ獲物を引き寄せる」。
       // 糸の張りを緑に保つと寄ってくる。押すと張る・離すとゆるむ。イカが引く前に「引くぞ…」、引いたら張りが跳ねる
-      const x = f.lx + 22, y = f.ly, p = f.prm || PRM.ika, lo = p.band[0], hi = p.band[1];
+      const air = f.ly < G().sy, x = air ? f.lx + 2 : f.lx + 22, y = air ? f.ly + 22 : f.ly, p = f.prm || PRM.ika, lo = p.band[0], hi = p.band[1];
       const bh = 96, bxx = Math.min(W - 30, x + 36), byy = Math.max(vh * .36, Math.min(vh - bh - 30, y - bh / 2));
       ctx.fillStyle = 'rgba(14,13,12,.7)'; ctx.beginPath(); ctx.roundRect(bxx - 2, byy - 2, 18, bh + 4, 6); ctx.fill();
       ctx.fillStyle = PAL.shu; ctx.fillRect(bxx, byy, 14, bh * (1 - hi));                       // 張りすぎ（切れる）
@@ -2113,7 +2129,7 @@ function makeUmi(){
       ctx.fillStyle = '#5d574e'; ctx.fillRect(bxx, byy + bh * (1 - lo), 14, bh * lo);             // ゆるい（外れる）
       const my = byy + bh * (1 - Math.max(0, Math.min(1, f.ten)));
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bxx - 9, my - 6); ctx.lineTo(bxx - 1, my); ctx.lineTo(bxx - 9, my + 6); ctx.fill(); ctx.fillRect(bxx - 1, my - 2, 16, 4);
-      ctx.save(); ctx.font = '600 10px "Klee One",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(239,232,218,.85)';
+      ctx.save(); ctx.font = '10px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(239,232,218,.85)';
       ctx.fillText('切れる', bxx + 19, byy + 9); ctx.fillText('寄せる', bxx + 19, byy + bh * (1 - (hi + lo) / 2) + 4); ctx.fillText('外れる', bxx + 19, byy + bh - 2); ctx.restore();
       // 11/29 矢貫「岸までの棒は、画面を見れば分かるので不要」→ 外した
       // 2 掛かっているイカに朱の輪と、棒への細い線
@@ -2123,7 +2139,7 @@ function makeUmi(){
       // 文字の合図は、変えたい状態が0.3秒続いてから、しかも出してから0.9秒は変えない
       if (f.warn > 0){ const k = 1 + .15 * Math.sin(t * 20);
         ctx.save(); ctx.translate(x, y - 30); ctx.scale(k, k); ctx.fillStyle = '#f2c94a'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill();
-        ctx.fillStyle = '#24201c'; ctx.font = '700 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('！', 0, 1); ctx.restore();
+        ctx.fillStyle = '#24201c'; ctx.font = '16px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('！', 0, 1); ctx.restore();
         ctx.strokeStyle = '#f2c94a'; ctx.lineWidth = 2.5; ctx.strokeRect(bxx - 4, byy - 4, 22, bh + 8); }
       const want = f.hookT > 0 ? 'hook' : f.ten > hi ? 'hi' : f.ten < lo ? 'lo' : 'ok';
       if (want !== f.cueWant){ f.cueWant = want; f.cueWantAt = t; }
@@ -2142,7 +2158,7 @@ function makeUmi(){
     if (f.st === 'end') return;
     // 目的を果たした・時間が来たら、達成（または時間切れ）の札を出す。押すまで物語へ進まない
     if (f.o.until && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom') && f.o.until({count:f.count, secs:t - f.t0, tries:f.tries})){ endCard(); return; }
-    f.twitch = Math.max(0, f.twitch - dt); f.flash = Math.max(0, f.flash - dt * 1.5);
+    f.twitch = Math.max(0, f.twitch - dt); f.flash = Math.max(0, f.flash - dt * 1.5); f.castT = Math.max(0, (f.castT || 0) - dt);
     if (f.pop){ f.pop.t += dt; if (f.pop.t > 2) f.pop = null; }
     if (f.st === 'unhook'){ f.unhook -= dt; if (f.unhook <= 0){ f.st = 'ready'; ib.textContent = '投げる'; setHint('もう一度、光のそばへ。'); } }
     // 大物は、ときどきひとつだけ泳いでくる
@@ -2204,12 +2220,14 @@ function makeUmi(){
       const p = f.prm, q0 = f.hooked;
       f.hookT = Math.max(0, f.hookT - dt);
       f.ten += (held.ib ? .5 : -.42) * dt;
-      if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; f.lx = Math.min(g.far, f.lx + p.back); inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
+      if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; f.lx = Math.min(g.far, f.lx + p.back); f.ly = Math.min(g.fy - 10, f.ly + p.back * .5); inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
       else if (f.hookT <= 0){ f.jetIn -= dt; if (f.jetIn <= 0) f.warn = .7; }
       // 11/29 調べ：イカは取り込む前に墨を吐く。岸の近くで一度だけ
-      if (q0.kind !== 'ika' || !f.gedo){ if (!f.inked && f.lx < g.px + 90){ f.inked = true; for (let i = 0; i < 3; i++) inks.push({x:f.lx + 24 + i * 6, y:f.ly + 4, t:-i * .15}); setHint('ぶしゅっ。取り込む前に、墨を吐いた。'); } }
-      if (f.ten >= p.band[0] && f.ten <= p.band[1]){ f.lx -= p.speed * dt; f.ly -= p.speed * .38 * dt; } else f.lx = Math.min(g.far, f.lx + 18 * dt);
-      f.ly = Math.max(g.sy + 4, f.ly);
+      const tx0 = f.tipX || g.tip[0], ty0 = f.tipY || g.tip[1], dxh = tx0 - f.lx, dyh = ty0 - f.ly, dh = Math.hypot(dxh, dyh) || 1;
+      if (q0.kind !== 'ika' || !f.gedo){ if (!f.inked && f.ly > g.sy && f.lx < g.px + 110){ f.inked = true; for (let i = 0; i < 3; i++) inks.push({x:f.lx + 24 + i * 6, y:f.ly + 4, t:-i * .15}); setHint('ぶしゅっ。取り込む前に、墨を吐いた。'); } }
+      // 11/29 矢貫「釣れた判定が横だけはNG。手元に糸で引き上げて釣り上げた判定に」→ 竿先（手元）へ向かって寄せ、水面から抜き上げる
+      if (f.ten >= p.band[0] && f.ten <= p.band[1]){ const sp = p.speed * (f.ly < g.sy ? .8 : 1); f.lx += dxh / dh * sp * dt; f.ly += dyh / dh * sp * dt; }
+      else { f.lx = Math.min(g.far, f.lx + 16 * dt); f.ly = Math.min(g.fy - 10, f.ly + 14 * dt); }
       const drop = () => { f.hooked = null; if (squids.includes(q0)) squids.splice(squids.indexOf(q0), 1); f.ten = .5; f.warn = 0; ib.classList.remove('stop'); };
       if (f.ten >= 1 || f.ten <= 0){
         const cut = f.ten >= 1, g0 = f.gedo; drop(); f.gedo = null; f.st = 'sink'; ib.textContent = 'しゃくる'; inks.push({x:f.lx, y:f.ly, t:0});
@@ -2219,7 +2237,7 @@ function makeUmi(){
           {title:'逃げられた…', sub:cut ? (q0.kind === 'big' ? '張りすぎて、糸が切れた' : '強く巻きすぎて、イカの身が切れた') : 'ゆるめすぎて、外れた',
            note:[cut ? '「切れる」に近づいたら、指を離す' : '「外れる」まで、ゆるめない', q0.kind === 'big' ? '大物は、また来るかも' : '']});
       }
-      else if (f.lx < g.px + 24){
+      else if (dh < 18){   // 竿先まで抜き上げた
         const big = q0.kind === 'big', g0 = f.gedo; drop(); f.gedo = null; f.st = 'ready'; ib.textContent = '投げる';
         if (!big) spawn(1, light.on ? light.x : null);
         if (g0){ setHint(`${g0}が掛かった。針を外して、海へ返す。`); showCard('gedo', {gedo:g0, title:`${g0}でした`, sub:GEDO_NOTE[g0] || '', note:['外道。数には入らない'], dur:1.9}); }
@@ -2249,7 +2267,7 @@ function makeUmi(){
   ib.onrelease = () => {
     if (f.st === 'charge'){ const g = G(); f.st = 'fly'; f.tries++;
       const tx = g.px + 40 + f.pow * SEA.wind[sea.wind].cast * (g.far - g.px - 40), T = .9; f.lx = g.tip[0]; f.ly = g.tip[1]; f.vx = (tx - f.lx) / T; f.vy = ((g.sy - f.ly) - 210 * T * T) / T;
-      ib.textContent = 'しゃくる'; setHint('ひゅっ。'); }
+      f.castT = .28; ib.textContent = 'しゃくる'; setHint('ひゅっ。'); }
   };
 
   const loop = now => {
@@ -2584,7 +2602,7 @@ function makeChase(){
       const bw = 1500 * u, bh = 520 * u, by = Y - 1650 * u;
       F('#a39c90', X - bw * .35, by, 40 * u, 1650 * u); F('#a39c90', X + bw * .35, by, 40 * u, 1650 * u);
       ctx.fillStyle = '#16304a'; ctx.beginPath(); ctx.roundRect(X - bw / 2, by, bw, bh, 60 * u); ctx.fill();
-      const fs = Math.min(bh * .5, bw / (o.t.length + 1)); if (fs >= 6){ ctx.fillStyle = '#efe8da'; ctx.font = `600 ${fs}px "Klee One",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.t, X, by + bh / 2); }
+      const fs = Math.min(bh * .5, bw / (o.t.length + 1)); if (fs >= 6){ ctx.fillStyle = '#efe8da'; ctx.font = `${fs}px "DotGothic16",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.t, X, by + bh / 2); }
       return null;
     }
     if (k === 'ikesu'){ F('#a39c90', X - 700 * u, Y - 170 * u, 1400 * u, 170 * u); F('#16304a', X - 600 * u, Y - 130 * u, 1200 * u, 90 * u); return null; }   // 海に浮かぶ活け簀の枠
@@ -2595,7 +2613,7 @@ function makeChase(){
       ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.roundRect(X - w / 2, Y - h, w, h - 80 * u, 50 * u); ctx.fill();
       F('#a39c90', X - 6 * u, Y - h + 60 * u, 12 * u, h - 200 * u); F('#24201c', X - w / 2, Y - 170 * u, w, 60 * u);
       F('#f2c94a', X - w * .46, Y - 300 * u, w * .1, 70 * u); F('#f2c94a', X + w * .36, Y - 300 * u, w * .1, 70 * u);
-      const fs = w / 7; if (fs >= 6){ ctx.fillStyle = '#24201c'; ctx.font = `700 ${fs}px "Klee One",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('冷凍マグロ', X, Y - h * .62); }
+      const fs = w / 7; if (fs >= 6){ ctx.fillStyle = '#24201c'; ctx.font = `${fs}px "DotGothic16",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('冷凍マグロ', X, Y - h * .62); }
       return null;
     }
     if (k === 'jam'){   // 国道の渋滞の車（後ろから）
@@ -2613,7 +2631,7 @@ function makeChase(){
       for (let j = -6; j <= 6; j++) F('#efe8da', X + j * w / 6 - 25 * u, Y - 520 * u, 50 * u, 520 * u);
       F('#efe8da', X - w, Y - 480 * u, w * 2, 50 * u); F('#efe8da', X - w, Y - 260 * u, w * 2, 50 * u);
       F('#f2c94a', X - 520 * u, Y - 900 * u, 1040 * u, 320 * u);
-      const fs = 200 * u; if (fs >= 6){ ctx.fillStyle = '#141210'; ctx.font = `700 ${fs}px "Klee One",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('立入禁止', X, Y - 740 * u); }
+      const fs = 200 * u; if (fs >= 6){ ctx.fillStyle = '#141210'; ctx.font = `${fs}px "DotGothic16",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('立入禁止', X, Y - 740 * u); }
       return null;
     }
     return null;
@@ -2628,7 +2646,7 @@ function makeChase(){
     ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.moveTo(-10, vh + 10); ctx.lineTo(-10, dashY); ctx.quadraticCurveTo(W * .5, dashY - vh * .035, W + 10, dashY); ctx.lineTo(W + 10, vh + 10); ctx.fill();
     ctx.strokeStyle = '#24201c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10, dashY); ctx.quadraticCurveTo(W * .5, dashY - vh * .035, W + 10, dashY); ctx.stroke();
     ctx.strokeStyle = 'rgba(36,32,28,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(W * .06, dashY + vh * .045, W * .34, vh * .08, 6); ctx.stroke();   // 物入れ
-    ctx.fillStyle = '#24201c'; ctx.font = '12px "Klee One",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('大谷さんの席', W * .07, vh - 10);
+    ctx.fillStyle = '#24201c'; ctx.font = '12px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('大谷さんの席', W * .07, vh - 10);
     // ハンドル（切った分だけ回る）と手
     ctx.save(); ctx.translate(wcx, wcy); ctx.rotate(rot); ctx.strokeStyle = '#141210';
     ctx.lineWidth = wr * .16; ctx.beginPath(); ctx.arc(0, 0, wr, 0, 7); ctx.stroke();
@@ -2669,7 +2687,7 @@ function makeChase(){
     // 白石漁港の船
     const bx = ox + run.need * k; ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.moveTo(bx - 30, vh * .28 - 4); ctx.lineTo(bx + 34, vh * .28 - 4); ctx.lineTo(bx + 24, vh * .28 + 10); ctx.lineTo(bx - 22, vh * .28 + 10); ctx.fill();
     ctx.fillStyle = '#a39c90'; ctx.fillRect(bx - 6, vh * .28 - 22, 16, 18);
-    ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#efe8da'; ctx.fillText('白石漁港', bx, vh * .28 - 30);
+    ctx.font = '12px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#efe8da'; ctx.fillText('白石漁港', bx, vh * .28 - 30);
     // 乗り捨てたベントレー
     ctx.fillStyle = '#efe8da'; ctx.fillRect(ox - 60, gy - 22, 52, 18);
     const fig = (x, col, ph) => { ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round';
@@ -2721,7 +2739,7 @@ function makeChase(){
     if (mode === 'run') drawRun(); else if (mode === 'boat') drawBoat(); else if (mode === 'yuyake') drawYuyake(); else drawWorld();
     if (flash > 0){ ctx.fillStyle = `rgba(240,242,244,${flash * .8})`; ctx.fillRect(0, 0, W, vh); }
     // 字幕（本文）。カーチェイスのあいだは、バックミラーと車間の札の下
-    if (capNow){ ctx.font = '15px "Shippori Mincho", serif'; const lines = []; let cur = '', top = mode === 'run' || mode === 'boat' || mode === 'yuyake' ? 10 : 100;
+    if (capNow){ ctx.font = '15px "DotGothic16",sans-serif'; const lines = []; let cur = '', top = mode === 'run' || mode === 'boat' || mode === 'yuyake' ? 10 : 100;
       for (const ch of capNow){ if (ctx.measureText(cur + ch).width > W - 44){ lines.push(cur); cur = ch; } else cur += ch; } lines.push(cur);
       const a = Math.min(1, capT * 2, 1);
       ctx.fillStyle = `rgba(14,13,12,${.72 * a})`; ctx.fillRect(0, top, W, lines.length * 24 + 16);
