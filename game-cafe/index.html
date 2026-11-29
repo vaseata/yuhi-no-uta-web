@@ -4844,19 +4844,20 @@ function makeCycle(){
     ctx.fillStyle = '#8b8f93'; ctx.beginPath(); ctx.roundRect(bx, bt, bw, 100, 8); ctx.fill();
     ctx.fillStyle = '#6a6e72'; for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) ctx.fillRect(bx + 8 + c * (bw - 16) / 7, bt + 12 + r * 20, (bw - 16) / 7 - 4, 15);
     ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.roundRect(bx - 3, bt - 4, bw + 6, 9, 4); ctx.fill();
-    // ハンドル（うしろへ曲がった街乗りの形）とステム
-    const hy = bt - 30;
+    // ハンドル（うしろへ曲がった街乗りの形）とステム。両端は水平にのび、グリップはその上にまっすぐはまる（11/30 矢貫「グリップは平行。フレームに合わせて」）
+    const hy = bt - 30, gy = hy + 24, gL = W * .03, gR = W * .97, gw = W * .17;   // gy＝両端（グリップ）の高さ
     ctx.fillStyle = '#8b8f93'; ctx.fillRect(W / 2 - 7, hy, 14, bt - hy + 4);
-    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#b5b0a6'; ctx.lineWidth = 11;
-    ctx.beginPath(); ctx.moveTo(W * .06, hy + 34); ctx.quadraticCurveTo(W * .2, hy - 6, W * .5, hy); ctx.quadraticCurveTo(W * .8, hy - 6, W * .94, hy + 34); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#b5b0a6'; ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(gL + gw, gy); ctx.bezierCurveTo(W * .3, gy, W * .32, hy, W * .5, hy); ctx.bezierCurveTo(W * .68, hy, W * .7, gy, gR - gw, gy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gL + gw * .5, gy); ctx.lineTo(gL + gw + 2, gy); ctx.moveTo(gR - gw - 2, gy); ctx.lineTo(gR - gw * .5, gy); ctx.stroke(); ctx.restore();
     // ベル（右）
-    ctx.fillStyle = '#d8d0c0'; ctx.beginPath(); ctx.arc(W * .66, hy - 6, 9, 0, 7); ctx.fill(); ctx.fillStyle = '#a39c90'; ctx.fillRect(W * .66 - 2, hy - 2, 4, 6);
-    // ブレーキのレバー（左は押すと握る）と、手
-    const lev = (x, s, pull) => { ctx.save(); ctx.translate(x, hy + 22); ctx.rotate(s * (.25 - pull * .22)); ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.roundRect(s > 0 ? -44 : 4, -26, 40, 7, 3); ctx.fill(); ctx.restore(); };
-    lev(W * .14, 1, me.brake ? 1 : 0); lev(W * .86, -1, 0);
-    // 11/30 矢貫「青木の手は消して。ハンドルがあればいい」→ グリップだけ
-    const grip = x => { ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(x - 26, hy + 10, 52, 22, 10); ctx.fill(); ctx.fillStyle = '#24201c'; for (let j = 0; j < 4; j++) ctx.fillRect(x - 18 + j * 11, hy + 12, 3, 18); };
-    grip(W * .12); grip(W * .88);
+    ctx.fillStyle = '#d8d0c0'; ctx.beginPath(); ctx.arc(W * .7, gy - 14, 9, 0, 7); ctx.fill(); ctx.fillStyle = '#a39c90'; ctx.fillRect(W * .7 - 2, gy - 9, 4, 6);
+    // グリップ：ハンドルの端に水平に（黒）
+    const grip = (x0, x1) => { ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(x0, gy - 11, x1 - x0, 22, 10); ctx.fill(); ctx.fillStyle = '#24201c'; for (let k = 1; k < 5; k++) ctx.fillRect(x0 + (x1 - x0) * k / 5 - 1.5, gy - 9, 3, 18); };
+    grip(gL, gL + gw); grip(gR - gw, gR);
+    // ブレーキのレバー：グリップの手前に平行（左は押すと握られてグリップへ寄る）
+    const lev = (x0, x1, pull) => { ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.roundRect(x0, gy - 22 + pull * 7, x1 - x0, 6, 3); ctx.fill(); };
+    lev(gL + gw * .1, gL + gw * 1.05, me.brake ? 1 : 0); lev(gR - gw * 1.05, gR - gw * .1, 0);
   }
   function drawMap(){
     if (!mapImg.complete || !mapImg.naturalWidth) return;
