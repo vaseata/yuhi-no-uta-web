@@ -2310,7 +2310,8 @@ function makeUmi(){
       if (!f.cueShow || want === 'hook' || want === 'stuck' || want === 'lo' || f.cueShow === 'stuck' || (f.cueWant !== f.cueShow && t - f.cueWantAt > .3 && t - (f.cueShowAt || 0) > .9)){ if (f.cueShow !== f.cueWant){ f.cueShow = f.cueWant; f.cueShowAt = t; } }
       const CUE = {stuck:['張り付いた！ 強く押して、一気にはがす', '#ED6D46', true], hook:['むむむ…乗った！', '#ED6D46', true], hi:['張りすぎ！ 指を離す', '#ED6D46', true], lo:['ゆるんでる！ 押して張る', '#ED6D46', true],
         ok:['緑のまま寄せる（押すと巻く・離すとゆるむ）', '#efe8da', false]}[f.cueShow];
-      cueLabel(x, y - 66, CUE[0], CUE[1], CUE[2]);
+      // 11/29 矢貫「メッセージが、切れる・寄せる・外れるの棒の上部にかぶる」→ 札は棒の上の端より上に（札の下の端が棒の8px上）
+      cueLabel(x, Math.min(y - 66, byy - 37), CUE[0], CUE[1], CUE[2]);
     }
   }
   function update(dt){
