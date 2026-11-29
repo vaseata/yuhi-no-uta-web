@@ -2880,12 +2880,8 @@ function makeUmi(){
       this.secs = f.endSecs != null ? f.endSecs : Math.round(t - f.t0);
       // 11/29 矢貫「達成したら典子へLINEで送るイベントを」。本文「その夜、典子にＬＩＮＥをした。…いつも通り既読スルーだった。」
       if (f.goal){ const n = f.count, msgs = [];
-        if (!n) msgs.push('今日は全然釣れなかった');
-        else if (f.bigCaught) msgs.push('大きなイカが釣れたよ！', '1キロはあるアオリイカ');
-        else if (n >= f.goal) msgs.push(f.tight >= n ? `テンションを緩めずに、イカ${n}杯！` : '城ヶ島で、イカが面白いように釣れたよ');
-        else msgs.push(`イカ、${n}杯だけ釣れたよ`);
-        if (f.widowSeen) msgs.push('片割れのイカが、ずっとそばにいた');
-        if (f.finale) msgs.push('城ヶ島で、光る円盤が空に昇っていった');
+        /* 11/29 矢貫「LINEの文面は小説に合わせて」：挿絵 img005 は1つの吹き出しに「典ちゃんへ／大きなイカが釣れたよ！」 */
+        msgs.push(n ? '典ちゃんへ<br>大きなイカが釣れたよ！' : '典ちゃんへ<br>今日は全然釣れなかった');
         await lineToNoriko(msgs); }
       sheet(false); sh.classList.remove('play'); ib.classList.remove('atari', 'stop');
       f.st = 'idle'; f.hooked = null; f.pop = null; squids = [];   // 釣りはここでおしまい（裏で動かさない）
