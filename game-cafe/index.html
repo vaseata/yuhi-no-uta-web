@@ -4248,7 +4248,11 @@ function makeCycle(){
   // 置く物：建物 [始め, 終わり, 道からの距離（＋左）, 奥行き, 高さ, 種類]・信号・バス停・風車
   const BLD = CYC.bld.map(b => { const ui = -b[2]; return {a0:b[0], a1:b[1], ui, uo:ui + (ui < 0 ? -b[3] : b[3]), h:b[4], k:b[5], win:Math.random()}; });
   const BCOL = [['#efe8da', '#d8d0c0', '#8b8f93'], ['#c9b48f', '#b5a07c', '#73777b'], ['#a39c90', '#8e887d', '#5a5f64'], ['#d8d0c0', '#bfb7a8', '#5a5f64'], ['#5a3a22', '#4a3020', '#3a342d']];
-  const SIG = CYC.sig.map((s, n) => ({s, st:'g', T:0, sch:n === 0 || Math.random() < .6, done:false, ran:false, go:0}));
+  const SIG = CYC.sig.map(s => ({s, st:'g', T:0, done:false, ran:false, go:0}));
+  // 11/30 矢貫「信号のタイミングが毎度一緒。ランダムに」：遊ぶたびに、そのまま通れる・近づくと黄→赤・着いたときにはもう赤、のどれか。変わる距離・赤の長さもくじ
+  const rollSig = () => { SIG.forEach(g => { const r = Math.random(); Object.assign(g, {st:'g', T:0, done:false, ran:false, go:0, hold:false, ext:false,
+      kind:r < .32 ? 'pass' : r < .72 ? 'turn' : 'red', trig:rnd(28, 115), redT:rnd(6, 12), extT:rnd(3.5, 9)}); });
+    if (SIG.every(g => g.kind === 'pass')) SIG[Math.floor(Math.random() * SIG.length)].kind = 'turn'; };
   const BUS = CYC.bus.map(b => ({s:b[0], name:b[1]}));
   // 風車2基：実際は公園の西のはしと中ほど（道の南＝右）。そのままだと横へ30m離れて画面に入らないので、入口の右前へ寄せた
   const TURB = [{s:END + 7, u:26}, {s:END - 5, u:42}];   // 公園の中（入口の奥）。近づくときも、入口を向いたときも見える所
@@ -4279,7 +4283,7 @@ function makeCycle(){
   // ── 人と車 ──
   const me = {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9, bob:0};
   const nori = {z:12, bu:-2.4, v:6.5, x:0, phone:false, pt:6, drift:1, look:0, wob:0, dang:0, ph:0, hid:0, seen:true};
-  const st = {streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null, good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, say:0, msg:'', msgT:0, place:'', placeT:0, pi:0, carT:14, oppT:7, auto:false};
+  const st = {tags:[], streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null, good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, say:0, msg:'', msgT:0, place:'', placeT:0, pi:0, carT:14, oppT:7, auto:false};
   let cars = [];
   const CARC = ['#efe8da', '#a39c90', '#141210', '#16304a', '#c9b48f', '#8b8f93'];
   // ── 音（Web Audio・小さめ。イカ釣りの 🔈 の設定に合わせる）──
@@ -4491,9 +4495,9 @@ function makeCycle(){
     else { nori.x += (0 - nori.x) * dt * 1.6; if (nori.pt <= 0 && st.started){ nori.phone = true; nori.pt = rnd(5, 8); nori.drift = Math.random() < .5 ? -1 : 1; nori.wob = 0; } }
     // 信号：黄 → 赤で、典子は止まる線の手前で止まる。青になっても、スマホを見ていると気づかない
     SIG.forEach(sg => {
-      if (sg.sch && !sg.done && sg.st === 'g' && me.z > sg.s - 62){ sg.st = 'y'; sg.T = 3; sigSay('信号が黄色になった'); }
-      if (sg.st === 'r' && !sg.ext && nori.v < .4 && Math.abs(sg.s - 1.2 - nori.z) < 2.5){ sg.ext = true; sg.T = Math.max(sg.T, 7.5); }   // 典子が止まってから、少なくとも7秒半は赤
-      if (sg.st !== 'g'){ sg.T -= dt; if (sg.T <= 0){ if (sg.st === 'y'){ sg.st = 'r'; sg.T = 9.5; sigSay('赤信号。止まる'); } else { sg.st = 'g'; sg.done = true; sigSay('青になった！'); sg.go = t + (nori.phone ? 3.2 : .5); } } }
+      if (!sg.done && sg.st === 'g' && sg.kind !== 'pass' && me.z > sg.s - sg.trig){ if (sg.kind === 'turn'){ sg.st = 'y'; sg.T = 3; sigSay('信号が黄色になった'); } else { sg.st = 'r'; sg.T = sg.redT * rnd(.4, 1); sigSay('赤信号。止まる'); } }
+      if (sg.st === 'r' && !sg.ext && nori.v < .4 && Math.abs(sg.s - 1.2 - nori.z) < 2.5){ sg.ext = true; sg.T = Math.max(sg.T, sg.extT); }   // 典子が止まってから、少なくとも数秒（くじ 3.5〜9秒）は赤
+      if (sg.st !== 'g'){ sg.T -= dt; if (sg.T <= 0){ if (sg.st === 'y'){ sg.st = 'r'; sg.T = sg.redT; sigSay('赤信号。止まる'); } else { sg.st = 'g'; sg.done = true; sigSay('青になった！'); sg.go = t + (nori.phone ? 3.2 : .5); } } }
       const dn = sg.s - 1.2 - nori.z;
       // 黄で止まれる所にいれば止まる（止まれないほど近ければ通る）。赤では必ず止まる線の手前で止まる（11/30 前は勢いで通り過ぎていた）
       if (sg.st === 'g') sg.hold = false;
@@ -4722,6 +4726,7 @@ function makeCycle(){
     ctx.beginPath(); ctx.roundRect(tp[0] - 1.6 * k, tp[1] - 1.1 * k, 3.2 * k, 2 * k, .6 * k); ctx.fill();
     for (let j = 0; j < 3; j++){ ctx.save(); ctx.translate(tp[0], tp[1]); ctx.rotate(t * 1.1 + j * 2.094 + tb.u); ctx.beginPath(); ctx.moveTo(-.7 * k, 0); ctx.lineTo(-.15 * k, -18 * k); ctx.lineTo(.5 * k, 0); ctx.fill(); ctx.restore(); }
     ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.arc(tp[0], tp[1], .7 * k, 0, 7); ctx.fill();
+    if (tb === TURB[0] && cb[2] > 25 && mode === 'ride' && tp[0] > 40 && tp[0] < W - 40) tagAt(tp[0], tp[1] - 20 * k - 12, '宮川公園の風車');
   }
   function drawCar(c){
     if (c.bus){   // 路線バス（白に藍の帯。会社の名前は出さない）
@@ -4803,6 +4808,14 @@ function makeCycle(){
     if (nori.phone){ ctx.fillStyle = 'rgba(242,201,74,.32)'; ctx.beginPath(); ctx.ellipse(0, hy + 13, 13 + Math.sin(t * 7) * 1.2, 4.5, 0, 0, 7); ctx.fill(); }   // スマホの光（うつむいた顔の前から、肩の上にもれる）
     ctx.restore();
   }
+  // 景色の名前のタグ（11/30 矢貫「ランドマークの景色の上に名称をスポット」）
+  const tagAt = (x, y, txt) => st.tags.push([x, Math.max(130, y), txt]);
+  function drawTags(){
+    ctx.save(); ctx.font = '11px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    st.tags.forEach(([x, y, txt]) => { const w = ctx.measureText(txt).width + 14; ctx.fillStyle = 'rgba(14,13,12,.55)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 9, w, 18, 9); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - 4, y + 9); ctx.lineTo(x + 4, y + 9); ctx.lineTo(x, y + 14); ctx.fill(); ctx.fillStyle = '#efe8da'; ctx.fillText(txt, x, y + 1); });
+    ctx.restore(); st.tags = [];
+  }
   function drawSky(){
     const k = clamp(me.z / END, 0, 1);
     const bands = [[0, '#2d4f6e'], [.4, k > .55 ? '#c9b48f' : '#a39c90'], [.75, k > .55 ? '#ED6D46' : '#c9b48f']];
@@ -4821,11 +4834,12 @@ function makeCycle(){
       const xc = dirX(287); if (xc != null){ const hw = Math.tan(7.5 * Math.PI / 180) * F, hh = Math.tan(3.4 * Math.PI / 180) * F;   // 実際は高さ約2度。手前の丘に隠れないよう少し大きく
         ctx.fillStyle = '#7d8aa0'; ctx.beginPath(); ctx.moveTo(xc - hw, hz); ctx.lineTo(xc - hw * .14, hz - hh); ctx.lineTo(xc + hw * .14, hz - hh); ctx.lineTo(xc + hw, hz); ctx.fill();
         ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.moveTo(xc - hw * .36, hz - hh * .62); ctx.lineTo(xc - hw * .14, hz - hh); ctx.lineTo(xc + hw * .14, hz - hh); ctx.lineTo(xc + hw * .36, hz - hh * .62); ctx.lineTo(xc + hw * .16, hz - hh * .7); ctx.lineTo(xc, hz - hh * .6); ctx.lineTo(xc - hw * .18, hz - hh * .72); ctx.fill();
-        if (!st.fujiSeen && xc > 20 && xc < W - 20 && mode === 'ride'){ st.fujiSeen = true; st.fujiT = 2.6; SFX.play('fuji'); } } }
+        if (xc > 20 && xc < W - 20){ if (mode === 'ride') st.fujiSeen = true; tagAt(xc, hz - hh - 12, '富士山'); } } }
     if (day.sky === 'うす雲'){ ctx.fillStyle = 'rgba(239,232,218,.28)'; [[.12, .5, 60], [.24, .3, 90], [.3, .55, 140], [.62, .22, 200], [.9, .4, 260]].forEach(([fx, fy, a]) => { const xx = ((fx * W * 1.6 - (Math.atan2(cam.fy, cam.fx) * W * .9) + t * 3) % (W * 1.6) + W * 1.6) % (W * 1.6) - W * .3; ctx.beginPath(); ctx.roundRect(xx, hz * fy, W * .42, hz * .06, 8); ctx.fill(); }); }
     hill(-80, 80, 1.6, '#3a4a3c');          // 北：三浦の丘
     hill(55, 100, .45, '#5a6a7a');          // 東：房総（遠く、うすく）
-    if (k < .5) hill(170, 260, 1.0, '#3a4a3c');   // 南：城ヶ島（はじめのうち）
+    { const xb = dirX(78); if (xb != null && xb > 40 && xb < W - 40) tagAt(xb, hz - 14, '房総半島'); }
+    if (k < .5){ hill(170, 260, 1.0, '#3a4a3c'); const xj = dirX(215); if (k > .25 && xj != null && xj > 40 && xj < W - 40) tagAt(xj, hz - 22, '城ヶ島'); }   // 南：城ヶ島（はじめのうち）
     ctx.fillStyle = C.sea; ctx.fillRect(0, hz, W, vh - hz);
     // 鳥：トンビは空で輪をかき、カモメは海の上を
     BIRDS.forEach(b => { const xx = dirX(b.az); if (xx == null || xx < -20 || xx > W + 20) return; const yy = hz - Math.tan(b.el * Math.PI / 180) * F + Math.sin(b.ph * .3) * 6, sc = b.gull ? 5 : 9, fl = b.gull ? Math.sin(b.ph) * .6 : Math.sin(b.ph * .5) * .15;
@@ -4884,6 +4898,7 @@ function makeCycle(){
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, vh); ctx.clip();
     drawSky();
+    drawTags();   // 景色の名前は、空と遠くの景色のすぐ上（手前の物には隠れる）。風車の名前は前のこまで集めた物
     const i0 = Math.max(0, Math.floor(me.z / SEG) - 1), i1 = Math.min(NS - 2, i0 + 175);
     TURB.forEach(tb => { if (tb.s / SEG > i1) drawTurb(tb, true); });
     // 動く物を区切りに入れる
@@ -4951,7 +4966,6 @@ function makeCycle(){
     if (st.sigT > 0) chip(ctx, W / 2, 120, st.sigMsg, {dpr:DPR, w:W, col:st.sigMsg.startsWith('青') ? '#4fb3a0' : PAL.shu, pulse:true});
     if (st.lookT > 0 && noriBox.ok) chip(ctx, noriBox.x + noriBox.w / 2, noriBox.y - 22, '前を向いた！', {dpr:DPR, w:W, col:PAL.kin});
     if (st.goodT > 0) chip(ctx, W * .36, 154, st.goodTxt, {dpr:DPR, w:W, col:PAL.kin});
-    if (st.fujiT > 0) chip(ctx, W / 2, hz - 40, '富士山が見えた！', {dpr:DPR, w:W, col:PAL.kin, pulse:true});
     if (END - me.z < 70 && END - me.z > 8 && st.placeT <= 0) chip(ctx, W / 2, 62, `宮川公園（風車の下）まで ${Math.round(END - me.z)}m`, {dpr:DPR, w:W, col:PAL.kin});
     if (st.placeT > 0) chip(ctx, W / 2, 62, st.place, {dpr:DPR, w:W, col:PAL.kin});
     if (noriBox.ok){
@@ -4993,7 +5007,7 @@ function makeCycle(){
     if (Math.abs(el.clientWidth - W) > .5 || Math.abs(el.clientHeight - H) > .5) fit();   // iPhone はバーの出入りで画面の高さが変わるのに resize が来ないことがあり、絵が縦につぶれた（11/30）
     if (!paused) update(dt); draw(paused ? 0 : dt); raf = requestAnimationFrame(loop); };
   const wait = test => new Promise(res => { const iv = setInterval(() => { if (test()){ clearInterval(iv); res(); } }, 100); });
-  if (new URLSearchParams(location.search).has('dbg')) window.__cyc = {me, nori, st, SIG, day, endCard, noriBox, PARK, SG, cam, TURB, toCam, wp, get cars(){ return cars; }, get mode(){ return mode; }, set mode(v){ mode = v; },
+  if (new URLSearchParams(location.search).has('dbg')) window.__cyc = {me, nori, st, SIG, day, endCard, rollSig, noriBox, PARK, SG, cam, TURB, toCam, wp, get cars(){ return cars; }, get mode(){ return mode; }, set mode(v){ mode = v; },
     sim(sec){ for (let i = 0; i < sec * 60; i++){ update(1 / 60); if (i % 6 === 0) draw(0); } }, warp(z){ me.z = z; nori.z = z + 11; draw(0); }, draw(){ draw(0); }};
   return {
     open(){ $('#pic').classList.add('out'); $('#bg').style.backgroundImage = 'none'; $('#tint').className = ''; $('#glow').classList.remove('on');
@@ -5001,7 +5015,7 @@ function makeCycle(){
     close(){ SFX.amb(0); cancelAnimationFrame(raf); removeEventListener('resize', fit); el.classList.remove('on'); sheet(false); sndUI(false); helpUI(false); },
     async ride(){
       Object.assign(me, {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9}); Object.assign(nori, {z:12, bu:-2.4, v:6.5, x:0, phone:false, pt:6, drift:1, look:0, dang:0, wob:0, hid:0});
-      Object.assign(st, {good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, pi:0, place:PLACES[0][1], placeT:2.4, carT:14, oppT:7, yaw:0, started:false, streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null}); cars = []; roll(); BUS.forEach(b => b.used = false);
+      Object.assign(st, {good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, pi:0, place:PLACES[0][1], placeT:2.4, carT:14, oppT:7, yaw:0, started:false, tags:[], streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null}); cars = []; roll(); rollSig(); BUS.forEach(b => b.used = false);
       yt.textContent = '典子と宮川公園へ'; yh.textContent = '「はじめる」を押すと、走りだす。'; sheet(true); mode = 'intro';
       await wait(() => mode === 'lost' || mode === 'arrive'); helpUI(false); sndUI(false);
       sheet(false); return {lost:mode === 'lost', good:st.run ? Math.round(st.good / st.run * 100) : 0, shouts:st.shouts, hiyari:st.hiyari, bumps:st.bumps, shingo:st.shingo, secs:Math.round(st.run), best:Math.round(st.best), fuji:st.fujiSeen};
