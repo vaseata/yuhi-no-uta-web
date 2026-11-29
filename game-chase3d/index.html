@@ -104,7 +104,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130y"></script>
+<script src="data.js?v=1130z"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -181,7 +181,7 @@ const RS = new Float32Array(N); for (let i = 1; i < N; i++) RS[i] = RS[i - 1] + 
 const TAN = R.map((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(N - 1, i + 1)]; const L = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1; return [(b[0]-a[0]) / L, (b[1]-a[1]) / L]; });
 // 区間（点の番号から）と道の幅の半分（m）。路地は狭く、岸壁・埋立て地は広い
 const ZONE = new Array(N); { let k = 0; for (let i = 0; i < N; i++) { while (k + 1 < C.zones.length && i >= C.zones[k + 1][0]) k++; ZONE[i] = C.zones[k][1]; } }
-const ZHW = {shotengai: 3.1, kado: 4.0, bridge: 4.6, nada: 4.0, ikesu: 3.8, bridge2: 4.0, shitamachi: 2.9, port: 5.2, umetate: 6.5};
+const ZHW = {shotengai: 2.4, kado: 4.0, bridge: 4.6, nada: 4.0, ikesu: 3.8, bridge2: 4.0, shitamachi: 2.4, port: 5.2, umetate: 6.5};
 const HW = (i) => R[i][5] ? 4.6 : ZHW[ZONE[i]];
 const NARROW_Z = {shotengai: 1, shitamachi: 1};
 const DECK = (i) => R[i][5] === 1;
@@ -326,6 +326,95 @@ function buildBuildings() {
     let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts, []); } catch (e) { tris = []; }
     for (const t of tris) b.tri([pts[t[0]].x, y1, pts[t[0]].y], [pts[t[1]].x, y1, pts[t[1]].y], [pts[t[2]].x, y1, pts[t[2]].y], kr);
   }
+  return b.mesh();
+}
+
+// ---------- 日の出→三崎港の細い一本道（11/30 矢貫「人家がたくさんあり道が非常に狭い。この狭い通りをカーチェイスするのが醍醐味」）----------
+//   道の両側に、軒を寄せあう2階建ての家を道ぎわまで並べる。電柱と植木鉢が道にはみ出していて、よけながら走る
+const ALLEY = [];   // 道にはみ出した物 {s, lat(右が+), r(半径), kind}
+function buildAlley() {
+  const b = new B(), cell = 12, grid = new Map(), key = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
+  for (let i = 0; i < N - 1; i++) { const k = key(R[i][0], R[i][1]); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
+  const roadIn = (x, z, pad) => {   // その点が、ルートの路面（＋pad）にかかるか
+    const gx = Math.floor(x / cell), gz = Math.floor(z / cell);
+    for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const i of grid.get((gx + a) + ',' + (gz + c)) || []) {
+      const p = R[i], q = R[i + 1], dx = q[0] - p[0], dz = q[1] - p[1], L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / L2));
+      if (Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t) < HW(i) + pad && Math.abs(p[2] - groundAt(x, z)) < 4) return true;
+    }
+    return false;
+  };
+  const side = [];   // ほかの道の口（家を置かない）
+  for (const [w, line] of C.roads) for (const q of line) side.push(q);
+  const nearSide = (x, z) => side.some(q => Math.abs(q[0] - x) < 5 && Math.abs(q[1] - z) < 5 && Math.hypot(q[0] - x, q[1] - z) < 4.2 && !roadIn(q[0], q[1], .5));
+  const WALL = [COL.kinari, 0xdcd3c3, 0xe6dccb, COL.hai, 0xcfc4b0], ROOF = [0x3a3630, 0x4a4f57, COL.ai, 0x5a5048];
+  let r = 7;
+  const rand = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  const narrowAt = (s) => { const i = at(s).i; return NARROW_Z[ZONE[i]] && !DECK(i) && !HIGH(i); };
+  let s0 = 0; while (s0 < RS[N - 1] && !(ZONE[at(s0).i] === 'shitamachi')) s0 += 3;
+  // 家：通りの両側に、間口 4〜6.5m の家を道ぎわ（路面の端から 0.3m）に
+  for (const sd of [-1, 1]) {
+    let s = 0;
+    while (s < RS[N - 1]) {
+      const w = 4 + rand() * 2.5;
+      if (!narrowAt(s) || !narrowAt(s + w)) { s += 3; continue; }
+      const p = at(s + w / 2), hw = HW(p.i), off = hw + .3, d = 5 + rand() * 3, h = 5.2 + rand() * 2.6;
+      const cx = p.x - p.fz * sd * (off + d / 2), cz = p.z + p.fx * sd * (off + d / 2), ry = Math.atan2(-p.fx, -p.fz);
+      const ux = p.fx * w / 2, uz = p.fz * w / 2, nx = -p.fz * sd, nz = p.fx * sd;   // 道に沿う向き・道から外へ向かう向き
+      const fr = [[p.x + nx * off - ux, p.z + nz * off - uz], [p.x + nx * off + ux, p.z + nz * off + uz]];
+      const corners = [...fr, [fr[0][0] + nx * d, fr[0][1] + nz * d], [fr[1][0] + nx * d, fr[1][1] + nz * d], [cx, cz]];
+      if (corners.some(([x, z]) => roadIn(x, z, .15)) || nearSide(p.x + nx * off, p.z + nz * off)) { s += 2; continue; }
+      const gy = Math.min(...corners.map(([x, z]) => groundAt(x, z))), y0 = Math.min(gy, p.y) - 1, wc = WALL[Math.floor(rand() * WALL.length)];
+      b.box(cx, y0, cz, d, p.y - y0 + h, w - .25, ry, wc);
+      b.box(cx - nx * .35, p.y + h, cz - nz * .35, d + .9, .35, w + .1, ry, ROOF[Math.floor(rand() * ROOF.length)]);   // 屋根（道の上に少し張りだす軒）
+      const fx = p.x + nx * (off - .03), fz = p.z + nz * (off - .03);   // 道に向いた面：1階の戸と2階の窓
+      const shop = rand() < .3;
+      b.box(fx, p.y + .1, fz, .06, 2.1, w * .55, ry, shop ? 0x2a2622 : COL.sumi);
+      if (shop) b.box(fx - nx * .35, p.y + 2.2, fz - nz * .35, .8, .12, w * .7, ry, rand() < .5 ? COL.shu : COL.ai);   // 店のひさし
+      else b.box(fx - nx * .02, p.y + .3, fz - nz * .02, .05, 1.7, w * .52, ry, rand() < .5 ? COL.ai : 0x6b655d);   // 戸
+      b.box(fx, p.y + h - 2.4, fz, .06, 1.1, w * .6, ry, 0x2c3a4a);   // 2階の窓
+      b.box(fx - nx * .2, p.y + h - 2.5, fz - nz * .2, .45, .1, w * .64, ry, 0x8e877c);   // 窓の手すり
+      s += w;
+    }
+  }
+  // 電柱（25m ごとに左右かわりばんこ・道に 30cm はみ出す）と、ときどき植木鉢・自転車。電柱のあいだに電線
+  let prev = null, k = 0;
+  for (let s = s0 + 30; s < RS[N - 1]; s += 18 + rand() * 12) {
+    if (!narrowAt(s) || ZONE[at(s).i] !== 'shitamachi') continue;
+    const p = at(s), hw = HW(p.i), sd = (k++ % 2) ? 1 : -1, lat = sd * (hw - .3), ry = Math.atan2(-p.fx, -p.fz);
+    const x = p.x - p.fz * lat, z = p.z + p.fx * lat;
+    b.cyl(x, p.y - .5, z, .17, 9.5, 8, 0x9a9388, .15); b.box(x, p.y + 8.2, z, 1.6, .12, .12, ry, 0x6b655d);
+    b.cyl(x, p.y + .8, z, .19, .9, 8, COL.kin, .19);   // 足もとの黄色い巻き
+    ALLEY.push({s, lat, r: .25, kind: '電柱'});
+    if (prev) { const dx = x - prev[0], dz = z - prev[2], L = Math.hypot(dx, dz);
+      for (const dy of [7.9, 8.5]) b.box((x + prev[0]) / 2, (p.y + prev[1]) / 2 + dy, (z + prev[2]) / 2, .04, .04, L, Math.atan2(dx, dz), 0x2a2622); }
+    prev = [x, p.y, z];
+    if (rand() < .6) {   // 植木鉢・自転車（電柱の反対側、少し先）
+      const s2 = s + 7 + rand() * 6; if (!narrowAt(s2)) continue;
+      const q = at(s2), h2 = HW(q.i), bike = rand() < .4, l2 = -sd * (h2 - (bike ? .45 : .35)), x2 = q.x - q.fz * l2, z2 = q.z + q.fx * l2, r2 = Math.atan2(-q.fx, -q.fz);
+      if (bike) { b.box(x2, q.y + .1, z2, .08, .9, 1.6, r2, COL.ai); b.box(x2, q.y + .75, z2, .5, .06, .12, r2, 0x8e877c); }
+      else { b.cyl(x2, q.y, z2, .32, .55, 8, COL.koge, .25); b.cyl(x2, q.y + .5, z2, .45, .7, 7, 0x4f6b3a, .1); }
+      ALLEY.push({s: s2, lat: l2, r: bike ? .3 : .35, kind: bike ? '自転車' : '植木鉢'});
+    }
+  }
+  // 道の半分をふさいで止めてある軽トラ（80〜110m ごと・左右かわりばんこ）。反対側へよけないと、こする
+  k = 0;
+  for (let s = s0 + 55; s < RS[N - 1]; s += 80 + rand() * 30) {
+    if (!narrowAt(s - 4) || !narrowAt(s + 4) || ZONE[at(s).i] !== 'shitamachi' || curv(s) > .03) continue;
+    if (ALLEY.some(o => Math.abs(o.s - s) < 6)) s += 7;
+    const p = at(s), hw = HW(p.i), sd = (k++ % 2) ? -1 : 1, lat = sd * (hw - .85), ry = Math.atan2(-p.fx, -p.fz);
+    const x = p.x - p.fz * lat, z = p.z + p.fx * lat, fx = p.fx, fz = p.fz, Y = p.y;
+    const kc = [COL.kinari, 0xdfe3e6, COL.kinari][k % 3];
+    b.box(x - fx * 1.05, Y + .45, z - fz * 1.05, 1.45, 1.35, 1.25, ry, kc);              // 運転台
+    b.box(x - fx * 1.25, Y + 1.15, z - fz * 1.25, 1.36, .5, .55, ry, 0x2c3a4a);          // 前の窓
+    b.box(x + fx * .75, Y + .45, z + fz * .75, 1.45, .25, 2.1, ry, COL.hai);             // 荷台の床
+    for (const q of [-1, 1]) b.box(x + fx * .75 - fz * q * .7, Y + .7, z + fz * .75 + fx * q * .7, .06, .4, 2.1, ry, kc);   // あおり
+    b.box(x + fx * 1.8, Y + .7, z + fz * 1.8, 1.45, .4, .06, ry, kc);
+    for (const a of [-1.1, 1.1]) for (const q of [-1, 1]) b.cyl(x + fx * a - fz * q * .62, Y + .05, z + fz * a + fx * q * .62, .28, .42, 8, COL.sumi);
+    if (rand() < .6) b.box(x + fx * .6, Y + .7, z + fz * .6, 1.0, .5, .9, ry, [COL.ai, 0x4f6b3a, COL.koge][k % 3]);   // 荷物（網・箱）
+    ALLEY.push({s, lat, r: .75, len: 2.6, kind: '止めてある軽トラ'});
+  }
+  ALLEY.sort((a, c) => a.s - c.s);
   return b.mesh();
 }
 
@@ -511,6 +600,7 @@ const t0 = performance.now();
 const terrain = buildTerrain(); scene.add(terrain);
 scene.add(buildRoads());
 scene.add(buildBuildings());
+scene.add(buildAlley());
 const MK = buildMarks(); scene.add(MK.mesh); BOATS.forEach(m => scene.add(m));
 const SKY = buildSky(); scene.add(SKY.g);
 const lamps = MK.blink.map(([x, y, z]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), new THREE.MeshBasicMaterial({color: 0xfff6c8, fog: false})); m.position.set(x, y, z); scene.add(m); return m; });
@@ -749,7 +839,7 @@ $('pausep').addEventListener('pointerdown', e => { e.stopPropagation(); const id
   if (id === 'p_go' || id === 'pausep') closePause();
   else if (id === 'p_zone') { closePause(); S.catches--; restart(false); }
   else if (id === 'p_quit') { if (e.target.dataset.q) location.reload(); else openPause(true); } });
-addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'drive' && !paused) openPause(false); });   // 画面を離れたら止める
+addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'drive' && !paused && !Q.has('dbg')) openPause(false); });   // 画面を離れたら止める
 function helpDraw() { const [h, b, svg] = HELP[helpI]; $('hcard').innerHTML = `<div class="hn">遊び方とコツ　${helpI + 1} / ${HELP.length}</div><svg viewBox="0 0 240 130">${svg}</svg><h3>${h}</h3><p>${b}</p>
   <div class="hb"><button data-k="-1">←</button><button data-k="0">とじる</button><button data-k="1">→</button></div>`; }
 $('helpb').addEventListener('pointerdown', e => { e.stopPropagation(); paused = true; helpI = 0; helpDraw(); $('help').style.display = ''; });
@@ -770,6 +860,7 @@ function showCap() { const c = $('cap'); if (!caps.length) { c.style.display = '
 function say(m) { msg = m; msgT = 1.6; }
 function go() { SFX.init(); SFX.play('start'); S.mode = 'drive'; $('start').style.display = 'none'; setTimeout(() => $('hint').style.display = 'none', 6000); S.zk = zoneIdx(S.s); caption(CAP[ZST[S.zk][1]] || []); }
 function startLeg(k, fresh) {
+  for (const o of ALLEY) o.hit = 0;
   S.leg = 0; S.s = Math.max(LEGS[0][0], ZST[k][0] + (k ? 5 : 0)); S.zk = k; S.v = fresh ? 0 : Math.max(S.v, 8); const hw = HW(at(S.s).i); S.lat = S.latT = -hw / 2;
   if (fresh) { Object.assign(sed, {st: 'wait', gap: 40, wait: 2, n: 0, safe: 0, rv: 0, lat: -hw / 2}); oshi = 0; }
   else Object.assign(sed, {st: sed.st === 'wait' ? 'wait' : 'follow', gap: Math.max(22, Math.min(sed.gap, 30)), n: 0, safe: 3, rv: 0, lat: -hw / 2});
@@ -915,6 +1006,7 @@ function autopilot(hw) {   // 確認用（?auto）：カーブは内側、トラ
   if (['along', 'tell'].includes(sed.st) && Math.abs(sed.gap) < 6) t = Math.min(t, sed.lat - 2.6, hw - 1.4);   // 横にいる時は寄らない
   if (S.lat > 0 && TRAF.some(c => c.dir > 0 && Math.abs(c.s - S.s) < 7.5)) t = Math.max(t, hw / 2);   // 追い抜きの途中は、抜ききるまで右の車線
   t = Math.max(t, -hw + 1.3);
+  const ob = ALLEY.find(o => o.s - S.s > -1 - (o.len || 0) && o.s - S.s < (mid ? 10 : 16) && !o.hit); if (ob) t = clamp(ob.lat > 0 ? ob.lat - 1.45 - ob.r : ob.lat + 1.45 + ob.r, -hw + 1.1, hw - 1.1);   // 細い道：はみ出した物をよける
   S.latT = t;
 }
 const ST = {line: 0, keep: 0, truck: 0, scrape: 0, maxOshi: 0, closest: 99, contact: 0, blocked: 0, traffic: 0, pass: 0};
@@ -1105,6 +1197,12 @@ function step(dt) {
     S.inT = ins > .5 ? (S.inT || 0) + dt : 0; S.inCool = Math.max(0, (S.inCool || 0) - dt);
     if (S.inT > 1.2 && !S.inCool) { ST.line++; S.inCool = 6; }   // 札は出さない（小説に無い言葉なので。11/30 矢貫）
     const scrape = Math.abs(S.lat) >= hw - 1.12; if (scrape) { vmax *= .75; if (msgT < -2 && S.v > 6) { say('壁をこすった'); ST.scrape++; SFX.play('scrape'); BUZZ(1); } }
+    for (const o of ALLEY) {   // 細い一本道：はみ出した電柱・植木鉢・自転車をよける（こすると大きく遅れる。ゲームオーバーにはしない）
+      if (o.s < S.s - 5) continue; if (o.s > S.s + 5) break;
+      if (!o.hit && Math.abs(o.s - S.s) < 2.4 + (o.len || 0) / 2 && Math.abs(S.lat - o.lat) < .98 + o.r) {
+        o.hit = 1; const pole = o.kind === '電柱' || !!o.len; S.v *= pole ? .45 : .6; S.shake = pole ? .5 : .3; S.flash = .2; oshi += pole ? .1 : .05;
+        say(o.len ? '止めてあった軽トラにこすった！' : pole ? '電柱にこすった！' : `${o.kind}をはね飛ばした！`); msgT = 1.4; ST.scrape++; SFX.play(pole ? 'hit' : 'scrape'); BUZZ(pole ? 2 : 1); }
+    }
     vmax = Math.min(vmax, S.capV || 99);   // ゆっくりの車のうしろでは引っかかる
     // 11/30 矢貫「操作せず一般車両の後ろにいれば、黒いセダンは何もやってこない」→ 引っかかっていると、セダンが横に並んで迫り、
     //   9秒たっても抜け出せないと「追いつめられた」。右から追い越せば逃げられる
@@ -1175,6 +1273,8 @@ function step(dt) {
     // 黒いセダンがすぐうしろにいる時は、カメラを高く・遠くして、セダンごしにベントレーが見えるように
     const close = clamp((14 - sed.gap) / 10, 0, 1), cd = 10 + close * 3, ch = 4.2 + close * 3.5;
     tmp.set(car.position.x - p.fx * cd, Math.max(at(S.s - cd).y, p.y) + ch, car.position.z - p.fz * cd);
+    if (NARROW_Z[ZONE[p.i]]) {   // 細い道：カメラは道の上をたどって、屋根より高い所から路地をのぞきこむ（家の中に入らないように）
+      const bb = at(S.s - 6); tmp.set(bb.x + rx * S.lat * .4, Math.max(bb.y, p.y) + 10 + close * 2, bb.z + rz * S.lat * .4); }
     tmp.y = Math.max(tmp.y, groundAt(tmp.x, tmp.z) + 2.5);
     if (!S.camInit) { camera.position.copy(tmp); S.camInit = 1; } else camera.position.lerp(tmp, Math.min(1, dt * 5));
     camera.position.x += jx; camera.position.y += jy;
