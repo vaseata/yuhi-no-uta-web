@@ -90,13 +90,14 @@
   <div class="go">押して出発</div><div class="kn">ゴールは二町谷（ふたまちや）の埋立て地。約4分半</div></div>
 <div class="panel" id="over" style="display:none"><b>追いつめられた</b><p id="overwhy"></p><p>……物語の二人は、ここを抜けた。</p><button id="again1">この区間から</button><button id="again0">最初から</button></div>
 <div class="panel" id="endp" style="display:none"><div class="win">逃げきった！</div><b id="rtitle"></b><table id="rrows"></table><p class="best" id="rbest"></p><p class="sm" id="rnote"></p>
-  <p class="hon">埋立て地のそばの白石漁港に顔見知りの船頭がいた。</p><p class="sm">このあと二人は白石漁港の漁船へ走り、船で港を出る。つづきは本で（本文 p.98〜99）。</p><button id="again2">もう一回</button></div>
+  <p class="hon">漁船は白波をあげてフルスロットルで港を離れた。<br>追って来た黒いセダンの男たちは堤防に立っていた。</p><p class="sm">つづきは本で（本文 p.99〜）。</p><button id="look">夕日をながめる</button><button id="again2">もう一回</button></div>
 <div id="prog"></div><button class="rb" id="helpb" aria-label="遊び方とコツ">？</button><button class="rb" id="snd" aria-label="音"></button>
+<button class="rb" id="rec" style="display:none;left:50%;transform:translateX(-50%);right:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 30px);width:auto;padding:0 16px;border-radius:16px;height:34px">記録を見る</button>
 <div id="help" style="display:none"><div class="card" id="hcard"></div></div>
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130n"></script>
+<script src="data.js?v=1130p"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -718,7 +719,9 @@ function startLeg(k, fresh) {
   TRUCKS.forEach(t => t.hitT = 0); S.camInit = 0;
 }
 function restart(fromStart) { $('over').style.display = 'none'; S.catches++; startLeg(fromStart ? 0 : S.leg, true); S.mode = 'drive'; caption([fromStart ? 'もう一度、商店街から。' : 'もう一度、ここから。']); }
-$('again1').onclick = () => restart(false); $('again0').onclick = () => restart(true); $('again2').onclick = () => { ST.closest = 99; PERCH.forEach(k => { k.st = 'sit'; k.g.visible = true; k.fly.visible = false; }); $('endp').style.display = 'none'; vbtn.style.display = ''; MEN.forEach(m => m.visible = false); TWO.forEach(m => m.visible = false); Object.keys(ST).forEach(k => ST[k] = 0); S.time = 0; S.catches = -1; restart(true); setView(S.view); };
+$('again1').onclick = () => restart(false); $('again0').onclick = () => restart(true); $('again2').onclick = () => location.reload();
+$('look').onclick = () => { $('endp').style.display = 'none'; $('rec').style.display = ''; };
+$('rec').onclick = () => { $('endp').style.display = ''; $('rec').style.display = 'none'; };   // 夕日の場面のあとは、読み込み直して最初から
 const placeEl = $('place'), infoEl = $('info'), fpsEl = $('fps');
 function nameAt(i) { let z = C.names[0][1]; for (const [k, t] of C.names) if (i >= k) z = t; return z; }
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
@@ -780,7 +783,7 @@ S.time = 0;
 function life(dt, p) {
   const t = performance.now() / 1000;
   for (const m of BOATS) { const ph = m.userData.ph; m.position.y = Math.sin(t * 1.3 + ph) * .25; m.rotation.z = Math.sin(t * 1.1 + ph) * .05; m.rotation.x = Math.sin(t * .9 + ph * 2) * .03; }
-  KCENTER.lerp(tmp2.set(car.position.x, 0, car.position.z), Math.min(1, dt * .15));   // 輪の中心は、車のあとをゆっくり追う
+  const kc = S.mode === 'boat' && BT.grp ? BT.grp.position : car.position; KCENTER.lerp(tmp2.set(kc.x, 0, kc.z), Math.min(1, dt * (S.mode === 'boat' ? .6 : .15)));   // 船に乗ったら、トンビも船の上を回る   // 輪の中心は、車のあとをゆっくり追う
   for (const g of GULLS) { const u = g.userData, a = t * u.sp + u.ph;
     g.position.set(KCENTER.x + Math.cos(a) * u.rad, u.h + Math.sin(t * .23 + u.ph) * 4, KCENTER.z + Math.sin(a) * u.rad);
     g.rotation.order = 'YXZ'; g.rotation.y = -a + (u.sp > 0 ? Math.PI : 0); g.rotation.z = u.sp > 0 ? -.28 : .28;   // 輪の内側へ傾けて滑空
@@ -824,9 +827,86 @@ function endShow(dt) {
     m.lookAt(a.x - a.fz * (L - 5), m.position.y, a.z + a.fx * (L - 5)); m.rotateY(Math.PI);
   });
   if (S.t > 3.4 && S.t < 3.45) { msg = '二人は車を飛び出し、白石漁港の船へ走った！'; msgT = 2.2; }
-  if (S.t > 5.6 && $('endp').style.display === 'none') result();
+  if (S.t > 5.6) startBoat();
+}
+// ── 終わり：漁船で港を出て、相模湾の夕日（11/30 矢貫「最後、船で逃げた後の美しい夕日を描いて完了に」）──
+//   ①暗転「白石漁港の漁船に飛び乗った」②船のうしろから、遠ざかる岸壁と立ちつくす黒ずくめの4人・白い航跡（本文 p.99 の2行）
+//   ③ゆっくり前を向くと、相模湾に沈む大きな夕日・海に金と朱の光の道・右に富士山・左に伊豆の山なみ ④記録
+const BT = {grp: null, wake: [], B0: new THREE.Vector3(), H: new THREE.Vector3(), quay: new THREE.Vector3(), sun: null};
+function startBoat() {
+  if (S.mode === 'bfade' || S.mode === 'boat') return;
+  S.mode = 'bfade'; S.t = 0; $('jumpok').textContent = ''; $('jumpt').textContent = '二人は、白石漁港の漁船に飛び乗った'; caps = []; showCap();
+}
+function setupBoat() {
+  const pe = at(END), best = {score: -1, a: 0};
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; let sc = 0; for (let d = 40; d <= 400; d += 20) if (groundAt(pe.x + Math.cos(a) * d, pe.z + Math.sin(a) * d) <= 0.01) sc++; else if (d < 120) sc -= 2; if (sc > best.score) { best.score = sc; best.a = a; } }
+  BT.H.set(Math.cos(best.a), 0, Math.sin(best.a));
+  let d0 = 10; while (d0 < 200 && groundAt(pe.x + BT.H.x * d0, pe.z + BT.H.z * d0) > 0.01) d0 += 4;   // 岸壁の際
+  BT.quay.set(pe.x + BT.H.x * (d0 - 3), 0, pe.z + BT.H.z * (d0 - 3)); BT.quay.y = groundAt(BT.quay.x, BT.quay.z) + .1;
+  BT.B0.set(pe.x + BT.H.x * (d0 + 8), 0, pe.z + BT.H.z * (d0 + 8));
+  // 漁船（白い船体・藍の操舵室・朱の帯）
+  const b = new B(); b.box(0, -.4, 0, 3.4, 1.7, 11, 0, COL.kinari, COL.hai); b.box(0, 1.3, 1.6, 2.4, 2, 3.4, 0, COL.kinari, COL.ai); b.box(0, 1.0, -3.8, 3.44, .3, 3, 0, COL.shu);
+  b.box(0, 1.3, -5.2, 1.2, .6, .6, 0, COL.kinari);
+  BT.grp = b.mesh(); BT.grp.rotation.y = Math.atan2(-BT.H.x, -BT.H.z); scene.add(BT.grp);
+  // 白い航跡（2本、毎こま伸ばす）
+  for (let k = 0; k < 2; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: COL.kinari, transparent: true, opacity: .75, side: THREE.DoubleSide})); m.rotation.x = -Math.PI / 2; scene.add(m); BT.wake.push(m); }
+  // 黒ずくめの4人は岸壁に並ぶ
+  const side = new THREE.Vector3(-BT.H.z, 0, BT.H.x);
+  MEN.forEach((m, k) => { m.visible = true; m.position.copy(BT.quay).addScaledVector(side, (k - 1.5) * 1.3); m.lookAt(BT.B0.x, m.position.y, BT.B0.z); m.rotateY(Math.PI); });
+  TWO.forEach(m => m.visible = false); car.visible = true;
+  // 夕日の空（はじめは隠す）
+  const g = new THREE.Group(), far = 5200, sunP = BT.H.clone().multiplyScalar(far);
+  const band = (r, y0, h, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 64, 1, true), new THREE.MeshBasicMaterial({color: c, side: THREE.BackSide, fog: false, depthWrite: false})); m.position.y = y0 + h / 2; m.renderOrder = -2; return m; };
+  // 空の帯（上から 藍紫 → 藤 → 朱 → 橙 → 金。平らな色を段に）
+  g.add(band(7400, -300, 4600, 0x2e2850)); g.add(band(7300, -300, 2600, 0x5a3f62)); g.add(band(7200, -300, 1700, 0x9a4f5a)); g.add(band(7100, -300, 1100, 0xd0603f)); g.add(band(7000, -300, 720, COL.shu)); g.add(band(6900, -300, 430, 0xf09a3a));
+  const disk = (r, c, op, dz) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({color: c, transparent: op < 1, opacity: op, fog: false, depthWrite: false})); m.position.copy(sunP).multiplyScalar(dz); m.position.y = 70; m.lookAt(0, 70, 0); m.renderOrder = -1; return m; };
+  g.add(disk(1500, COL.kin, .14, 1)); g.add(disk(950, 0xffd77a, .26, .995)); g.add(disk(520, 0xfff0c0, 1, .99));   // 夕日と光の輪（下は海に沈みかけ）
+  // 富士山（右）と伊豆の山なみ（左）のかげ
+  const mt = (ang, dist, w, h, c, flat) => { const sh = new THREE.Shape(); sh.moveTo(-w, 0); sh.lineTo(-w * flat, h); sh.lineTo(w * flat, h); sh.lineTo(w, 0); sh.lineTo(-w, 0);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({color: c, fog: false, depthWrite: false, transparent: true, opacity: 1})); const a = Math.atan2(BT.H.z, BT.H.x) + ang;
+    m.position.set(Math.cos(a) * dist, -20, Math.sin(a) * dist); m.lookAt(0, -20, 0); m.renderOrder = -1; return m; };
+  g.add(mt(.26, 5000, 900, 640, 0x2e2a46, .12));   // 富士山（右）
+  const fujiCap = (() => { const sh = new THREE.Shape(); sh.moveTo(-170, 520); sh.lineTo(-108, 640); sh.lineTo(108, 640); sh.lineTo(170, 520); sh.lineTo(-170, 520);   // 雪の頂
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({color: 0xd8c8d8, fog: false, depthWrite: false, transparent: true, opacity: 1})); const a = Math.atan2(BT.H.z, BT.H.x) + .26;
+    m.position.set(Math.cos(a) * 4990, -20, Math.sin(a) * 4990); m.lookAt(0, -20, 0); m.renderOrder = -1; return m; })(); g.add(fujiCap);
+  g.add(mt(-.3, 5000, 1500, 170, 0x342c48, .7)); g.add(mt(-.16, 5000, 700, 110, 0x3a3150, .6));   // 伊豆の山なみ（左）
+  // 海の色の段（遠いほど夕焼けを映す。平らな色の帯を3段）
+  for (const [d0, d1, c] of [[-4000, 700, 0x2f2848], [700, 1800, 0x4a3458], [1800, 3400, 0x7a4058], [3400, 8800, 0xb0564a]]) {   // 海はこの帯で塗りかえる（もとの海は隠す）
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(30000, d1 - d0), new THREE.MeshBasicMaterial({color: c, fog: false, depthWrite: false, transparent: true, opacity: 1})); m.renderOrder = .5;   // 夕日の光の輪より後に描いて、水平線より下を隠す
+    m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(BT.H.x, BT.H.z); m.position.copy(BT.H).multiplyScalar((d0 + d1) / 2); m.position.y = .08; g.add(m); }
+  // 海の上の光の道（金と朱の平らな帯。毎こま少しゆらす）
+  BT.glit = [];
+  for (let k = 0; k < 40; k++) { const d = 25 + k * k * 3, w = 3 + d * .09, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: k % 3 === 0 ? COL.shu : COL.kin, transparent: true, opacity: .9, fog: false}));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.material.depthWrite = false; m.userData = {d, w, ph: Math.random() * 6}; g.add(m); BT.glit.push(m); }
+  g.visible = false; scene.add(g); BT.sun = g;
+}
+function boatStep(dt) {
+  const t = S.t, dist = t < 3 ? 1.2 * t * t : 10.8 + (t - 3) * 7.2;   // ぐっと加速して、全速で港を出る
+  const pos = BT.B0.clone().addScaledVector(BT.H, dist), bob = Math.sin(t * 2.2) * .15;
+  BT.grp.position.set(pos.x, bob, pos.z); BT.grp.rotation.x = -Math.min(.08, t * .03) + Math.sin(t * 1.7) * .015;
+  BT.wake.forEach((m, k) => { const sd = k ? 1 : -1, len = Math.max(1, dist + 6), side = new THREE.Vector3(-BT.H.z, 0, BT.H.x);
+    m.scale.set(1.2 + len * .05, len, 1); m.position.copy(BT.B0).addScaledVector(BT.H, len / 2 - 4).addScaledVector(side, sd * (1.5 + len * .06)); m.position.y = .05;
+    m.rotation.z = -Math.atan2(BT.H.x, BT.H.z) + sd * .08; m.material.opacity = .75; });
+  // 夕日の場面へ
+  if (t > 8.5 && !BT.sun.visible) { BT.sun.visible = true; SKY.sky.visible = false; scene.background = new THREE.Color(0x231c3a); scene.fog.color.set(0xd0603f); scene.fog.near = 150; scene.fog.far = 3800;
+    SKY.g.children[0].visible = false; caption(['相模湾に、夕日が沈んでいく。']); SFX.play('mys'); }
+  if (BT.sun.visible) { BT.sun.position.set(camera.position.x, 0, camera.position.z);
+    BT.glit.forEach((m, k) => { const u = m.userData, wob = Math.sin(performance.now() / 300 + u.ph);
+      m.position.copy(BT.H).multiplyScalar(u.d); m.position.y = .2; m.scale.set(u.w * (1 + .3 * wob), 1.5 + u.d * .025, 1); m.rotation.z = -Math.atan2(BT.H.x, BT.H.z); m.material.opacity = .55 + .35 * Math.max(0, wob); }); }
+  if (t > 1 && t < 1.05) caption(['漁船は白波をあげてフルスロットルで港を離れた。', '追って来た黒いセダンの男たちは堤防に立っていた。']);
+  if (t > 17 && !result.done) result();
+  SFX.drive(Math.min(14, 2 + t * 2), 0, t < 16);
+}
+function boatCam(dt) {
+  const t = S.t, pos = BT.grp.position, turn = clamp((t - 7) / 3.5, 0, 1), e = turn * turn * (3 - 2 * turn);
+  // はじめは船のうしろから岸壁を見る → ゆっくり前（夕日）を向く
+  camera.position.set(pos.x - BT.H.x * (1 - e * 3), 4.6 - e * 1.2 + Math.sin(t * 2.2) * .15, pos.z - BT.H.z * (1 - e * 3));   // 操舵室の屋根の上から → 前へ出て舳先ごしに
+  const back = new THREE.Vector3(BT.quay.x, BT.quay.y + 2, BT.quay.z), fwd = new THREE.Vector3(pos.x + BT.H.x * 400, 95, pos.z + BT.H.z * 400);
+  const d1 = back.sub(camera.position).normalize(), d2 = fwd.sub(camera.position).normalize();
+  camera.lookAt(camera.position.clone().addScaledVector(d1.lerp(d2, e).normalize(), 50));
 }
 function result() {
+  if (result.done) { $('endp').style.display = ''; return; } result.done = 1;
   vbtn.style.display = 'none';
   const score = S.catches * 100 + ST.truck * 10 + ST.scrape * 3;   // 少ないほどよい
   let best = null; try { best = JSON.parse(localStorage.getItem('yuhi-chase3d-best3') || 'null'); } catch (e) {}
@@ -872,11 +952,13 @@ function step(dt) {
     S.fade = Math.min(1, S.t / .45);
     if (S.t > 1.6) { startLeg(S.leg + 1, false); S.mode = 'fadein'; S.t = 0; caption(CAP[LEGS[S.leg][2]] || []); }
   } else if (S.mode === 'fadein') { S.fade = Math.max(0, 1 - S.t / .45); if (S.t > .45) S.mode = 'drive'; }
+  else if (S.mode === 'bfade') { S.fade = Math.min(1, S.t / .6); if (S.t > 2.2) { setupBoat(); S.mode = 'boat'; S.t = 0; interior.visible = false; otani.visible = false; } }
+  else if (S.mode === 'boat') { S.fade = Math.max(0, 1 - S.t / .8); boatStep(dt); }
   else if (S.mode === 'end') {
     S.v = Math.max(0, S.v - 9 * dt); S.s = Math.min(S.s + S.v * dt, END + 1.5); sed.gap += (9 - sed.gap) * Math.min(1, dt); sed.lat += (S.lat + 2.4 - sed.lat) * dt;
     endShow(dt);
   }
-  if (S.mode !== 'jump' && S.mode !== 'fadein') S.fade = 0;
+  if (!['jump', 'fadein', 'bfade', 'boat'].includes(S.mode)) S.fade = 0;
   p = at(S.s);
   // 車を置く
   const rx = -p.fz, rz = p.fx, ahead = at(S.s + 2.5), back = at(S.s - 2.5);
@@ -887,7 +969,9 @@ function step(dt) {
   sedan.rotation.order = 'YXZ'; sedan.rotation.y = Math.atan2(-q.fx, -q.fz) + (sed.st === 'shove' ? .12 : 0); sedan.rotation.x = Math.atan2(at(S.s - sed.gap + 2.5).y - at(S.s - sed.gap - 2.5).y, 5);
   // カメラ
   const sh = S.shake > 0 ? S.shake * .25 : 0, jx = (Math.random() - .5) * sh, jy = (Math.random() - .5) * sh;
-  if (S.mode === 'end' && S.t > 1) {   // 行き止まり：車のまわりをゆっくり回って見せる
+  if (S.mode === 'boat') boatCam(dt);
+  else if (S.mode === 'bfade') {}
+  else if (S.mode === 'end' && S.t > 1) {   // 行き止まり：車のまわりをゆっくり回って見せる
     const a = (S.t - 1) * .35 + Math.atan2(-p.fx, -p.fz) + Math.PI * .85, r = 16;
     camera.position.set(car.position.x + Math.sin(a) * r, car.position.y + 6.5, car.position.z + Math.cos(a) * r); camera.lookAt(car.position.x, car.position.y + 1, car.position.z);
   } else if (S.view === 'seat') {
@@ -926,7 +1010,7 @@ function step(dt) {
   SKY.sky.position.set(camera.position.x, 0, camera.position.z);
   // 音：エンジンとタイヤの軋み（横の加速度が大きいほど）
   const lat_a = S.v * S.v * curv(S.s + 5);
-  SFX.drive(S.v, clamp((lat_a - 3.4) / 2.5, 0, 1), S.mode === 'drive' || S.mode === 'end');
+  if (S.mode !== 'boat') SFX.drive(S.v, clamp((lat_a - 3.4) / 2.5, 0, 1), S.mode === 'drive' || S.mode === 'end');
   life(dt, p);
   const on = (performance.now() / 1000) % 3 < .35; lamps.forEach(l => l.visible = on);
   hud(p);
@@ -951,6 +1035,7 @@ function mirror() {   // バックミラー：うしろの道と黒いセダン�
   if (side) { x.fillStyle = '#ED6D46'; x.fillRect(W - 14, 0, 14, H); }
 }
 function hud(p) {
+  const sea = S.mode === 'boat' || S.mode === 'bfade'; put($('info'), 'display', sea ? 'none' : ''); put($('prog'), 'display', sea ? 'none' : ''); put($('place'), 'display', sea ? 'none' : '');
   put(placeEl, 'text', nameAt(p.i));
   // 進み具合：7つの区間の帯（抜けた所は朱、いまの所はその割合）
   for (let k = 0; k < LEGS.length; k++) { const L = LEGS[k], f = k < S.leg ? 1 : k > S.leg ? 0 : clamp((S.s - L[0]) / (L[1] - L[0]), 0, 1); put(PROG[k], 'width', (f * 100).toFixed(0) + '%'); }
