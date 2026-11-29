@@ -1721,12 +1721,86 @@ function makeUmi(){
   const fit = () => { const r = el.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; };
   const sheet = on => { sh.classList.toggle('on', on); $('#box').style.visibility = on ? 'hidden' : ''; };
   el.onclick = () => { if (!sh.classList.contains('on')) step(); };
+  /* 11/29 矢貫「最後に効果音を入れて」：音のファイルを使わず、その場で作る（Web Audio）。レトロゲームの音色を、夜の海に合わせて小さめに。右上の🔈で消せる */
+  const SFX = (() => {
+    let ac = null, master = null, nb = null, amb = null, ambOn = false, drone = null, on = true;
+    try { on = localStorage.getItem('umiSfx') !== '0'; } catch (e) {}
+    const init = () => { try { if (ac){ if (ac.state === 'suspended') ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      ac = new C(); master = ac.createGain(); master.gain.value = on ? .55 : 0; master.connect(ac.destination);
+      nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (e) { ac = null; } };
+    const env = (g, t0, vol, att, dur) => { g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + att); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); };
+    const tone = (fr, dur, o = {}) => { const t0 = ac.currentTime + (o.at || 0), os = ac.createOscillator(), g = ac.createGain();
+      os.type = o.type || 'square'; os.frequency.setValueAtTime(fr, t0); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
+      env(g, t0, o.vol || .08, o.att || .004, dur); os.connect(g); g.connect(master); os.start(t0); os.stop(t0 + dur + .05); };
+    const noise = (dur, o = {}) => { const t0 = ac.currentTime + (o.at || 0), src = ac.createBufferSource(), bq = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = nb; src.loop = true; bq.type = o.ft || 'bandpass'; bq.Q.value = o.q || 1; bq.frequency.setValueAtTime(o.f || 1000, t0); if (o.to) bq.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
+      env(g, t0, o.vol || .15, o.att || .01, dur); src.connect(bq); bq.connect(g); g.connect(master); src.start(t0, Math.random()); src.stop(t0 + dur + .05); };
+    const notes = (list, o = {}) => list.forEach(([fr, at, d]) => tone(fr, d || .14, Object.assign({}, o, {at})));
+    const P = {
+      start(){ notes([[523, 0], [784, .08]], {vol:.05}); },
+      cast(){ noise(.32, {f:2600, to:500, q:1.5, vol:.16}); tone(900, .25, {type:'triangle', to:300, vol:.03}); },   /* ひゅっ */
+      plop(){ tone(620, .16, {type:'sine', to:130, vol:.22}); noise(.28, {f:1400, to:350, vol:.1, at:.02}); },     /* ぽちゃん */
+      jerk(){ noise(.09, {f:1800, to:3200, q:2, vol:.08}); tone(300, .06, {type:'triangle', to:520, vol:.04}); },    /* しゃくる */
+      bottom(){ tone(110, .12, {type:'sine', to:60, vol:.18}); },
+      rock(){ tone(180, .06, {type:'square', to:120, vol:.05}); tone(140, .08, {type:'sine', to:70, vol:.15, at:.03}); },
+      atari(){ notes([[1320, 0, .07], [1760, .07, .1]], {vol:.06}); },                                                    /* ピクッ */
+      hook(){ tone(160, .18, {type:'sine', to:70, vol:.25}); noise(.12, {f:500, vol:.1}); },                               /* 合わせ */
+      reel(){ tone(2200 + Math.random() * 300, .018, {type:'square', vol:.018}); },                                        /* リールのカリカリ */
+      pull(){ for (let i = 0; i < 6; i++) tone(320 - i * 18, .03, {type:'sawtooth', vol:.05, at:i * .035}); },            /* ジジジッ（ドラグ） */
+      alarm(){ tone(1480, .06, {type:'square', vol:.035}); },                                                              /* 切れそう */
+      miss(){ notes([[440, 0], [349, .1], [262, .2, .22]], {vol:.045, type:'triangle'}); },
+      snap(){ noise(.07, {f:4000, q:.7, vol:.25}); tone(1900, .1, {type:'square', to:400, vol:.04}); notes([[392, .15], [294, .27, .25]], {vol:.04, type:'triangle'}); },
+      release(){ notes([[523, 0, .1], [440, .09, .14]], {vol:.035, type:'triangle'}); noise(.2, {f:900, to:300, vol:.06, at:.05}); },
+      net(){ noise(.45, {f:1100, to:300, q:.8, vol:.16}); tone(400, .2, {type:'sine', to:180, vol:.08, at:.05}); },    /* ざばっ */
+      catch(){ notes([[523, 0], [659, .09], [784, .18], [1047, .27, .25]], {vol:.06}); },
+      bigcatch(){ notes([[392, 0], [523, .1], [659, .2], [784, .3], [1047, .4], [1319, .52, .4]], {vol:.065}); },
+      gedo(){ notes([[392, 0, .12], [370, .12, .2]], {vol:.045, type:'triangle'}); },
+      snag(){ tone(95, .2, {type:'sine', to:55, vol:.22}); tone(220, .07, {type:'square', to:150, vol:.04}); },          /* ごつっ */
+      tug(){ tone(150, .07, {type:'sine', to:110, vol:.12}); },
+      free(){ tone(260, .12, {type:'triangle', to:620, vol:.07}); noise(.12, {f:1500, vol:.05}); },
+      clear(){ notes([[523, 0, .12], [523, .12, .12], [523, .24, .12], [659, .36, .3], [587, .66, .14], [659, .8, .14], [784, .94, .5]], {vol:.06});
+        notes([[262, 0, .3], [330, .36, .3], [392, .94, .5]], {vol:.035, type:'triangle'}); },
+      end(){ notes([[392, 0, .2], [330, .2, .2], [262, .4, .4]], {vol:.045, type:'triangle'}); },
+      mys(){ [0, 1, 2].forEach(i => tone(880 * Math.pow(1.5, i), 1.6, {type:'sine', vol:.022, at:i * .25, att:.4})); },  /* 不思議な現象 */
+      splash(){ noise(.9, {f:900, to:250, q:.6, vol:.22}); noise(.6, {f:3000, to:1200, q:.8, vol:.07, at:.1}); },
+      whoosh(){ noise(2.2, {f:300, to:2400, q:1.2, vol:.1, att:.6}); tone(220, 2.2, {type:'sine', to:880, vol:.04, att:.8}); },
+      away(){ noise(2.8, {f:2400, to:400, q:1.2, vol:.07, att:.3}); tone(660, 2.6, {type:'sine', to:180, vol:.03, att:.2}); },
+      line(){ notes([[1175, 0, .07], [1568, .07, .12]], {type:'sine', vol:.07}); },
+      dots(){ notes([[330, 0, .1], [330, .35, .1], [330, .7, .1]], {type:'triangle', vol:.03}); }
+    };
+    return {
+      init,
+      play(k){ if (!ac || !on || !P[k]) return; try { P[k](); } catch (e) {} },
+      get on(){ return on; },
+      toggle(){ on = !on; try { localStorage.setItem('umiSfx', on ? '1' : '0'); } catch (e) {} init(); if (master) master.gain.setTargetAtTime(on ? .55 : 0, ac.currentTime, .05); return on; },
+      /* 波の音（低く、ゆっくり寄せては返す） */
+      amb(v){ if (!ac || v === ambOn) return; ambOn = v; try {
+        if (v && !amb){ const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+          src.buffer = nb; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 420; g.gain.value = 0; lfo.frequency.value = .13; lg.gain.value = .018;
+          lfo.connect(lg); lg.connect(g.gain); src.connect(lp); lp.connect(g); g.connect(master); src.start(); lfo.start(); amb = {g}; }
+        if (amb) amb.g.gain.setTargetAtTime(v ? .035 : 0, ac.currentTime, .6); } catch (e) {} },
+      /* 発光体のうなり：段階ごとに高く・大きく。0で止める */
+      drone(level){ if (!ac) return; try {
+        if (!drone && level > 0){ const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(); o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = 55; o2.frequency.value = 55.7; g.gain.value = 0;
+          o1.connect(g); o2.connect(g); g.connect(master); o1.start(); o2.start(); drone = {o1, o2, g}; }
+        if (drone){ const tt = ac.currentTime; drone.g.gain.setTargetAtTime(level * .09, tt, .8); drone.o1.frequency.setTargetAtTime(55 + level * 90, tt, 1.2); drone.o2.frequency.setTargetAtTime(55.7 + level * 92, tt, 1.2);
+          if (level <= 0){ const d = drone; drone = null; setTimeout(() => { try { d.o1.stop(); d.o2.stop(); } catch (e) {} }, 3000); } } } catch (e) {} },
+      get ctx(){ return ac; }
+    };
+  })();
+  function sndUI(on){
+    const old = document.getElementById('ikaSndBtn'); if (old) old.remove(); if (!on) return;
+    const b = document.createElement('button'); b.id = 'ikaSndBtn'; b.type = 'button';
+    const paint = () => { b.innerHTML = `<svg viewBox="0 0 20 20" width="17" height="17" style="display:block;margin:auto" fill="none" stroke="#efe8da" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 h3 l4 -3.5 v11 l-4 -3.5 h-3 z" fill="#efe8da"/>${SFX.on ? '<path d="M13 7.5 q1.8 2.5 0 5"/><path d="M15.4 5.5 q3.4 4.5 0 9"/>' : '<path d="M13 7.5 l5 5 M18 7.5 l-5 5"/>'}</svg>`; b.setAttribute('aria-label', SFX.on ? '音を消す' : '音を出す'); };
+    b.style.cssText = 'position:fixed;top:9px;right:98px;z-index:70;width:30px;height:30px;border-radius:50%;border:1.5px solid #efe8da;background:rgba(14,13,12,.6);color:#efe8da;font-size:14px;line-height:1;padding:0;cursor:pointer';
+    b.onclick = e => { e.stopPropagation(); SFX.toggle(); paint(); }; paint(); document.body.appendChild(b);
+  }
   // 海そのものを押して遊ぶ（下のボタンは使わない）。押す・離すは ib と同じ。影を追うときは、指の左右で明かりを動かす
   let seaPid = null;
   el.addEventListener('pointerdown', e => {
     if (!sh.classList.contains('on') || !sh.classList.contains('play')) return;
-    e.preventDefault();
-    if (f.st === 'intro'){ f.st = 'ready'; f.t0 = t; return; }   // 目的の札を押して、はじめる
+    e.preventDefault(); SFX.init();
+    if (f.st === 'intro'){ f.st = 'ready'; f.t0 = t; SFX.play('start'); return; }   // 目的の札を押して、はじめる
     // 結果の札（釣れた・逃げた）を見せているあいだは止める。達成・時間切れの札は押して先へ（11/29「すぐ次に移って分からない」）
     // 11/29 矢貫「ゲームバランスはとてもいい。3杯釣れたら発光体が浮上してゲームを終了」→ 達成の札の「つぎへ」で、光が浮上する場面へ
     if (f.card){ if (f.card.tap && f.card.t > .8){ const fin = f.card.kind === 'clear' && f.o.finale; f.card = null; if (fin) startFinale(); else f.st = 'over'; } return; }
@@ -1805,7 +1879,7 @@ function makeUmi(){
     'ゴンズイ':'ヒレに毒。さわらずに返す', 'ダツ':'明かりに向かって飛んでくる', '海藻':'底を引きずって、からんだ', '長靴':'……だれの長靴だろう'};
   const light = {on:false, x:0, rot:0, spin:0, y:0, stage:0, st:0, r:0, sx:0, sy:0, trail:[]};
   const joe = {stage:0, st:0, x:0, y:0, sx:0, kx:0, ky:0, bx:0, lit:0, fx:null};
-  if (new URLSearchParams(location.search).has('dbg')) window.__umi = {f, joe, light, get sea(){ return sea; }, get rocks(){ return rocks; }, forceSea:(() => { const v = new URLSearchParams(location.search).get('sea'); if (!v) return null; const [sky, tide, wind] = v.split(','); return Object.fromEntries(Object.entries({sky, tide, wind}).filter(([, x]) => x)); })()};   // &sea=雨のあと,小潮,向かい風   // 確認用
+  if (new URLSearchParams(location.search).has('dbg')) window.__umi = {f, joe, light, get sea(){ return sea; }, get rocks(){ return rocks; }, sfx:SFX, forceSea:(() => { const v = new URLSearchParams(location.search).get('sea'); if (!v) return null; const [sky, tide, wind] = v.split(','); return Object.fromEntries(Object.entries({sky, tide, wind}).filter(([, x]) => x)); })()};   // &sea=雨のあと,小潮,向かい風   // 確認用
   // 今夜の海（11/29 矢貫「天気や潮の様子で状況が変わるように」「イカが泳いでいる棚も調べて」）。遊ぶたびに選ぶ。
   // 調べ：大潮は潮がよく動き活性が上がりやすい・小潮は流れが無く活性が落ちる（ツリハック）。活性が高いと中層でも乗り、低いと底（ツリハック・All About）。
   // 雨のあとは濁る。月夜・闇夜で海中の明るさが変わる（All About）。月夜と闇夜でタナが変わる根拠は見つからず、ここはゲームの決まり
@@ -2175,7 +2249,7 @@ function makeUmi(){
     if (!f.goal){ f.st = 'over'; return; }
     if (f.o.finale) f.clearedOnce = true;   // 一晩め（三崎港）は今まで通り、すぐ物語へ
     f.endSecs = Math.round(t - f.t0); f.st = 'end'; held.ib = false; f.flash = 0;
-    const ok = f.count >= f.goal, cols = [PAL.shu, PAL.kin, '#efe8da', '#6faa6f', '#8cc8e6'];
+    const ok = f.count >= f.goal, cols = [PAL.shu, PAL.kin, '#efe8da', '#6faa6f', '#8cc8e6']; SFX.play(ok ? 'clear' : 'end');
     f.card = ok ? {kind:'clear', t:0, tap:true, title:`${f.goal}杯、達成！`, sub:`アオリイカ ${f.count}杯 釣りあげた`, note:[`緩めずに寄せた ${Math.min(f.count, f.tight || 0)}杯`, f.o.finale ? '海の底の光が、気になる…' : '面白いようにイカがつれた。'],
         conf:Array.from({length:46}, (_, i) => ({x:rnd(0, W), y:rnd(-vh * .5, 0), vx:rnd(-30, 30), vy:rnd(20, 90), r:rnd(0, 6), vr:rnd(-6, 6), c:cols[i % 5]}))}
       : {kind:'timeup', t:0, tap:true, title:'時間切れ', sub:f.count ? `アオリイカ ${f.count}杯 釣りあげた` : '今夜は、乗らなかった', note:['光のそばに投げて、緑の張りで寄せる'], conf:[]};
@@ -2424,6 +2498,8 @@ function makeUmi(){
     if (f.o.until && !f.clearedOnce && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom' || f.st === 'retrieve' || f.st === 'charge' || f.st === 'fly') && f.o.until({count:f.count, secs:t - f.t0, tries:f.tries})){ endCard(); return; }
     f.twitch = Math.max(0, f.twitch - dt); f.flash = Math.max(0, f.flash - dt * 1.5); f.castT = Math.max(0, (f.castT || 0) - dt);
     if (f.pop){ f.pop.t += dt; if (f.pop.t > 2) f.pop = null; }
+    if (f.st === 'retrieve'){ f.rk = (f.rk || 0) + dt; if (f.rk > .12){ f.rk = 0; SFX.play('reel'); } }
+    SFX.amb(sh.classList.contains('on') && sh.classList.contains('play') && view === 'side' && !f.paused);
     if (f.st === 'unhook'){ f.unhook -= dt; if (f.unhook <= 0){ f.st = 'ready'; ib.textContent = '投げる'; setHint('もう一度、光のそばへ。'); } }
     // 大物は、ときどきひとつだけ泳いでくる
     if (f.o.big && f.st !== 'intro' && f.st !== 'idle' && !squids.some(q => q.kind === 'big')){ f.bigIn -= dt; if (f.bigIn <= 0){ spawnBig(); f.bigIn = rnd(28, 40); } }
@@ -2445,7 +2521,7 @@ function makeUmi(){
     if (f.o.finale && !f.finale && window.__umi && window.__umi.finaleAt && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom') && (t - f.t0) > window.__umi.finaleAt) startFinale();   // 確認用（?dbg）だけ：時間で始める
     if (f.goal && !mys && !f.finale && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom')){ f.mysIn -= dt;
       if (f.mysIn <= 0){ const ks = Object.keys(MYS).filter(k => k !== f.mysLast), k = (window.__umi && window.__umi.mysForce) || ks[Math.floor(Math.random() * ks.length)];   /* mysForce は確認用 */
-        mys = {k, t:0, trail:[]}; f.mysLast = k; f.mysIn = rnd(25, 45);   /* 11/29 矢貫「メッセージが空を隠してUFOが見えない。現象が終わった後に表示を」→ 文は終わってから */ } }
+        mys = {k, t:0, trail:[]}; SFX.play('mys'); f.mysLast = k; f.mysIn = rnd(25, 45);   /* 11/29 矢貫「メッセージが空を隠してUFOが見えない。現象が終わった後に表示を」→ 文は終わってから */ } }
     if (mys){ mys.t += dt; if (mys.t > MYS[mys.k].dur){ const m = MYS[mys.k]; mys = null; if (typeof rpgSay === 'function') (async () => { await rpgSay({t:m.t, p:''}); if (m.after) rpgSay({t:m.after, p:''}); })(); } }
     bed.forEach(b => { if (b.k === 'kelp') b.ph += dt; if (b.k === 'crab'){ b.ph += dt; if (Math.sin(b.ph * .7) > .2) b.x += b.dir * 9 * dt; if (b.x < g.px + 20) b.dir = 1; if (b.x > W - 12) b.dir = -1; } });
     if (giant){ giant.ph += dt; giant.x += giant.dir * 7 * dt; if (giant.x < -160){ giant.dir = 1; giant.dy = rnd(.6, .8); } if (giant.x > W + 160){ giant.dir = -1; giant.dy = rnd(.6, .8); } }   // 巨大な魚影は、ゆっくり
@@ -2511,7 +2587,7 @@ function makeUmi(){
     // 釣り
     if (f.st === 'charge'){ f.pow += f.powDir * dt * .9; if (f.pow > 1){ f.pow = 1; f.powDir = -1; } if (f.pow < 0){ f.pow = 0; f.powDir = 1; } }
     if (f.st === 'fly'){ f.vy += 420 * dt; f.lx += f.vx * dt; f.ly += f.vy * dt;
-      if (f.ly >= g.sy){ f.ly = g.sy; f.st = 'sink'; f.vy = 0; glow(f.lx, g.sy + 4, 16, 16); for (let i = 0; i < 8; i++) splash.push({x:f.lx, y:g.sy, vx:rnd(-50, 50), vy:rnd(-160, -60), t:0}); setHint('しゃくって誘い、沈むあいだに抱かせる。'); } }
+      if (f.ly >= g.sy){ f.ly = g.sy; f.st = 'sink'; f.vy = 0; SFX.play('plop'); glow(f.lx, g.sy + 4, 16, 16); for (let i = 0; i < 8; i++) splash.push({x:f.lx, y:g.sy, vx:rnd(-50, 50), vy:rnd(-160, -60), t:0}); setHint('しゃくって誘い、沈むあいだに抱かせる。'); } }
     if (f.st === 'sink' || f.st === 'bottom'){
       f.jerk = Math.max(0, f.jerk - dt);
       if (f.jerk > 0){ f.ly -= 120 * dt; f.lx -= 18 * dt; } else if (f.st === 'sink'){ f.ly += 85 * dt; f.lx = Math.min(g.far, f.lx + SEA.tide[sea.tide].drift * (tideStop() ? .1 : 1) * dt); }   // 潮に流される
@@ -2519,19 +2595,21 @@ function makeUmi(){
       if (held.ix || (held.ib && f.holdT > .35)){ f.lx -= 110 * dt; f.ly -= 50 * dt; }
       f.ly = Math.max(g.sy + 6, f.ly);
       const rt = rockTop(f.lx), floor = rt !== null ? Math.min(g.fy - 8, rt - 3) : g.fy - 8; f.onRock = rt !== null && f.ly >= floor - 1;
-      if (f.ly >= floor){ f.ly = floor; if (f.st !== 'bottom'){ f.st = 'bottom'; setHint(f.onRock ? '岩の上に着いた。根掛かりに気をつけて。' : '底についた。しゃくって浮かせる。'); } } else if (f.st === 'bottom') f.st = 'sink';
+      if (f.ly >= floor){ f.ly = floor; if (f.st !== 'bottom'){ f.st = 'bottom'; SFX.play(f.onRock ? 'rock' : 'bottom'); setHint(f.onRock ? '岩の上に着いた。根掛かりに気をつけて。' : '底についた。しゃくって浮かせる。'); } } else if (f.st === 'bottom') f.st = 'sink';
       if (f.onRock && f.holdT > .35 && held.ib && Math.random() < dt * .9) snagNow();   // 岩の上で引きずると根掛かり
       if (f.lx < g.px + 10){ f.st = 'retrieve'; setHint('餌木を引き上げる。'); squids.forEach(q => q.want = 0); }
     }
-    if (f.st === 'atari'){ f.atari -= dt; if (f.atari <= 0){ f.st = 'sink'; ib.classList.remove('atari'); if (f.cand){ f.cand.want = 0; f.cand.gone = 3; f.cand.a = Math.PI * Math.random(); } setHint('……離れていった。');
+    if (f.st === 'atari'){ f.atari -= dt; if (f.atari <= 0){ f.st = 'sink'; ib.classList.remove('atari'); SFX.play('miss'); if (f.cand){ f.cand.want = 0; f.cand.gone = 3; f.cand.a = Math.PI * Math.random(); } setHint('……離れていった。');
       if (f.o.goal) showCard('miss', {title:'離れていった…', sub:'合わせが遅れた', note:['竿先がピクッとしたら、すぐ押す'], dur:1.6}); } }
     if (f.st === 'fight'){
       // 11/29 本文どおり：「イカ釣りはテンションを緩めてはいけない。竿のしなりで少しずつ獲物を引き寄せる」。
       // 押すと張る・離すとゆるむ。緑の中なら寄ってくる。イカが引く前に「引くぞ…」（0.7秒）、引くと張りが跳ねる。上の朱で身切れ、下の灰で外れる
       const p = f.prm, q0 = f.hooked;
+      if (held.ib){ f.rk = (f.rk || 0) + dt; if (f.rk > .085){ f.rk = 0; SFX.play('reel'); } }   /* 巻いているあいだ、リールが鳴る */
+      if (f.ten > .9){ f.alT = (f.alT || 0) - dt; if (f.alT <= 0){ f.alT = .22; SFX.play('alarm'); } } else f.alT = 0;   /* 切れそうな時 */
       f.hookT = Math.max(0, f.hookT - dt);
       f.ten += (held.ib ? .5 : -.42) * dt;
-      if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; if (f.hb){ f.hb.vx += 170; f.hb.vy += rnd(-40, 60); } glow(f.lx + 20, f.ly, 12, 16); f.run = {t:0, dur:rnd(.6, 1), d:p.back * 3};   /* 11/29 矢貫「！で魚が引くので、引く反対方向（底や右）へ引き返す動きに」→ 一瞬ずらすのでなく、沖の底のほうへ0.6〜1秒ぐっと走る */ inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
+      if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; SFX.play('pull'); if (f.hb){ f.hb.vx += 170; f.hb.vy += rnd(-40, 60); } glow(f.lx + 20, f.ly, 12, 16); f.run = {t:0, dur:rnd(.6, 1), d:p.back * 3};   /* 11/29 矢貫「！で魚が引くので、引く反対方向（底や右）へ引き返す動きに」→ 一瞬ずらすのでなく、沖の底のほうへ0.6〜1秒ぐっと走る */ inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
       else if (f.hookT <= 0 && f.gedo !== '長靴' && f.gedo !== '海藻'){ f.jetIn -= dt; if (f.jetIn <= 0) f.warn = .7; }   /* 11/29 矢貫「長靴などの無生物は引き返さない」 */
       // 11/29 調べ：イカは取り込む前に墨を吐く。岸の近くで一度だけ
       // 11/29 矢貫：僕が立つ岸辺の、海面に近い所（足もと）へ寄せたら釣れる。それまでは海面より上に出さない
@@ -2562,7 +2640,7 @@ function makeUmi(){
       if (f.gedo !== 'タコ' && f.hookT <= 0){ if (f.ten < p.band[0]){ f.slackT = (f.slackT || 0) + dt; f.slackEver = true; } else f.slackT = Math.max(0, (f.slackT || 0) - dt * 2); }
       if (f.slackT > (f.gedo ? 1.2 : .6)) f.ten = 0;   /* 11/29 矢貫「イカは魚より外れやすい？」→ イカは腕で抱いた所をカエシの無いカンナに掛けるので外れやすい。魚は口に掛かるので少し待つ */
       if (f.ten >= 1 || f.ten <= 0){
-        const cut = f.ten >= 1, g0 = f.gedo; drop(); f.gedo = null; f.st = 'sink'; ib.textContent = 'しゃくる'; inks.push({x:f.lx, y:f.ly, t:0});
+        const cut = f.ten >= 1, g0 = f.gedo; drop(); SFX.play(cut ? 'snap' : g0 ? 'release' : 'miss'); f.gedo = null; f.st = 'sink'; ib.textContent = 'しゃくる'; inks.push({x:f.lx, y:f.ly, t:0});
         if (q0.kind === 'ika' && !g0) spawn(1, light.on ? light.x : null);
         setHint(cut ? '強く巻きすぎて、イカの身が切れた。' : '糸がゆるんで、イカが餌木を離した。');
         showCard(g0 ? 'gedo' : 'miss', g0 ? (cut ? {gedo:g0, title:`${g0}が外れた`, sub:'外道。数には入らない', note:[''], dur:1} : {gedo:g0, title:`${g0}を外した`, sub:'ゆるめて、海へ返した', note:[''], dur:1}) :   /* 11/29 矢貫「外道はゆるめて外し、短い時間でイカ3杯を競う予定」→ 外道を外した札は短く */
@@ -2570,7 +2648,7 @@ function makeUmi(){
            note:[cut ? '「切れる」に近づいたら、指を離す' : '「イカ釣りはテンションを緩めてはいけない」', q0.kind === 'big' ? '大物は、また来るかも' : '']});
       }
       else if (dh < 20){   // 岸辺の海面近くまで寄せた → 取り込み（イカは玉網・小さな外道は抜き上げ）の動きへ
-        f.st = 'land'; f.landT = 0; f.landNet = !f.gedo || f.gedo === 'タコ'; held.ib = false; f.stuck = false;
+        f.st = 'land'; f.landT = 0; SFX.play('net'); f.landNet = !f.gedo || f.gedo === 'タコ'; held.ib = false; f.stuck = false;
         setHint(f.landNet ? '玉網を差し出して、すくう。' : '抜き上げる。'); }
     }
     // 11/29 矢貫「魚を引くと、引く方向の反対側に靡くように。物理シミュレーションを」：
@@ -2592,7 +2670,7 @@ function makeUmi(){
       if (d2 < sp * dt){ f.lx = gx; f.ly = gy; } else { f.lx += dx2 / d2 * sp * dt; f.ly += dy2 / d2 * sp * dt; }
       if (inW && Math.random() < .3) glow(f.lx, f.ly, 1, 4);
       if (!inW && Math.hypot(tx - f.lx, ty - f.ly) < 4){ f.st = 'ready'; ib.textContent = '投げる'; setHint('もう一度、投げる。'); } }
-    if (f.st === 'snag' && held.ib){ f.snagHold += dt; if (f.snagHold > 1.2){ f.st = 'ready'; held.ib = false; f.lx = f.tipX || g.tip[0]; f.ly = (f.tipY || g.tip[1]) + 14; f.ten = .5;
+    if (f.st === 'snag' && held.ib){ f.snagHold += dt; if (f.snagHold > 1.2){ SFX.play('snap'); f.st = 'ready'; held.ib = false; f.lx = f.tipX || g.tip[0]; f.ly = (f.tipY || g.tip[1]) + 14; f.ten = .5;
         showCard('miss', {title:'糸が切れた…', sub:'根掛かりで、餌木をなくした', note:['強く引かず、軽くあおる（タップ）'], dur:1.8}); setHint('新しい餌木を付けた。'); } }
     if (f.st === 'land'){
       f.landT += dt; if (f.landT > .5) f.ly = Math.max(g.sy - 30, f.ly - 70 * dt);   // 玉網に収まって、引き上げる
@@ -2600,8 +2678,8 @@ function makeUmi(){
         const q0 = f.hooked, big = q0.kind === 'big', giant = !!q0.giant, g0 = f.gedo; f.hooked = null; if (squids.includes(q0)) squids.splice(squids.indexOf(q0), 1); f.ten = .5; f.warn = 0;
         f.gedo = null; f.st = 'retrieve'; ib.textContent = '…';
         if (!big) spawn(1, light.on ? light.x : null);
-        if (g0){ setHint(`${g0}が掛かった。針を外して、海へ返す。`); showCard('gedo', {gedo:g0, title:`${g0}でした`, sub:GEDO_NOTE[g0] || '', note:['外道。数には入らない'], dur:1.9}); }
-        else { f.count += giant ? 3 : big ? 2 : 1; f.flash = 1; if (big) f.bigCaught = true;
+        if (g0){ SFX.play('gedo'); setHint(`${g0}が掛かった。針を外して、海へ返す。`); showCard('gedo', {gedo:g0, title:`${g0}でした`, sub:GEDO_NOTE[g0] || '', note:['外道。数には入らない'], dur:1.9}); }
+        else { f.count += giant ? 3 : big ? 2 : 1; f.flash = 1; SFX.play(big ? 'bigcatch' : 'catch'); if (big) f.bigCaught = true;
           setHint(big ? 'やがて１キロはあろうかという大物のアオリイカが海面に姿を見せた。' : '玉網に収まり引き上げた。よーし…');
           const tight = !f.slackEver; if (tight) f.tight = (f.tight || 0) + (big ? 2 : 1);
           // 夫婦の片割れ：釣られた所のそばに約15秒残るが、もう餌木には食いつかない（本文 p.12「申し訳ないね…」）
@@ -2614,7 +2692,7 @@ function makeUmi(){
     }
   }
   function atari(q){
-    f.st = 'atari'; f.cand = q; f.atari = night === 'minato' ? 1.3 : 1.6; f.twitch = .5;
+    f.st = 'atari'; f.cand = q; f.atari = night === 'minato' ? 1.3 : 1.6; f.twitch = .5; SFX.play('atari');
     f.gedo = null;
     if (f.o.gedo && q.kind === 'ika'){ let near = null, nd = 70; fauna.forEach(z => { const d = Math.hypot(z.x - f.lx, fy_(z) - f.ly); if (d < nd){ nd = d; near = z; } });
       if (near && Math.random() < .5){ f.gedo = near.k; fauna.splice(fauna.indexOf(near), 1); }   // 餌木のそばにいた魚影が掛かった
@@ -2628,19 +2706,19 @@ function makeUmi(){
     if (f.st === 'ready'){ f.st = 'charge'; f.pow = 0; f.powDir = 1; ib.textContent = '離して、投げる'; return; }
     if ((f.st === 'sink' || f.st === 'bottom') && f.onRock && Math.random() < .3){ snagNow(); return; }   // 岩の上でしゃくると、ときどき根掛かり
     if (f.st === 'snag'){ f.snagHold = 0; return; }
-    if (f.st === 'sink' || f.st === 'bottom'){ f.jerk = .32; f.st = 'sink'; f.vy = -1; return; }
-    if (f.st === 'atari'){ ib.classList.remove('atari'); f.st = 'fight'; f.hooked = f.cand; f.twitch = 0; f.ten = .5; f.warn = 0; f.hookT = .9; f.fightFrom = f.lx; ib.textContent = '巻く（押しているあいだ）';
+    if (f.st === 'sink' || f.st === 'bottom'){ f.jerk = .32; f.st = 'sink'; f.vy = -1; SFX.play('jerk'); return; }
+    if (f.st === 'atari'){ ib.classList.remove('atari'); f.st = 'fight'; SFX.play('hook'); f.hooked = f.cand; f.twitch = 0; f.ten = .5; f.warn = 0; f.hookT = .9; f.fightFrom = f.lx; ib.textContent = '巻く（押しているあいだ）';
       f.prm = PRM[f.hooked.giant ? 'giant' : f.hooked.kind === 'big' ? 'big' : f.gedo ? 'gedo' : 'ika']; f.hb = {x:f.lx + 22, y:f.ly + 4, vx:0, vy:0, seed:rnd(0, 6)}; f.cueShow = null; f.cueWant = null; f.inked = false; f.stuck = false; f.lowT = 0; f.slackT = 0; f.slackEver = false; f.run = null; f.jetIn = rnd(1.2, 2);
       if (f.hooked.kind === 'big'){ f.gedo = null; setHint(f.hooked.giant ? 'とんでもなく重い……巨大なアオリイカ！ 竿が折れそうにしなる。' : '大物！ 竿が満月のようにしなった。糸の張りを緑の中に。'); }
       else setHint('竿がしなった。テンションを緩めず、緑の張りで寄せる。'); return; }
   };
   // 根掛かり：強く引かず、軽くあおる（タップ）と外れることがある（ツリハック「竿で強く引っ張らない」）。長く押して強く引くと糸が切れて餌木をなくす
-  function snagNow(){ f.st = 'snag'; f.snagHold = 0; held.ib = false; f.twitch = .4; setHint('根掛かり！ 強く引かず、軽くあおる。'); }
+  function snagNow(){ SFX.play('snag'); f.st = 'snag'; f.snagHold = 0; held.ib = false; f.twitch = .4; setHint('根掛かり！ 強く引かず、軽くあおる。'); }
   ib.onrelease = () => {
-    if (f.st === 'snag'){ if (f.snagHold < .35){ f.twitch = .25; if (Math.random() < .3){ f.st = 'sink'; f.ly -= 12; f.onRock = false; f.jerk = .2; setHint('外れた！'); glow(f.lx, f.ly, 6, 8); } } return; }
+    if (f.st === 'snag'){ if (f.snagHold < .35){ f.twitch = .25; SFX.play('tug'); if (Math.random() < .3){ SFX.play('free'); f.st = 'sink'; f.ly -= 12; f.onRock = false; f.jerk = .2; setHint('外れた！'); glow(f.lx, f.ly, 6, 8); } } return; }
     if (f.st === 'charge'){ const g = G(); f.st = 'fly'; f.tries++;
       const tx = g.px + 40 + f.pow * SEA.wind[sea.wind].cast * (g.far - g.px - 40), T = .9; f.lx = g.tip[0]; f.ly = g.tip[1]; f.vx = (tx - f.lx) / T; f.vy = ((g.sy - f.ly) - 210 * T * T) / T;
-      f.castT = .28; ib.textContent = 'しゃくる'; setHint('ひゅっ。'); }
+      f.castT = .28; SFX.play('cast'); ib.textContent = 'しゃくる'; setHint('ひゅっ。'); }
   };
 
   const loop = now => {
@@ -2659,15 +2737,15 @@ function makeUmi(){
   async function startFinale(){
     f.finale = true; f.st = 'finale'; held.ib = false; mys = null; helpUI(false);   /* おわりの場面では？を下げる */ const sl = ms => new Promise(r => setTimeout(r, ms));
     const say = async (line, ms) => { if (typeof rpgSay === 'function') rpgSay({t:[line], p:'p.58', bottom:true}); await sl(ms || 900 + line.length * 45); };
-    light.stage = 1; light.st = 0; light.spin = .4; await say('夜明け近くになってその光がゆっくりと回転を始めた。');
+    SFX.drone(.3); light.stage = 1; light.st = 0; light.spin = .4; await say('夜明け近くになってその光がゆっくりと回転を始めた。');
     await say('「なななんだ？」', 1400);
-    light.stage = 2; light.st = 0; light.spin = 1.2; light.y0 = null; light.udur = (900 + 50 * 45 + 900 + 20 * 45) / 1000; await say('光はだんだんと回転のスピードを上げ、いくつもの線になって徐々に海底からゆっくりと浮かび上がってきた。');
-    light.stage = 3; light.st = 0; light.spin = 2; await say('やがて水面がこんもりと盛り上がって来た。');
-    const g = G(); light.stage = 4; light.st = 0; light.r = Math.min(W, vh) * .14; light.sx = light.x; light.sy = light.y; light.spin = 2.4; squids = [];
+    SFX.drone(.6); light.stage = 2; light.st = 0; light.spin = 1.2; light.y0 = null; light.udur = (900 + 50 * 45 + 900 + 20 * 45) / 1000; await say('光はだんだんと回転のスピードを上げ、いくつもの線になって徐々に海底からゆっくりと浮かび上がってきた。');
+    SFX.drone(.85); light.stage = 3; light.st = 0; light.spin = 2; await say('やがて水面がこんもりと盛り上がって来た。');
+    SFX.drone(1); SFX.play('splash'); const g = G(); light.stage = 4; light.st = 0; light.r = Math.min(W, vh) * .14; light.sx = light.x; light.sy = light.y; light.spin = 2.4; squids = [];
     await say('水しぶきを上げながら直径１０メートルの発光する球体が空中に浮かんできた。');
-    light.stage = 5; light.st = 0; await say('球体は僕たちの目の前を通り過ぎてゆっくりと夜空に向かって昇りはじめた。');
-    light.stage = 6; light.st = 0; dawnTo = 1; await say('やがて５０メートル程の高さまで昇ると回転が止まり、光の糸を引いて水平線の彼方に消えた。', 4200);
-    f.bye = true; await say('「今日は帰ろう…」と誰かが言った。', 3200);   /* 11/29 矢貫「今日は帰ろうの時、青木の吹き出しに『・・・』」 */
+    SFX.play('whoosh'); light.stage = 5; light.st = 0; await say('球体は僕たちの目の前を通り過ぎてゆっくりと夜空に向かって昇りはじめた。');
+    SFX.drone(0); SFX.play('away'); light.stage = 6; light.st = 0; dawnTo = 1; await say('やがて５０メートル程の高さまで昇ると回転が止まり、光の糸を引いて水平線の彼方に消えた。', 4200);
+    f.bye = true; SFX.play('dots'); await say('「今日は帰ろう…」と誰かが言った。', 3200);   /* 11/29 矢貫「今日は帰ろうの時、青木の吹き出しに『・・・』」 */
     f.endSecs = Math.round(t - f.t0); f.st = 'over';
   }
   // 11/29 矢貫「画面端に？マークで、このゲームの説明とコツを。UIはゲームから調べて」：
@@ -2770,7 +2848,7 @@ function makeUmi(){
       for (const m of msgs){ await new Promise(r => setTimeout(r, 700));
         const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:flex-end;gap:5px';
         row.innerHTML = `<span class="rd" style="font-size:10px;color:#24303f;text-align:right;line-height:1.2;min-width:24px"><br>${hm}</span><span style="background:#8de07a;color:#14210f;border-radius:14px 14px 3px 14px;padding:8px 12px;font-size:15px;max-width:230px">${m}</span>`;
-        lb.appendChild(row); last = row; }
+        lb.appendChild(row); last = row; SFX.play('line'); }
       await new Promise(r => setTimeout(r, 1400)); if (last) last.querySelector('.rd').innerHTML = `既読<br>${hm}`;
       await new Promise(r => setTimeout(r, 1300)); lf.textContent = 'いつも通り既読スルーだった。';
       bt.style.display = 'block'; bt.onclick = () => { ov.style.opacity = 0; setTimeout(() => { ov.remove(); res(); }, 300); };
@@ -2794,9 +2872,10 @@ function makeUmi(){
       f.o = o; f.limit = o.limit || 0; f.pop = null; f.gedo = null; f.bigIn = rnd(14, 22); f.t0 = t; f.card = null; f.endSecs = null; f.warn = 0;
       if (o.intro){ f.intro = o.intro; f.st = 'intro'; }
       if (f.goal) helpUI(true);
+      sndUI(true);
       // 目的を果たしたら update() が達成の札を出し、押されたら 'over'（11/29 すぐ物語へ移らない）
       await wait(() => f.st === 'over');
-      helpUI(false);
+      helpUI(false); sndUI(false); SFX.amb(false);
       this.secs = f.endSecs != null ? f.endSecs : Math.round(t - f.t0);
       // 11/29 矢貫「達成したら典子へLINEで送るイベントを」。本文「その夜、典子にＬＩＮＥをした。…いつも通り既読スルーだった。」
       if (f.goal){ const n = f.count, msgs = [];
