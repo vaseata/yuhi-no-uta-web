@@ -106,7 +106,7 @@
 <button id="view"></button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130zh"></script>
+<script src="data.js?v=1130zi"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1145,7 +1145,7 @@ const AMB = [];
   let r = 5; const rand = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
   const CC = [COL.kinari, 0x8f969c, 0xf6f1e6, 0x2a5a85, 0x6b655d, COL.shu, 0xf6f1e6, 0x3a3630, 0x8f969c, COL.kinari];
   for (const [k, ch] of chains.entries()) {
-    const nc = Math.max(2, Math.round(ch.L / 90)), nb = Math.max(1, Math.round(ch.L / 400));
+    const nc = Math.max(2, Math.round(ch.L / 90)), nb = Math.max(1, Math.round(ch.L / 1200));
     for (let i = 0; i < nc + nb; i++) { const bus = i < nb, m = bus ? makeBus() : makeTrafficCar(CC[(k * 7 + i) % CC.length]);
       AMB.push({m, ch, d: rand() * ch.L, dir: rand() < .5 ? 1 : -1, v: 0, vmax: bus ? 8.5 : 9 + rand() * 4, bus, half: bus ? 5.4 : 2.3}); }
   }
@@ -1182,7 +1182,7 @@ function ambStep(dt) {
 const TRAF = [];   // {s, dir(+1 同じ向き／−1 対向), v, m, lat}
 let tSame = rnd(6, 12), tOnc = rnd(4, 8);
 // 城ヶ島〜三崎港の京急バス（11/30 矢貫「城ヶ島ー三崎港間はよくバスが運行している」）。三9系統：三崎港→仲崎→日ノ出→北条→椿の御所→城ケ島大橋→白秋碑前→城ケ島漁港前→城ケ島
-//   （ジョルダン「三9」停車順）。この道すじはゲームの道とほぼ同じなので、一般の車の約3台に1台をバスにする。同じ向きのバスは停留所で7秒止まる
+//   （ジョルダン「三9」停車順）。この道すじはゲームの道とほぼ同じなので、一般の車の約8台に1台をバスにする（同時に1台まで。11/30 矢貫「バス多すぎ」）。同じ向きのバスは停留所で7秒止まる
 let TBUS = null;
 const BSTOP = [];
 { const [la0, lo0] = C.origin, KX = 111320 * Math.cos(la0 * Math.PI / 180), KY = 110540;
@@ -1204,8 +1204,8 @@ function spawnCar(dir, s, v, bus) { if (bus && !TBUS) TBUS = [makeBus(), makeBus
 function oncomingNear(s0, s1) { return TRAF.some(c => c.dir < 0 && c.s > s0 && c.s < s1); }
 function trafficStep(dt) {
   tSame -= dt; tOnc -= dt;
-  if (tSame <= 0) { tSame = rnd(20, 34); const bus = Math.random() < .35; spawnCar(1, S.s + rnd(220, 320), bus ? 9 : clamp((S.vn || 14) * .62, 8, 12), bus); }
-  if (tOnc <= 0) { tOnc = rnd(6, 13); const bus = Math.random() < .35; spawnCar(-1, S.s + rnd(330, 420), bus ? 11 : 12, bus); }
+  if (tSame <= 0) { tSame = rnd(20, 34); const bus = Math.random() < .12 && !TRAF.some(c => c.bus); spawnCar(1, S.s + rnd(220, 320), bus ? 9 : clamp((S.vn || 14) * .62, 8, 12), bus); }
+  if (tOnc <= 0) { tOnc = rnd(6, 13); const bus = Math.random() < .12 && !TRAF.some(c => c.bus); spawnCar(-1, S.s + rnd(330, 420), bus ? 11 : 12, bus); }
   S.capV = 99;
   for (let k = TRAF.length - 1; k >= 0; k--) {
     const c = TRAF[k];
