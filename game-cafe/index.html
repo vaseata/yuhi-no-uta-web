@@ -2219,7 +2219,10 @@ function makeUmi(){
     // 球体
     if (light.stage >= 4){
       const r = light.r, x = light.sx, y = light.sy;
-      light.trail.forEach((p, i) => { ctx.fillStyle = `rgba(255,214,150,${p.a})`; ctx.beginPath(); ctx.arc(p.x, p.y, 3 + p.a * 3, 0, 7); ctx.fill(); });
+      // 11/29 矢貫「円盤が飛び立つ痕跡をもっと細かい粒子に」：跡の1点ごとに、細かい光の粒を散らして、ちらちら光りながら消える
+      light.trail.forEach((p, i) => { for (let k = 0; k < 4; k++){ const h = ((i * 31 + k * 17) % 23) / 23, h2 = ((i * 13 + k * 29) % 19) / 19, sp = (1 - p.a) * 14 + 2;
+        const x = p.x + (h - .5) * sp + Math.sin(t * 3 + i + k) * .8, y = p.y + (h2 - .5) * sp + (1 - p.a) * 6, fl = .5 + .5 * Math.sin(t * (6 + h * 8) + i * 1.7 + k);
+        ctx.fillStyle = `rgba(255,236,200,${p.a * fl})`; ctx.fillRect(x, y, .9 + h2 * .7, .9 + h2 * .7); } });
       drawSaucer(x, y, r / 18, 'rgba(255,250,235,.95)', light.rot);   // 挿絵（img026）の光る円盤
       if (light.stage === 4){ ctx.strokeStyle = 'rgba(220,235,245,.5)'; ctx.lineWidth = 1.2;
         for (let i = 1; i < 5; i++){ ctx.beginPath(); ctx.ellipse(light.x, g.sy + 4, i * 26 + (t * 30 % 26), i * 5, 0, 0, 7); ctx.stroke(); } }
