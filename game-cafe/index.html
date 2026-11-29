@@ -1756,8 +1756,8 @@ function makeUmi(){
   // 掛かったイカの手ごわさ。band＝ちょうどよい張り（竿のしなり）、pull＝イカが引いたときの張りの跳ね、every＝引く間隔、speed＝寄ってくる速さ
   // 11/29 矢貫「釣れるまでが短すぎて、調節する楽しさが味わえない」→ 寄る速さを3分の1に、引くたびに少し沖へ戻される（back）。ふつう約8〜10秒・大物約15秒
   // 11/29 実際のエギングは、掛けてから取り込みまでふつう数十秒、大物は1分を超えることもある（目安・未確認）。ゲームでは縮めて、うまくやってふつう約14秒・大物約25秒
-  const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:28, back:12}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:22, back:12},
-    gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:42, back:6}};   // 外道は小さいので、イカの半分ほどで上がる
+  const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:19, back:12}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:13, back:12},
+    gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:26, back:6}};   // 外道は小さいので、イカの半分ほどで上がる
   let squids = [], inks = [], splash = [];
   // 外道（イカ以外に掛かる物）。11/29 矢貫「ほかに釣れてしまう物も入れて」→ 夜のエギングでよく掛かる魚と、海藻・ゴミを足した
   const GEDO = ['フグ', 'カサゴ', 'タコ', 'エソ', 'ゴンズイ', 'メバル', '海藻', '長靴'];
@@ -1891,8 +1891,8 @@ function makeUmi(){
     ctx.restore();
   }
   // 外道（フグ・カサゴ・タコ）。平らな塗り＋墨の線
-  function drawGedo(name, x, y){
-    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = '#24201c'; ctx.lineWidth = 1.5;
+  function drawGedo(name, x, y, ang = 0){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.strokeStyle = '#24201c'; ctx.lineWidth = 1.5;
     if (name === 'フグ'){ ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(17, -6); ctx.lineTo(17, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     else if (name === 'カサゴ'){ ctx.fillStyle = '#b5523a'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(-4, -13); ctx.lineTo(0, -6); ctx.lineTo(4, -12); ctx.lineTo(8, -6); ctx.fill(); ctx.stroke(); }
     else if (name === 'エソ'){ ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(-24, -5); ctx.lineTo(-24, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1903,8 +1903,13 @@ function makeUmi(){
       ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(-4, -2, 3.2, 0, 7); ctx.fill(); }
     else if (name === '海藻'){ ctx.strokeStyle = '#4f7a4a'; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let i = -1; i <= 1; i++){ ctx.beginPath(); ctx.moveTo(i * 5, 10); ctx.quadraticCurveTo(i * 5 + 8 * Math.sin(t * 3 + i), 0, i * 4, -12); ctx.stroke(); } ctx.restore(); return; }
     else if (name === '長靴'){ ctx.fillStyle = '#2d5a3c'; ctx.beginPath(); ctx.roundRect(-6, -13, 9, 20, 2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-6, 3, 18, 7, [1, 4, 3, 2]); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
-    else { ctx.fillStyle = '#b5523a'; ctx.beginPath(); ctx.arc(0, -4, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#b5523a';
-      for (let i = 0; i < 6; i++){ ctx.beginPath(); ctx.moveTo(-6 + i * 2.4, 3); ctx.quadraticCurveTo(-10 + i * 4 + Math.sin(t * 8 + i) * 4, 10, -8 + i * 3.2, 15); ctx.stroke(); } }
+    else {   // タコ（11/29 矢貫「直立のままなので、泳いでいる感じを」）：頭をふくらませては縮め、足は後ろへなびかせて波打つ。張り付いたら平たく広がる
+      const flat = f.stuck && f.st === 'fight', pump = Math.sin(t * 6);
+      if (flat) ctx.scale(1.35, .7); else ctx.scale(1 - pump * .06, 1 + pump * .1);
+      ctx.fillStyle = '#b5523a'; ctx.beginPath(); ctx.ellipse(0, -5, 8, 10, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#b5523a'; ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++){ const sx = -6 + i * 2.4, spread = flat ? (i - 2.5) * 5 : (i - 2.5) * (1.6 - pump * .8), w = Math.sin(t * 7 + i * .9) * (flat ? 1.5 : 3.5);
+        ctx.beginPath(); ctx.moveTo(sx, 3); ctx.quadraticCurveTo(sx + spread * .6 + w, 11, sx + spread + w * .6, flat ? 9 : 18 + pump * 2); ctx.stroke(); }
+      ctx.lineCap = 'butt'; }
     ctx.fillStyle = '#24201c'; ctx.beginPath(); ctx.arc(-3, -3, 1.4, 0, 7); ctx.fill(); ctx.restore();
   }
   // 左上：イカの形が朱で埋まっていく（目的の数だけ）＋残り時間の金の棒
@@ -2030,7 +2035,14 @@ function makeUmi(){
       ctx.restore();
       // 水の中は横向きに引かれ、抜き上げたら（水面より上）餌木からぶら下がる
       if (f.hooked){ const air = f.ly < G().sy; f.hooked.x = air ? f.lx + 2 : f.lx + 22; f.hooked.y = air ? f.ly + 22 : f.ly + 2; f.hooked.a = air ? Math.PI / 2 + Math.sin(t * 5) * .15 : 0;
-        f.gedo ? drawGedo(f.gedo, air ? f.lx : f.lx + 16, air ? f.ly + 16 : f.ly + 2) : drawSquid(f.hooked); }
+        const tang = f.gedo === 'タコ' && !air ? (f.stuck ? 0 : -1.3 + Math.sin(t * 3) * .15) : 0;   // タコは頭を岸へ向け、足をなびかせて進む
+        f.gedo ? drawGedo(f.gedo, air ? f.lx : f.lx + 16, air ? f.ly + 16 : f.ly + 2, tang) : drawSquid(f.hooked); }
+      // 取り込み：僕が玉網を差し出し、すくって引き上げる（本文「玉網に収まり引き上げた」）
+      if (f.st === 'land' && f.landNet){ const g = G(), hx = g.px * .55 + 8, hy = g.sy - 48, k = Math.min(1, f.landT / .45);
+        const nx = hx + (f.lx + 12 - hx) * k, ny = hy + (f.ly + 6 - hy) * k;
+        ctx.strokeStyle = '#b9b2a6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(nx - 10, ny - 8); ctx.stroke();
+        ctx.strokeStyle = '#efe8da'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(nx, ny, 16, 7, -.3, 0, 7); ctx.stroke();
+        ctx.strokeStyle = 'rgba(239,232,218,.45)'; ctx.lineWidth = 1; for (let i = -2; i <= 2; i++){ ctx.beginPath(); ctx.moveTo(nx + i * 6, ny + 2); ctx.quadraticCurveTo(nx + i * 3, ny + 16, nx, ny + 20); ctx.stroke(); } }
     } else { ctx.fillStyle = '#ED6D46'; ctx.beginPath(); ctx.ellipse(tip[0], tip[1] + 14, 7, 3, 1.4, 0, 7); ctx.fill(); }
     splash.forEach(p => { ctx.fillStyle = `rgba(220,235,245,${1 - p.t})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill(); });
     drawCue(tip);
@@ -2141,10 +2153,10 @@ function makeUmi(){
         ctx.save(); ctx.translate(x, y - 30); ctx.scale(k, k); ctx.fillStyle = '#f2c94a'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill();
         ctx.fillStyle = '#24201c'; ctx.font = '16px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('！', 0, 1); ctx.restore();
         ctx.strokeStyle = '#f2c94a'; ctx.lineWidth = 2.5; ctx.strokeRect(bxx - 4, byy - 4, 22, bh + 8); }
-      const want = f.hookT > 0 ? 'hook' : f.ten > hi ? 'hi' : f.ten < lo ? 'lo' : 'ok';
+      const want = f.stuck ? 'stuck' : f.hookT > 0 ? 'hook' : f.ten > hi ? 'hi' : f.ten < lo ? 'lo' : 'ok';
       if (want !== f.cueWant){ f.cueWant = want; f.cueWantAt = t; }
-      if (!f.cueShow || want === 'hook' || (f.cueWant !== f.cueShow && t - f.cueWantAt > .3 && t - (f.cueShowAt || 0) > .9)){ if (f.cueShow !== f.cueWant){ f.cueShow = f.cueWant; f.cueShowAt = t; } }
-      const CUE = {hook:['むむむ…乗った！', '#ED6D46', true], hi:['張りすぎ！ 指を離す', '#ED6D46', true], lo:['ゆるい！ 押して張る', '#ED6D46', true],
+      if (!f.cueShow || want === 'hook' || want === 'stuck' || f.cueShow === 'stuck' || (f.cueWant !== f.cueShow && t - f.cueWantAt > .3 && t - (f.cueShowAt || 0) > .9)){ if (f.cueShow !== f.cueWant){ f.cueShow = f.cueWant; f.cueShowAt = t; } }
+      const CUE = {stuck:['張り付いた！ 強く押して、一気にはがす', '#ED6D46', true], hook:['むむむ…乗った！', '#ED6D46', true], hi:['張りすぎ！ 指を離す', '#ED6D46', true], lo:['ゆるい！ 押して張る', '#ED6D46', true],
         ok:['緑のまま寄せる（押すと巻く・離すとゆるむ）', '#efe8da', false]}[f.cueShow];
       cueLabel(x, y - 66, CUE[0], CUE[1], CUE[2]);
     }
@@ -2223,11 +2235,23 @@ function makeUmi(){
       if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; f.lx = Math.min(g.far, f.lx + p.back); f.ly = Math.min(g.fy - 10, f.ly + p.back * .5); inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
       else if (f.hookT <= 0){ f.jetIn -= dt; if (f.jetIn <= 0) f.warn = .7; }
       // 11/29 調べ：イカは取り込む前に墨を吐く。岸の近くで一度だけ
-      const tx0 = f.tipX || g.tip[0], ty0 = f.tipY || g.tip[1], dxh = tx0 - f.lx, dyh = ty0 - f.ly, dh = Math.hypot(dxh, dyh) || 1;
-      if (q0.kind !== 'ika' || !f.gedo){ if (!f.inked && f.ly > g.sy && f.lx < g.px + 110){ f.inked = true; for (let i = 0; i < 3; i++) inks.push({x:f.lx + 24 + i * 6, y:f.ly + 4, t:-i * .15}); setHint('ぶしゅっ。取り込む前に、墨を吐いた。'); } }
+      // 11/29 矢貫：僕が立つ岸辺の、海面に近い所（足もと）へ寄せたら釣れる。それまでは海面より上に出さない
+      const tx0 = g.px + 26, ty0 = g.sy + 12, dxh = tx0 - f.lx, dyh = ty0 - f.ly, dh = Math.hypot(dxh, dyh) || 1;
+      if (q0.kind !== 'ika' || !f.gedo){ if (!f.inked && dh < 90){ f.inked = true; for (let i = 0; i < 3; i++) inks.push({x:f.lx + 24 + i * 6, y:f.ly + 4, t:-i * .15}); setHint('ぶしゅっ。取り込む前に、墨を吐いた。'); } }
+      // 11/29 調べ：タコは吸盤で岩や岸壁に張り付く。張り付かれたら一気に引きはがす（ツリハック）。
+      // ゆるめたまま1秒たつと張り付いて寄らなくなる。張りを上のほう（0.78以上）に0.4秒保つと、はがれる。8秒はがせないと外れる
+      if (f.gedo === 'タコ'){
+        f.ten = Math.max(.04, f.ten);   // タコは自分から抱きついているので、ゆるめても外れない（そのかわり張り付く）
+        if (!f.stuck){ f.lowT = f.ten < p.band[0] + .06 ? (f.lowT || 0) + dt : 0; if (f.lowT > .7){ f.stuck = true; f.stuckT = 0; f.peelT = 0; setHint(dh < 80 ? 'タコが岸壁に張り付いた！ 一気に引きはがす。' : 'タコが岩に張り付いた！ 一気に引きはがす。'); } }
+        else { f.stuckT += dt; f.peelT = f.ten > .78 ? f.peelT + dt : 0;
+          if (f.peelT > .4){ f.stuck = false; f.lowT = 0; f.ten = .55; setHint('はがした！ 寄せる。'); }
+          else if (f.stuckT > 8){ f.ten = 1; } }   // はがせないまま8秒 → 引きちぎれて外れる
+      }
       // 11/29 矢貫「釣れた判定が横だけはNG。手元に糸で引き上げて釣り上げた判定に」→ 竿先（手元）へ向かって寄せ、水面から抜き上げる
-      if (f.ten >= p.band[0] && f.ten <= p.band[1]){ const sp = p.speed * (f.ly < g.sy ? .8 : 1); f.lx += dxh / dh * sp * dt; f.ly += dyh / dh * sp * dt; }
+      if (f.stuck){}   // 張り付いているあいだは寄らない
+      else if (f.ten >= p.band[0] && f.ten <= p.band[1]){ f.lx += dxh / dh * p.speed * dt; f.ly += dyh / dh * p.speed * dt; }
       else { f.lx = Math.min(g.far, f.lx + 16 * dt); f.ly = Math.min(g.fy - 10, f.ly + 14 * dt); }
+      f.ly = Math.max(g.sy + 8, f.ly);   // 海面より上には出ない
       const drop = () => { f.hooked = null; if (squids.includes(q0)) squids.splice(squids.indexOf(q0), 1); f.ten = .5; f.warn = 0; ib.classList.remove('stop'); };
       if (f.ten >= 1 || f.ten <= 0){
         const cut = f.ten >= 1, g0 = f.gedo; drop(); f.gedo = null; f.st = 'sink'; ib.textContent = 'しゃくる'; inks.push({x:f.lx, y:f.ly, t:0});
@@ -2237,8 +2261,15 @@ function makeUmi(){
           {title:'逃げられた…', sub:cut ? (q0.kind === 'big' ? '張りすぎて、糸が切れた' : '強く巻きすぎて、イカの身が切れた') : 'ゆるめすぎて、外れた',
            note:[cut ? '「切れる」に近づいたら、指を離す' : '「外れる」まで、ゆるめない', q0.kind === 'big' ? '大物は、また来るかも' : '']});
       }
-      else if (dh < 18){   // 竿先まで抜き上げた
-        const big = q0.kind === 'big', g0 = f.gedo; drop(); f.gedo = null; f.st = 'ready'; ib.textContent = '投げる';
+      else if (dh < 20){   // 岸辺の海面近くまで寄せた → 取り込み（イカは玉網・小さな外道は抜き上げ）の動きへ
+        f.st = 'land'; f.landT = 0; f.landNet = !f.gedo || f.gedo === 'タコ'; held.ib = false; f.stuck = false;
+        setHint(f.landNet ? '玉網を差し出して、すくう。' : '抜き上げる。'); }
+    }
+    if (f.st === 'land'){
+      f.landT += dt; if (f.landT > .5) f.ly = Math.max(g.sy - 30, f.ly - 70 * dt);   // 玉網に収まって、引き上げる
+      if (f.landT > 1.1){
+        const q0 = f.hooked, big = q0.kind === 'big', g0 = f.gedo; f.hooked = null; if (squids.includes(q0)) squids.splice(squids.indexOf(q0), 1); f.ten = .5; f.warn = 0;
+        f.gedo = null; f.st = 'ready'; ib.textContent = '投げる';
         if (!big) spawn(1, light.on ? light.x : null);
         if (g0){ setHint(`${g0}が掛かった。針を外して、海へ返す。`); showCard('gedo', {gedo:g0, title:`${g0}でした`, sub:GEDO_NOTE[g0] || '', note:['外道。数には入らない'], dur:1.9}); }
         else { f.count += big ? 2 : 1; f.flash = 1;
@@ -2260,7 +2291,7 @@ function makeUmi(){
     if (f.st === 'ready'){ f.st = 'charge'; f.pow = 0; f.powDir = 1; ib.textContent = '離して、投げる'; return; }
     if (f.st === 'sink' || f.st === 'bottom'){ f.jerk = .32; f.st = 'sink'; f.vy = -1; return; }
     if (f.st === 'atari'){ ib.classList.remove('atari'); f.st = 'fight'; f.hooked = f.cand; f.twitch = 0; f.ten = .5; f.warn = 0; f.hookT = .9; f.fightFrom = f.lx; ib.textContent = '巻く（押しているあいだ）';
-      f.prm = PRM[f.hooked.kind === 'big' ? 'big' : f.gedo ? 'gedo' : 'ika']; f.cueShow = null; f.cueWant = null; f.inked = false; f.jetIn = rnd(1.2, 2);
+      f.prm = PRM[f.hooked.kind === 'big' ? 'big' : f.gedo ? 'gedo' : 'ika']; f.cueShow = null; f.cueWant = null; f.inked = false; f.stuck = false; f.lowT = 0; f.jetIn = rnd(1.2, 2);
       if (f.hooked.kind === 'big'){ f.gedo = null; setHint('大物！ 竿が満月のようにしなった。糸の張りを緑の中に。'); }
       else setHint('竿がしなった。テンションを緩めず、緑の張りで寄せる。'); return; }
   };
