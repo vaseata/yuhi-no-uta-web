@@ -21,8 +21,8 @@
   #view small{font-size:10px;color:#a39c90}
   #labels .chip{left:0;top:0;font-size:11px;background:rgba(20,18,16,.55);color:#efe8da;padding:2px 7px;border-radius:6px}
   #note{position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:9px;color:#a39c90;pointer-events:none}
-  #mir{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 72px);width:150px;text-align:center;pointer-events:none}
-  #mirc{width:150px;height:46px;border-radius:10px;display:block;background:#141210}
+  #mir{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 72px);width:180px;text-align:center;pointer-events:none}
+  #mirc{width:180px;height:60px;border-radius:10px;display:block;background:#141210}
   #sedan{position:relative;display:inline-block;margin-top:4px;font-size:12px}
   #gauge{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 176px);text-align:center;color:#efe8da;font-size:12px;font-weight:bold;pointer-events:none;background:rgba(20,18,16,.6);padding:4px 6px;border-radius:8px}
   #gauge i{display:block;width:170px;height:12px;background:rgba(14,13,12,.75);outline:1px solid #efe8da;margin-top:3px}
@@ -30,7 +30,7 @@
   #gauge.hot span{color:#ED6D46}
   #cap{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 76px);background:rgba(20,18,16,.72);color:#efe8da;
     font-family:"Hiragino Mincho ProN","Shippori Mincho",serif;font-size:14px;line-height:1.6;padding:8px 12px;pointer-events:none}
-  #cap.top{bottom:auto;top:calc(env(safe-area-inset-top) + 150px)}
+  #cap.top{bottom:auto;top:calc(env(safe-area-inset-top) + 168px)}
   #msg{left:50%;top:46%;transform:translateX(-50%);background:#ED6D46;color:#efe8da;font-size:16px;font-weight:bold}
   #msg.good{background:#f2c94a;color:#141210}
   #tellc{left:0;top:0}
@@ -77,7 +77,7 @@
 <div class="chip" id="info"></div>
 <div class="chip" id="fps"></div>
 <div class="chip" id="hint">左右になぞって、車線の中を動く</div>
-<div id="mir" style="display:none"><canvas id="mirc" width="300" height="92"></canvas><div class="chip" id="sedan"></div></div>
+<div id="mir" style="display:none"><canvas id="mirc" width="360" height="120"></canvas><div class="chip" id="sedan"></div></div>
 <div id="gauge" style="display:none"><span>追いつめられ</span><i><b id="gbar"></b></i></div>
 <div id="cap" style="display:none"></div>
 <div class="chip" id="msg" style="display:none"></div>
@@ -97,7 +97,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130v"></script>
+<script src="data.js?v=1130w"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -402,7 +402,9 @@ function makeCar(kind) {
     // 前：めっきの格子・ライト。うしろ：尾灯・番号の板
     const bx = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); g.add(m); return m; };
     bx(.95, .26, .04, 0x8a8f94, 0, .58, -2.45); for (let k = -3; k <= 3; k++) bx(.02, .22, .045, 0x3a3f44, k * .12, .58, -2.45);
-    for (const sd of [-1, 1]) { bx(.34, .12, .04, 0xf2eedc, sd * .68, .68, -2.44); bx(.3, .13, .04, COL.shu, sd * .7, .76, 2.46); }
+    for (const sd of [-1, 1]) { const hl = new THREE.Mesh(new THREE.BoxGeometry(.46, .07, .04), new THREE.MeshBasicMaterial({color: 0xfffbea})); hl.position.set(sd * .62, .7, -2.45); hl.rotation.z = sd * .12; g.add(hl);   // 細く鋭いライト（光る）
+      bx(.3, .13, .04, COL.shu, sd * .7, .76, 2.46); bx(.12, .07, .2, COL.sumi, sd * .97, 1.0, -.95); }   // 尾灯・ドアミラー
+    bx(1.0, .3, .03, 0x9aa0a6, 0, .58, -2.47);   // 格子のめっきの縁
     bx(.42, .14, .03, COL.kinari, 0, .55, 2.48); bx(1.7, .05, .03, 0x8a8f94, 0, .44, 2.48);
     // 黒ずくめの4人（暗い窓ごしに頭のかげ）
     for (const [hx, hz] of [[-.4, -.25], [.4, -.25], [-.4, .75], [.4, .75]]) { bx(.24, .26, .24, 0x1c1a18, hx, 1.12, hz); bx(.25, .05, .25, COL.sumi, hx, 1.27, hz); }
@@ -1161,19 +1163,38 @@ function step(dt) {
 const _c = new Map();   // 前と同じなら書きかえない（毎こま DOM を書くと重い）
 const put = (el, k, v) => { const key = el.id + k; if (_c.get(key) === v) return; _c.set(key, v);
   if (k === 'text') el.textContent = v; else if (k === 'html') el.innerHTML = v; else if (k[0] === '.') el.classList.toggle(k.slice(1), v); else el.style[k] = v; };
+// バックミラーの黒いセダン（前から見た形。挿絵 img042 のように、低く幅広い黒い車体・細く鋭い白いライト・横長のめっきの格子・黒い窓の奥に乗っている男たち）
+function drawSedanFront(x, cx, by, w, pas) {
+  const P = (pts, c) => { x.fillStyle = c; x.beginPath(); pts.forEach(([u, v], i) => i ? x.lineTo(cx + u * w, by + v * w) : x.moveTo(cx + u * w, by + v * w)); x.closePath(); x.fill(); };
+  if (pas) { x.fillStyle = 'rgba(255,246,220,.35)'; for (const sd of [-1, 1]) { x.beginPath(); x.arc(cx + sd * .34 * w, by - .23 * w, .2 * w, 0, 7); x.fill(); } }   // パッシングの光
+  P([[-.5, .02], [.5, .02], [.5, -.02], [-.5, -.02]], '#0a0908');                                  // 車の下の影
+  for (const sd of [-1, 1]) P([[sd * .5, 0], [sd * .36, 0], [sd * .36, -.1], [sd * .5, -.1]], '#0e0d0c');   // タイヤ
+  P([[-.5, -.04], [.5, -.04], [.51, -.22], [.47, -.33], [-.47, -.33], [-.51, -.22]], '#141210');   // 車体（前の面）
+  P([[-.47, -.33], [.47, -.33], [.38, -.4], [-.38, -.4]], '#2a2622');                              // ボンネット（少し明るい面）
+  P([[-.36, -.4], [.36, -.4], [.27, -.63], [-.27, -.63]], '#262c33');                              // 前の窓（暗いガラス）
+  P([[-.3, -.42], [-.18, -.42], [-.3, -.58], [-.33, -.5]], '#3e464e');                             // 窓の映りこみ
+  for (const hx of [-.13, .13]) { P([[hx - .055, -.42], [hx + .055, -.42], [hx + .05, -.53], [hx - .05, -.53]], '#0b0a09');   // 乗っている男たち（黒ずくめ）
+    P([[hx - .045, -.5], [hx + .045, -.5], [hx + .045, -.515], [hx - .045, -.515]], '#000'); }     // サングラス
+  P([[-.27, -.63], [.27, -.63], [.25, -.67], [-.25, -.67]], '#141210');                            // 屋根
+  for (const sd of [-1, 1]) P([[sd * .5, -.33], [sd * .58, -.34], [sd * .58, -.39], [sd * .5, -.38]], '#141210');   // ドアミラー
+  P([[-.2, -.08], [.2, -.08], [.2, -.27], [-.2, -.27]], '#9aa0a6');                                // 格子のめっきの縁
+  P([[-.18, -.1], [.18, -.1], [.18, -.25], [-.18, -.25]], '#2a2d31');                              // 格子
+  for (let i = -4; i <= 4; i++) P([[i * .038 - .006, -.11], [i * .038 + .006, -.11], [i * .038 + .006, -.24], [i * .038 - .006, -.24]], '#5a6066');   // 格子の桟
+  const lc = pas ? '#ffffff' : '#f6f1e2';
+  for (const sd of [-1, 1]) P([[sd * .48, -.3], [sd * .22, -.27], [sd * .22, -.23], [sd * .46, -.24]], lc);   // 細く鋭いライト
+  P([[-.32, -.02], [.32, -.02], [.3, -.06], [-.3, -.06]], '#050505');                              // 下の空気取り入れ口
+  P([[-.03, -.35], [.03, -.35], [.03, -.37], [-.03, -.37]], '#f2c94a');                            // ボンネットの飾り
+}
 function mirror() {   // バックミラー：うしろの道と黒いセダン（近いほど大きく、下に）
-  const c = $('mirc'); const x = c.getContext('2d'), W = 300, H = 92, hz = 34;
+  const c = $('mirc'); const x = c.getContext('2d'), W = 360, H = 120, hz = 40;
   x.fillStyle = '#' + WEA.bg.toString(16).padStart(6, '0'); x.fillRect(0, 0, W, hz);
   x.fillStyle = '#' + WEA.bands[1].toString(16).padStart(6, '0'); x.fillRect(0, hz - 8, W, 8);
   x.fillStyle = '#6f7a52'; x.fillRect(0, hz, W, H - hz);
   x.fillStyle = '#4a4540'; x.beginPath(); x.moveTo(W / 2 - 10, hz); x.lineTo(W / 2 + 10, hz); x.lineTo(W * .95, H); x.lineTo(W * .05, H); x.fill();
   const side = ['along', 'tell', 'shove'].includes(sed.st);
   if (!side && sed.gap < 70) {
-    const k = clamp(9 / Math.max(sed.gap, 3), .08, 1.6), w = 120 * k, h = w * .55, cx = W / 2 + (sed.lat - S.lat) * w * .45, by = hz + 4 + (H - hz - 4) * clamp(k / 1.3, 0, 1);
-    x.fillStyle = '#141210'; x.fillRect(cx - w / 2, by - h, w, h);
-    x.fillStyle = '#3b3631'; x.fillRect(cx - w * .36, by - h * .95, w * .72, h * .38);
-    const pas = sed.gap < 9 && (S.t * 2.5) % 1 < .5;   // ぴったりつくとパッシング
-    x.fillStyle = pas ? '#ffffff' : '#f2c94a'; const lw = pas ? .2 : .14; x.fillRect(cx - w * .44, by - h * .38, w * lw, h * lw); x.fillRect(cx + w * (.44 - lw), by - h * .38, w * lw, h * lw);
+    const k = clamp(9 / Math.max(sed.gap, 3), .08, 1.6), w = 140 * k, cx = W / 2 + (sed.lat - S.lat) * w * .45, by = hz + 4 + (H - hz - 4) * clamp(k / 1.3, 0, 1);
+    drawSedanFront(x, cx, by, w, sed.gap < 9 && (S.t * 2.5) % 1 < .5);
   }
   if (side) { x.fillStyle = '#ED6D46'; x.fillRect(W - 14, 0, 14, H); }
 }
