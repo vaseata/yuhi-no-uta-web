@@ -2426,8 +2426,8 @@ function makeUmi(){
     if (f.o.finale && !f.finale && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom') && (t - f.t0) > ((window.__umi && window.__umi.finaleAt) || 300)) startFinale();
     if (f.goal && !mys && !f.finale && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom')){ f.mysIn -= dt;
       if (f.mysIn <= 0){ const ks = Object.keys(MYS).filter(k => k !== f.mysLast), k = (window.__umi && window.__umi.mysForce) || ks[Math.floor(Math.random() * ks.length)];   /* mysForce は確認用 */
-        mys = {k, t:0, trail:[]}; f.mysLast = k; f.mysIn = rnd(25, 45); if (typeof rpgSay === 'function') rpgSay({t:MYS[k].t, p:''}); } }
-    if (mys){ mys.t += dt; if (mys.t > MYS[mys.k].dur){ const a = MYS[mys.k].after; mys = null; if (a && typeof rpgSay === 'function') rpgSay({t:a, p:''}); } }
+        mys = {k, t:0, trail:[]}; f.mysLast = k; f.mysIn = rnd(25, 45);   /* 11/29 矢貫「メッセージが空を隠してUFOが見えない。現象が終わった後に表示を」→ 文は終わってから */ } }
+    if (mys){ mys.t += dt; if (mys.t > MYS[mys.k].dur){ const m = MYS[mys.k]; mys = null; if (typeof rpgSay === 'function') (async () => { await rpgSay({t:m.t, p:''}); if (m.after) rpgSay({t:m.after, p:''}); })(); } }
     bed.forEach(b => { if (b.k === 'kelp') b.ph += dt; if (b.k === 'crab'){ b.ph += dt; if (Math.sin(b.ph * .7) > .2) b.x += b.dir * 9 * dt; if (b.x < g.px + 20) b.dir = 1; if (b.x > W - 12) b.dir = -1; } });
     if (giant){ giant.ph += dt; giant.x += giant.dir * 7 * dt; if (giant.x < -160){ giant.dir = 1; giant.dy = rnd(.6, .8); } if (giant.x > W + 160){ giant.dir = -1; giant.dy = rnd(.6, .8); } }   // 巨大な魚影は、ゆっくり
     fauna.forEach(z => { z.ph += dt;
@@ -2622,7 +2622,7 @@ function makeUmi(){
   // 11/29 矢貫「竿を垂らして5分以上たつと、海底の回転する光が速くなり、海面に上がり上空へ（小説の流れ）。最後に『今日は帰ろう』と誰かが言った、で終わる」
   async function startFinale(){
     f.finale = true; f.st = 'finale'; held.ib = false; mys = null; helpUI(false);   /* おわりの場面では？を下げる */ const sl = ms => new Promise(r => setTimeout(r, ms));
-    const say = async (line, ms) => { if (typeof rpgSay === 'function') rpgSay({t:[line], p:'p.58'}); await sl(ms || 900 + line.length * 45); };
+    const say = async (line, ms) => { if (typeof rpgSay === 'function') rpgSay({t:[line], p:'p.58', bottom:true}); await sl(ms || 900 + line.length * 45); };
     light.stage = 1; light.st = 0; light.spin = .4; await say('夜明け近くになってその光がゆっくりと回転を始めた。');
     await say('「なななんだ？」', 1400);
     light.stage = 2; light.st = 0; light.spin = 1.2; await say('光はだんだんと回転のスピードを上げ、いくつもの線になって徐々に海底からゆっくりと浮かび上がってきた。');
@@ -3826,7 +3826,9 @@ let rpgTok = 0;
 async function rpgSay(s){
   const el = $('#rpg'), tx = el.querySelector('.tx'), my = ++rpgTok;
   if (!s){ el.classList.remove('on'); return; }
-  tx.textContent = ''; el.querySelector('.pg').textContent = `『夕日の歌』${s.p}`; await sleep(500); if (my !== rpgTok) return; el.classList.add('on');
+  tx.textContent = ''; el.querySelector('.pg').textContent = `『夕日の歌』${s.p}`;
+  el.style.top = s.bottom ? 'auto' : ''; el.style.bottom = s.bottom ? '70px' : '';   // おわりの場面は下に（空を隠さない）
+  await sleep(500); if (my !== rpgTok) return; el.classList.add('on');
   // 1文だけ（11/29 矢貫「文字が少し出る感じ」）
   for (const ch of s.t[0]){ if (my !== rpgTok) return; tx.textContent += ch; await sleep('、。」'.includes(ch) ? 160 : 38); }
   tx.insertAdjacentHTML('beforeend', '<span class="nx">▼</span>');
