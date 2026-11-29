@@ -4794,7 +4794,7 @@ function makeCycle(){
         ctx.fillRect(Math.min(xx, x2), hz - hh, Math.abs(x2 - xx) + 1, hh + 1); } };
     const dirX = azd => { const r = azd * Math.PI / 180, ddx = Math.sin(r), ddy = Math.cos(r), zz = ddx * cam.fx + ddy * cam.fy; return zz < .15 ? null : W / 2 + (ddx * cam.fy - ddy * cam.fx) / zz * F; };
     if (day.fuji){ // 富士山（まれ）。西北西の遠く、うすい藍に雪
-      const xc = dirX(287); if (xc != null){ const hw = Math.tan(5 * Math.PI / 180) * F, hh = Math.tan(2.1 * Math.PI / 180) * F;
+      const xc = dirX(287); if (xc != null){ const hw = Math.tan(7.5 * Math.PI / 180) * F, hh = Math.tan(3.4 * Math.PI / 180) * F;   // 実際は高さ約2度。手前の丘に隠れないよう少し大きく
         ctx.fillStyle = '#7d8aa0'; ctx.beginPath(); ctx.moveTo(xc - hw, hz); ctx.lineTo(xc - hw * .14, hz - hh); ctx.lineTo(xc + hw * .14, hz - hh); ctx.lineTo(xc + hw, hz); ctx.fill();
         ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.moveTo(xc - hw * .36, hz - hh * .62); ctx.lineTo(xc - hw * .14, hz - hh); ctx.lineTo(xc + hw * .14, hz - hh); ctx.lineTo(xc + hw * .36, hz - hh * .62); ctx.lineTo(xc + hw * .16, hz - hh * .7); ctx.lineTo(xc, hz - hh * .6); ctx.lineTo(xc - hw * .18, hz - hh * .72); ctx.fill();
         if (!st.fujiSeen && xc > 20 && xc < W - 20 && mode === 'ride'){ st.fujiSeen = true; st.fujiT = 2.6; SFX.play('fuji'); } } }
