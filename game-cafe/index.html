@@ -2261,7 +2261,7 @@ function makeUmi(){
     // 糸と餌木
     if (f.st !== 'ready' && f.st !== 'charge' && f.st !== 'idle'){
       ctx.strokeStyle = 'rgba(230,230,230,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tip[0], tip[1]);
-      ctx.quadraticCurveTo((tip[0] + f.lx) / 2, Math.max(tip[1], f.ly) - (f.st === 'fight' ? 0 : -20), f.lx, f.ly); ctx.stroke();
+      if (f.st === 'finale' || f.st === 'retrieve' && f.ly < G().sy) ctx.lineTo(f.lx, f.ly); else ctx.quadraticCurveTo((tip[0] + f.lx) / 2, Math.max(tip[1], f.ly) - (f.st === 'fight' ? 0 : -20), f.lx, f.ly);   /* 垂らしている時はまっすぐ */ ctx.stroke();
       // 餌木（11/29 調べ）：頭（左・糸の側）を少し下にしてゆっくり沈み、しゃくると頭を上げて跳ね上がる。胸の羽（胸ボロ）が揺れて誘い、尻にカエシの無い針（カンナ）
       const rising = f.jerk > 0 || f.st === 'fight';
       ctx.save(); ctx.translate(f.lx, f.ly); ctx.rotate(rising ? .55 : (f.st === 'sink' ? -.42 : 0));
@@ -2570,6 +2570,8 @@ function makeUmi(){
       if (f.st === 'fight') hb.y = Math.max(g.sy + 6, hb.y);
       hb.vx = clamp((hb.x - ox) / Math.max(dt, .001), -300, 300); hb.vy = clamp((hb.y - oy) / Math.max(dt, .001), -300, 300);
     }
+    // 11/29 矢貫「発光体が浮上する時、青木の竿先の糸と餌は垂れたままに」：浮上の場面では、餌木を竿先からまっすぐ垂らし、少しゆらす
+    if (f.st === 'finale'){ f.lx = (f.tipX || g.tip[0]) + Math.sin(t * 1.2) * 1.5; f.ly = (f.tipY || g.tip[1]) + 34; f.jerk = 0; f.castT = 0; }
     // 11/29 矢貫「餌を引き上げる動作も。餌が竿の先まで戻り、そこから投げられる」：海の中から水面へ、水面から竿先へ、糸に引かれて戻る
     if (f.st === 'retrieve'){ const tx = (f.tipX || g.tip[0]), ty = (f.tipY || g.tip[1]) + 14, inW = f.ly > g.sy + 2;
       const gx = inW ? Math.max(g.px + 14, f.lx - 1) : tx, gy = inW ? g.sy : ty, dx2 = gx - f.lx, dy2 = gy - f.ly, d2 = Math.hypot(dx2, dy2) || 1, sp = inW ? 230 : 320;
