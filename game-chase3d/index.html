@@ -104,7 +104,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130z"></script>
+<script src="data.js?v=1130za"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -438,6 +438,8 @@ function buildMarks() {
     } else if (kind === 'kanban') {
       b.box(x, y, z, .25, 2.2, .25, 0, COL.koge); b.box(x, y + 1.6, z, 2.6, 1.2, .2, 0, COL.kinari, COL.ai);
       LABELS.push({x, y: y + 4, z, t: label, far: 260});
+    } else if (kind === 'mise') {   // 細い一本道の店の名札（近くに来た時だけ）
+      LABELS.push({x, y: y + 4.2, z, t: label, far: 90});
     } else if (kind === 'urari') {
       b.box(x, y, z, 40, 9, 18, 0.25, COL.kinari, COL.hai); b.box(x, y + 6, z, 40.4, 1.6, 18.4, 0.25, COL.ai);
       LABELS.push({x, y: y + 14, z, t: label, far: 1500});
