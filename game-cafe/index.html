@@ -4672,7 +4672,7 @@ function makeCycle(){
     // 入口の門：2本の柱に「宮川公園」の看板（入口を向くと正面）
     [E + .7, E + 5.7].forEach(z => box(z - .18, z + .18, 7.3, 7.66, 0, 3.1, '#5a3a22', '#4a3020'));
     const gb = poly([wp(E + .5, 7.35, 2.35), wp(E + 5.9, 7.35, 2.35), wp(E + 5.9, 7.35, 3.2), wp(E + .5, 7.35, 3.2)], '#efe8da');
-    if (gb){ const c0 = toCam(wp(E + 3.2, 7.3, 2.78)); if (c0[2] > NEAR){ const q = proj(c0), k = F / c0[2]; if (k > 6){ ctx.save(); ctx.fillStyle = '#16304a'; ctx.font = `700 ${Math.min(64, .62 * k)}px "Shippori Mincho",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('宮川公園', q[0], q[1]); ctx.restore(); } } }
+    if (gb){ const c0 = toCam(wp(E + 3.2, 7.3, 2.78)); if (c0[2] > NEAR){ const q = proj(c0), k = F / c0[2]; if (k > 6){ ctx.save(); ctx.fillStyle = '#16304a'; ctx.font = `700 ${Math.min(64, .62 * k)}px "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('宮川公園', q[0], q[1]); ctx.restore(); } } }
     // 屋根のある休み場（見晴台のそば）
     [[E - 3, 15], [E - 3, 19], [E + 1, 15], [E + 1, 19]].forEach(([z, u]) => poly([wp(z, u - .12, 0), wp(z, u + .12, 0), wp(z, u + .12, 2.5), wp(z, u - .12, 2.5)], '#5a3a22'));
     box(E - 3.5, E + 1.5, 14.5, 19.5, 2.5, 2.9, '#4a3020', '#5a3a22');
@@ -4681,7 +4681,7 @@ function makeCycle(){
     // 名前の看板
     poly([wp(E - 3, 5.0, 0), wp(E - 3, 5.12, 0), wp(E - 3, 5.12, 1.3), wp(E - 3, 5.0, 1.3)], '#5a3a22'); poly([wp(E - 3, 7.0, 0), wp(E - 3, 7.12, 0), wp(E - 3, 7.12, 1.3), wp(E - 3, 7.0, 1.3)], '#5a3a22');
     const b = poly([wp(E - 3.02, 4.7, 1.1), wp(E - 3.02, 7.4, 1.1), wp(E - 3.02, 7.4, 2.1), wp(E - 3.02, 4.7, 2.1)], '#efe8da');
-    if (b){ const c0 = toCam(wp(E - 3.05, 6.05, 1.6)); if (c0[2] > NEAR){ const q = proj(c0), k = F / c0[2]; if (k > 6){ ctx.save(); ctx.fillStyle = '#16304a'; ctx.font = `700 ${Math.min(60, .55 * k)}px "Shippori Mincho",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('宮川公園', q[0], q[1]); ctx.restore(); } } }
+    if (b){ const c0 = toCam(wp(E - 3.05, 6.05, 1.6)); if (c0[2] > NEAR){ const q = proj(c0), k = F / c0[2]; if (k > 6){ ctx.save(); ctx.fillStyle = '#16304a'; ctx.font = `700 ${Math.min(60, .55 * k)}px "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('宮川公園', q[0], q[1]); ctx.restore(); } } }
   }
   function drawTree(tr){ poly([wp(tr.s, tr.u - .18, 0), wp(tr.s, tr.u + .18, 0), wp(tr.s, tr.u + .13, tr.h), wp(tr.s, tr.u - .13, tr.h)], '#4a3020');
     disc(wp(tr.s, tr.u, tr.h + tr.r * .55), tr.r, tr.c ? '#3f4a36' : '#46523c'); disc(wp(tr.s - .3, tr.u - Math.sign(tr.u) * .4, tr.h + tr.r * .85), tr.r * .62, tr.c ? '#4a5640' : '#525e45'); }
@@ -4787,12 +4787,12 @@ function makeCycle(){
     // 頭と髪（ポニーテール。こぐと左右にゆれる）
     // 11/30 矢貫「前見れ〜の時の典子は、下を向いているのが分かるように」：スマホを見ているあいだは頭が肩の高さまで沈み（首が見えない）、
     //   前を向くと首がすっと伸びて頭が上がる。うつむいている時は、顔の前のスマホの光が肩の上にもれる
-    const hy = nori.phone ? -151 : -171, sw = Math.sin(t * 4 + nori.z) * 2.5 + Math.sin(ph) * 1.5;
-    if (!nori.phone) F2('#c9b48f', -4.5, -162, 9, 16, 3);       // 首（前を向いた時だけ見える）
+    const hy = nori.phone ? -161 : -171,   /* 11/30 矢貫「うつむきすぎ」→ 少し下を向くくらいに */ sw = Math.sin(t * 4 + nori.z) * 2.5 + Math.sin(ph) * 1.5;
+    F2('#c9b48f', -4.5, nori.phone ? -153 : -162, 9, nori.phone ? 6 : 16, 3);       // 首（うつむくと短く、前を向くと長く見える）
     F2('#141210', -10.5, hy - 12, 21, 22, 10);
     if (nori.phone){ F2('#3a342d', -3, hy - 9, 6, 3.5, 1.5); PG('#141210', [[-4, hy - 7], [4, hy - 7], [5 + sw * .4, hy - 16], [sw * .4, hy - 19], [-5 + sw * .4, hy - 16]]); }   // うつむくと、ポニーテールは上を向く
     else { F2('#3a342d', -3, hy + 2, 6, 3.5, 1.5); PG('#141210', [[-4, hy + 4], [4, hy + 4], [3 + sw, hy + 24], [sw, hy + 28], [-3 + sw, hy + 24]]); }   // 髪どめとポニーテール
-    if (nori.phone){ ctx.fillStyle = 'rgba(242,201,74,.32)'; ctx.beginPath(); ctx.ellipse(0, hy + 4, 15 + Math.sin(t * 7) * 1.2, 7, 0, 0, 7); ctx.fill(); }   // スマホの光（うつむいた顔の前から、肩の上にもれる）
+    if (nori.phone){ ctx.fillStyle = 'rgba(242,201,74,.32)'; ctx.beginPath(); ctx.ellipse(0, hy + 13, 13 + Math.sin(t * 7) * 1.2, 4.5, 0, 0, 7); ctx.fill(); }   // スマホの光（うつむいた顔の前から、肩の上にもれる）
     ctx.restore();
   }
   function drawSky(){
