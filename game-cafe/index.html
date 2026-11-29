@@ -4240,6 +4240,9 @@ function makeCycle(){
   { const BR = SG.filter((g, i) => g.br && i % 2 === 0);
     SG.forEach(g => { [-1, 1].forEach(sd => { let w = 6; if (!g.br) for (; w < 120; w += 4){ const x = g.x + g.dy * w * sd, y = g.y - g.dx * w * sd; if (BR.some(b => (b.x - x) ** 2 + (b.y - y) ** 2 < 22 * 22)) break; } if (sd < 0) g.wl = w; else g.wr = w; }); }); }
   const PLACES = CYC.places;
+  // 富士山が見えるか（区切りごと。1＝見える）。国土地理院の標高で、方位287度へ6km先までの地面が頂（約2.2度）をさえぎらないか調べた（fuji.py）。
+  //   11/30 矢貫「大橋へ向かう坂では、城ヶ島公園の高さで富士山は見えないはず」→ 城ヶ島のループ（ゲームの 96〜268m）では見えない
+  const FUJI_VIS = '01111111111111111110000001100111000000000000001100000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000111111111111111111111111111111111111111111100000000000000000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111';
   const at = s => { s = clamp(s, 0, (NS - 1) * SEG - .001); const i = Math.floor(s / SEG), f = s / SEG - i, a = SG[i], b = SG[i + 1];
     const dx = a.dx + (b.dx - a.dx) * f, dy = a.dy + (b.dy - a.dy) * f, n = Math.hypot(dx, dy) || 1;
     return {x:a.x + (b.x - a.x) * f, y:a.y + (b.y - a.y) * f, h:a.h + (b.h - a.h) * f, dx:dx / n, dy:dy / n, g:a, i}; };
@@ -4432,12 +4435,12 @@ function makeCycle(){
        svg:S(ROAD + NORI(132, 74, 1.1) + `<path d="M118 70 q-6 -4 -12 0" stroke="#ED6D46" stroke-width="1.5" fill="none"/><path d="M146 70 q6 -4 12 0" stroke="#ED6D46" stroke-width="1.5" fill="none"/>` +
          `<rect x="150" y="14" width="84" height="22" rx="11" fill="#efe8da"/><text x="192" y="29" text-anchor="middle" font-size="10" fill="#24201c" ${FT}>前みれー！</text>` + lab(60, 30, 'スマホでふらふら') + BAR +
          `<circle cx="160" cy="102" r="12" fill="#ED6D46"/><circle cx="160" cy="102" r="9" fill="#d8d0c0"/>` + finger(166, 110) + lab(196, 88, 'ベルを押す', '#24201c', '#ED6D46'))},
-      {h:'④ 道のこと・コツ', b:'・赤信号は左でブレーキ。青になっても典子はスマホで気づかない。ベルを押して知らせる<br>・車が来るときは、典子をふらつかせない<br>・カーブの先や、停まっている車・バスのかげで典子が見えなくなる。近づいておく<br>・晴れた日は、どこかで富士山が……',
+      {h:'④ 道のこと・コツ', b:'・赤信号は左でブレーキ。青になっても典子はスマホで気づかない。ベルを押して知らせる<br>・車が来るときは、典子をふらつかせない<br>・カーブの先や、停まっている車・バスのかげで典子が見えなくなる。近づいておく<br>・空のトンビ、海のカモメ。遠くの景色には名前が出る',
        svg:S(`<rect width="240" height="140" fill="#2d4f6e"/>` +
          `<g><rect x="6" y="8" width="108" height="58" rx="6" fill="#16304a"/><rect x="22" y="22" width="76" height="22" rx="4" fill="#5a5f64"/><circle cx="36" cy="33" r="7" fill="#2a2e32"/><circle cx="60" cy="33" r="7" fill="#2a2e32"/><circle cx="84" cy="33" r="7" fill="#ED6D46"/><text x="60" y="60" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>赤は止まる</text></g>` +
          `<g><rect x="126" y="8" width="108" height="58" rx="6" fill="#16304a"/>${NORI(186, 44, .62)}<rect x="150" y="20" width="56" height="28" rx="4" fill="#efe8da"/><rect x="154" y="24" width="48" height="9" fill="#3a4652"/><circle cx="160" cy="49" r="4" fill="#24201c"/><circle cx="196" cy="49" r="4" fill="#24201c"/><text x="220" y="30" font-size="12" fill="#f2c94a" ${FT}>？</text><text x="180" y="62" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>停まった車のかげ</text></g>` +
          `<g><rect x="6" y="74" width="108" height="58" rx="6" fill="#16304a"/><rect x="18" y="88" width="84" height="18" rx="9" fill="#efe8da"/><text x="60" y="101" text-anchor="middle" font-size="9" fill="#24201c" ${FT}>うしろから車！</text><text x="60" y="124" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>ふらつかせない</text></g>` +
-         `<g><rect x="126" y="74" width="108" height="58" rx="6" fill="#16304a"/><rect x="126" y="74" width="108" height="34" rx="6" fill="#c9b48f"/><path d="M150 108 L172 86 L180 84 L202 108 Z" fill="#5a6a7a"/><path d="M166 92 L172 86 L180 84 L186 90 L178 92 L174 89 Z" fill="#efe8da"/><text x="180" y="124" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>晴れた日は……</text></g>`)}];
+         `<g><rect x="126" y="74" width="108" height="58" rx="6" fill="#16304a"/><rect x="126" y="74" width="108" height="34" rx="6" fill="#c9b48f"/><path d="M126 108 Q150 98 170 101 Q196 93 234 103 L234 108 Z" fill="#5a6a7a"/><rect x="126" y="106" width="108" height="2" fill="#2d4f6e"/><rect x="152" y="80" width="56" height="13" rx="6.5" fill="rgba(14,13,12,.6)"/><text x="180" y="90" text-anchor="middle" font-size="8" fill="#efe8da" ${FT}>房総半島</text><text x="180" y="124" text-anchor="middle" font-size="9" fill="#efe8da" ${FT}>景色の名前</text></g>`)}];
     btn.onclick = () => { paused = true; let i = 0;
       const ov = document.createElement('div'); ov.id = 'cycHelp';
       ov.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(8,10,16,.75);display:flex;align-items:center;justify-content:center;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
@@ -4830,7 +4833,7 @@ function makeCycle(){
         const r2 = (a + 1.5) * Math.PI / 180, z2 = Math.sin(r2) * cam.fx + Math.cos(r2) * cam.fy; if (z2 < .2) continue; const x2 = W / 2 + (Math.sin(r2) * cam.fy - Math.cos(r2) * cam.fx) / z2 * F;
         ctx.fillRect(Math.min(xx, x2), hz - hh, Math.abs(x2 - xx) + 1, hh + 1); } };
     const dirX = azd => { const r = azd * Math.PI / 180, ddx = Math.sin(r), ddy = Math.cos(r), zz = ddx * cam.fx + ddy * cam.fy; return zz < .15 ? null : W / 2 + (ddx * cam.fy - ddy * cam.fx) / zz * F; };
-    if (day.fuji){ // 富士山（まれ）。西北西の遠く、うすい藍に雪
+    if (day.fuji && FUJI_VIS[Math.min(FUJI_VIS.length - 1, Math.floor(me.z / SEG))] === '1'){ // 富士山（まれ）。西北西の遠く、うすい藍に雪。地形にさえぎられる所では出さない
       const xc = dirX(287); if (xc != null){ const hw = Math.tan(7.5 * Math.PI / 180) * F, hh = Math.tan(3.4 * Math.PI / 180) * F;   // 実際は高さ約2度。手前の丘に隠れないよう少し大きく
         ctx.fillStyle = '#7d8aa0'; ctx.beginPath(); ctx.moveTo(xc - hw, hz); ctx.lineTo(xc - hw * .14, hz - hh); ctx.lineTo(xc + hw * .14, hz - hh); ctx.lineTo(xc + hw, hz); ctx.fill();
         ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.moveTo(xc - hw * .36, hz - hh * .62); ctx.lineTo(xc - hw * .14, hz - hh); ctx.lineTo(xc + hw * .14, hz - hh); ctx.lineTo(xc + hw * .36, hz - hh * .62); ctx.lineTo(xc + hw * .16, hz - hh * .7); ctx.lineTo(xc, hz - hh * .6); ctx.lineTo(xc - hw * .18, hz - hh * .72); ctx.fill();
