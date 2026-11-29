@@ -86,7 +86,7 @@
 <div id="jump" style="display:none"><p class="ok" id="jumpok"></p><p id="jumpt"></p><small>（とばして先へ）</small></div>
 <div class="card" id="start"><div class="kn">三崎・商店街から　<span id="tenki"></span></div><b>黒いセダンを、振り切れ</b>
   <p class="hon">店の戸締まりをして急いでベントレーに乗り込むと商店街の入り口付近に停まっていた黒いセダンも動き始めた。<span>本文 p.96</span></p>
-  <ul><li>あなたは藍色のベントレー。うしろから黒いセダンがぴったり追ってくる（ぶつけてはこない）</li><li>左右になぞって、車線の中を動く</li><li>前のゆっくりの車は、対向車がいない時に右の車線から追い抜く。一般の車に当たると、つかまる</li><li>黒いセダンが横に並んで寄せてきたら、当てず、壁へ逃げすぎず、車線を守る。対向車が来れば、セダンは下がる</li></ul>
+  <ul><li>あなたは藍色のベントレー。うしろから黒いセダンがぴったり追ってくる（ぶつけてはこない）</li><li>左右になぞって、車線の中を動く</li><li>前のゆっくりの車は、対向車がいない時に右の車線から追い抜く。引っかかったままだと黒いセダンに追いつめられる。一般の車に当たると、つかまる</li><li>黒いセダンが横に並んで寄せてきたら、当てず、壁へ逃げすぎず、車線を守る。対向車が来れば、セダンは下がる</li></ul>
   <div class="go">押して出発</div><div class="kn">ゴールは二町谷（ふたまちや）の埋立て地。通しで約8分</div></div>
 <div class="panel" id="over" style="display:none"><b>つかまった</b><p id="overwhy"></p><p>……物語の二人は、ここを抜けた。</p><button id="again1">この区間から</button><button id="again0">最初から</button></div>
 <div class="panel" id="endp" style="display:none"><div class="win">逃げきった！</div><b id="rtitle"></b><table id="rrows"></table><p class="best" id="rbest"></p><p class="sm" id="rnote"></p>
@@ -97,7 +97,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130w"></script>
+<script src="data.js?v=1130x"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -720,7 +720,7 @@ const HELP = [
    `<rect width="240" height="130" fill="#0f2236"/><polygon points="95,30 145,30 215,130 25,130" fill="#4a4540"/><rect x="228" y="0" width="12" height="130" fill="#ED6D46"/>
     <rect x="70" y="80" width="46" height="30" rx="5" fill="#2a5a85"/><rect x="70" y="94" width="46" height="3" fill="#f2c94a"/><rect x="132" y="66" width="46" height="30" rx="5" fill="#141210"/><rect x="140" y="58" width="30" height="10" rx="3" fill="#2b2622"/>
     <polygon points="128,60 140,52 140,68" fill="#ED6D46"/><text x="93" y="124" text-anchor="middle" font-size="11" fill="#efe8da" font-weight="bold">あなた</text><text x="155" y="108" text-anchor="middle" font-size="10" fill="#efe8da">黒いセダン</text><text x="120" y="20" text-anchor="middle" font-size="12" fill="#f2c94a" font-weight="bold">寄せてくる。車線を守る</text>`],
-  ['③ つかまるのは3つ', '①横に並ばれた時に、右へ寄りすぎてこちらから黒いセダンに当ててしまった時。<br>②壁へ逃げたり遅れたりして、前へ出られ、ふさがれた時。<br>③一般の車に当たった時。<br>つかまったら、その区間からやり直せる。カーブの内側を走ると速く、セダンを引きはなせる。',
+  ['③ つかまるのは4つ', '①横に並ばれた時に、右へ寄りすぎてこちらから黒いセダンに当ててしまった時。<br>②壁へ逃げたり遅れたりして、前へ出られ、ふさがれた時。<br>③一般の車に当たった時。<br>④前のゆっくりの車に引っかかり、右の車線が空いているのに8秒追い越さなかった時。<br>つかまったら、その区間からやり直せる。カーブの内側を走ると速く、セダンを引きはなせる。',
    `<rect width="240" height="130" fill="#0f2236"/><rect x="40" y="52" width="160" height="22" fill="#141210"/><rect x="40" y="52" width="104" height="22" fill="#ED6D46"/>
     <text x="40" y="44" font-size="12" fill="#efe8da" font-weight="bold">当てない・ふさがれない</text><text x="40" y="98" font-size="11" fill="#efe8da">右へ寄りすぎ ✕</text><text x="200" y="98" text-anchor="end" font-size="11" fill="#f2c94a">壁へ逃げすぎ ✕</text>`],
   ['④ 一般の車と対向車', '・県道・大橋・城ヶ島の2車線の道には、一般の車が走っている。前のゆっくりの車は、対向車がいない時に右の車線から追い抜く<br>・右の車線にいる時に対向車が来たら、左へもどる<br>・黒いセダンに横付けされても、対向車が来るまで車線を守れば、セダンは下がる<br>・一般の車に当たると、つかまる<br>・商店街と下町の路地は狭く、うしろにぴったりつかれる<br>・本港はトラックの間をぬける<br>・上のバックミラーに、うしろの黒いセダンが映る<br>・視点「運転席」はハンドルを握る目から。「空から」で、いまどこを走っているかが分かる<br>・天気は遊ぶたびに変わる。まれに、海で不思議なことも',
@@ -753,7 +753,7 @@ function startLeg(k, fresh) {
   else Object.assign(sed, {st: sed.st === 'wait' ? 'wait' : 'follow', gap: Math.max(22, Math.min(sed.gap, 30)), n: 0, safe: 3, rv: 0, lat: -hw / 2});
   TRUCKS.forEach(t => t.hitT = 0); S.camInit = 0;
 }
-function restart(fromStart) { $('over').style.display = 'none'; TRAF.forEach(c => c.m.visible = false); TRAF.length = 0; tOnc = rnd(4, 8); tSame = rnd(6, 12); S.catches++; startLeg(fromStart ? zoneIdx(LEGS[0][0]) : S.zk, true); S.mode = 'drive'; caption([fromStart ? 'もう一度、商店街から。' : 'もう一度、ここから。']); }
+function restart(fromStart) { S.stuck = 0; S.stuckAll = 0; $('over').style.display = 'none'; TRAF.forEach(c => c.m.visible = false); TRAF.length = 0; tOnc = rnd(4, 8); tSame = rnd(6, 12); S.catches++; startLeg(fromStart ? zoneIdx(LEGS[0][0]) : S.zk, true); S.mode = 'drive'; caption([fromStart ? 'もう一度、商店街から。' : 'もう一度、ここから。']); }
 $('again1').onclick = () => restart(false); $('again0').onclick = () => restart(true); $('again2').onclick = () => location.reload();
 $('look').onclick = () => { $('endp').style.display = 'none'; $('rec').style.display = ''; };
 $('rec').onclick = () => { $('endp').style.display = ''; $('rec').style.display = 'none'; };   // 夕日の場面のあとは、読み込み直して最初から
@@ -772,14 +772,15 @@ function sedanStep(dt, zone, hw) {
   let rvT = 0, latT = S.lat;
   if (sed.st === 'wait') { sed.rv = S.v; sed.wait -= dt; if (sed.wait <= 0) sed.st = 'follow'; }
   else if (sed.st === 'follow' || sed.st === 'cool') {
-    const want = sed.st === 'cool' || !chase ? 18 : narrow ? 6.2 : 6.8;        // 目ざす車間（車のまん中どうし。車の長さ約5mなので、バンパーのすき間は1〜2m）
+    const want = (S.stuckAll || 0) > 1 ? 6 : sed.st === 'cool' || !chase ? 18 : narrow ? 6.2 : 6.8;        // 目ざす車間（車のまん中どうし。車の長さ約5mなので、バンパーのすき間は1〜2m）
     const vs = Math.min(Math.max(S.vn || S.v, 1), S.v + 4);                    // セダンの速さ＝その道のふつうの速さ（こちらがうまく走ると届かない）
-    rvT = sed.gap > want ? Math.max(S.v - vs - (chase ? .7 : 0), -2.5) : Math.min(2, (want - sed.gap) * .6);
+    rvT = sed.gap > want ? Math.max(S.v - vs - (chase || (S.stuckAll || 0) > 1 ? .7 : 0) - ((S.stuckAll || 0) > 1 ? 3 : 0), -5) : Math.min(2, (want - sed.gap) * .6);
     if (sed.st === 'cool') { sed.t += dt; if (sed.gap < 7) latT = sed.lat; if (sed.t > sed.cool && sed.gap > 10) sed.st = 'follow'; }
     if (sed.gap < 9 && sed.horn <= 0 && Math.random() < dt * .6) { sed.horn = 5; SFX.play('horn'); }   // 警笛
     // ぴったりつくのは 10秒ほど。そのあとは自分から少し下がる（追う・下がるの波）
     sed.tail = sed.st === 'follow' && sed.gap < 9 ? (sed.tail || 0) + dt : 0;
     if (sed.tail > rnd(9, 12)) { Object.assign(sed, {st: 'cool', t: 0, cool: rnd(5, 8)}); sed.tail = 0; }
+    if (WIDE[zone] && sed.st === 'follow' && (S.stuckAll || 0) > 4 && !oncomingNear(S.s - sed.gap, S.s - sed.gap + 220)) { Object.assign(sed, {st: 'along', t: 0}); }   // 引っかかっているあいだに横へ
     if (WIDE[zone] && sed.st === 'follow' && chase && sed.gap < 8 && sed.n < 2 && Math.random() < dt * .25) { Object.assign(sed, {st: 'along', t: 0}); sed.n++; }
   } else {   // 横に並ぶ → 寄せてくる（ぶつけない）→ 下がる
     sed.t += dt; rvT = clamp((-2.5 - sed.gap) * .5, -2.2, 2.2);
@@ -1083,6 +1084,14 @@ function step(dt) {
     if (S.inT > 1.2 && !S.inCool) { ST.line++; S.inCool = 6; }   // 札は出さない（小説に無い言葉なので。11/30 矢貫）
     const scrape = Math.abs(S.lat) >= hw - 1.12; if (scrape) { vmax *= .75; if (msgT < -2 && S.v > 6) { say('壁をこすった'); ST.scrape++; SFX.play('scrape'); BUZZ(1); } }
     vmax = Math.min(vmax, S.capV || 99);   // ゆっくりの車のうしろでは引っかかる
+    // 11/30 矢貫「操作せず一般車両の後ろにいれば、黒いセダンは何もやってこない」→ 引っかかっていると、セダンが横に並んで迫り、
+    //   9秒たっても抜け出せないと「追いつめられた」。右から追い越せば逃げられる
+    const stuckNow = (S.capV || 99) < (S.vn || 14) * .85;
+    const canPass = !oncomingNear(S.s - 10, S.s + 200) && !(['along', 'tell'].includes(sed.st) && Math.abs(sed.gap) < 7);   // 右の車線が空いている（追い越せる）
+    S.stuckAll = stuckNow ? (S.stuckAll || 0) + dt : 0;                                   // 引っかかっている長さ（セダンが横へ来る合図）
+    S.stuck = stuckNow ? (S.stuck || 0) + (canPass ? dt : 0) : Math.max(0, (S.stuck || 0) - dt * 2);   // 追い越せるのに追い越さなかった長さ
+    if (stuckNow && canPass && S.stuck > 2 && msgT < -1.5) { say(`右の車線が空いた！ 追い越す（あと${Math.max(0, Math.ceil(8 - S.stuck))}秒）`); msgT = 1.6; }
+    if (S.stuck > 8) { S.stuck = 0; return gameOver('前の車に引っかかったまま、黒いセダンに追いつめられた'); }
     S.v += clamp((vmax - S.v) * 1.5, -8, 3.2) * dt; S.s += S.v * dt;
     for (const t of TRUCKS) { t.hitT = Math.max(0, t.hitT - dt);
       if (!t.hitT && Math.abs(t.s - S.s) < 5.6 && Math.abs(t.lat - S.lat) < 2.4) { t.hitT = 3; S.v *= .35; S.shake = .5; S.flash = .3; oshi += .12; say('トラックにぶつかった！'); ST.truck++; SFX.play('hit'); SFX.play('horn'); BUZZ(2); } }
@@ -1222,13 +1231,20 @@ function hud(p) {
   put($('edge'), 'opacity', sed.st === 'tell' ? (.45 + .3 * Math.sin(S.t * 20)).toFixed(1) : '0');
   put($('flash'), 'opacity', (S.flash * .5).toFixed(2));
   put($('jump'), 'opacity', S.fade.toFixed(2)); put($('jump'), 'display', S.fade > 0 ? '' : 'none');
+  // 車（一般の車・黒いセダン・こちら）の画面の上の位置。地名の札が車にかかる時は出さない（11/30 矢貫「遠方の地名ラベルで目の前の車を隠さないで」）
+  const carsOnScreen = [];
+  for (const o of [car, sedan, ...TRAF.map(c => c.m)]) { if (!o.visible) continue; tmp2.set(o.position.x, o.position.y + .8, o.position.z).project(camera);
+    if (tmp2.z < 1) carsOnScreen.push([(tmp2.x + 1) / 2 * innerWidth, (1 - tmp2.y) / 2 * innerHeight, Math.hypot(o.position.x - camera.position.x, o.position.z - camera.position.z)]); }
   for (const L of LABELS) {
     const d = Math.hypot(L.x - camera.position.x, L.z - camera.position.z);
     if (d > L.far || (L.offRoute && DECK(p.i))) { if (L.on) { L.el.style.display = 'none'; L.on = 0; } continue; }
     tmp2.set(L.x, L.y, L.z).project(camera);
     if (tmp2.z > 1 || Math.abs(tmp2.x) > 1.1 || Math.abs(tmp2.y) > 1.1) { if (L.on) { L.el.style.display = 'none'; L.on = 0; } continue; }
+    const lx = (tmp2.x + 1) / 2 * innerWidth, ly = (1 - tmp2.y) / 2 * innerHeight;
+    const hide = carsOnScreen.some(([cx, cy, cd]) => cd < d && Math.abs(cx - lx) < 90 && ly - cy > -60 && ly - cy < 120);   // 札より手前の車に重なる
+    if (hide) { if (L.on) { L.el.style.display = 'none'; L.on = 0; } continue; }
     if (!L.on) { L.el.style.display = ''; L.on = 1; }
-    L.el.style.transform = `translate(${((tmp2.x + 1) / 2 * innerWidth).toFixed(0)}px,${((1 - tmp2.y) / 2 * innerHeight).toFixed(0)}px) translate(-50%,-100%)`;
+    L.el.style.transform = `translate(${lx.toFixed(0)}px,${ly.toFixed(0)}px) translate(-50%,-100%)`;
   }
 }
 function loop(now) {
