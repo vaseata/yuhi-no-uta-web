@@ -1811,7 +1811,9 @@ function makeUmi(){
   let sea = {tide:'中潮', sky:'月夜', wind:'風なし', tana:'底'};
   const pickSea = fixed => { const pk = o => Object.keys(o)[Math.floor(Math.random() * Object.keys(o).length)];
     sea = Object.assign({tide:pk(SEA.tide), sky:pk(SEA.sky), wind:Math.random() < .35 ? '向かい風' : '風なし'}, fixed || {});
-    sea.tana = sea.sky === '月夜' && sea.tide !== '小潮' ? '中層' : '底'; };
+    sea.tana = sea.sky === '月夜' && sea.tide !== '小潮' ? '中層' : '底';
+    // 11/29 矢貫「ランダムで雲が多かったり、天気も変動して」：雲の量（0〜1）は遊ぶたびに変わり、遊んでいるあいだもゆっくり変わる。雲が多い時はにわか雨
+    sea.cloud = sea.sky === '月夜' ? rnd(0, .4) : sea.sky === '闇夜' ? rnd(.2, .7) : rnd(.5, .9); sea.cloudTo = sea.cloud; sea.cloudIn = rnd(25, 50); sea.rain = 0; sea.rainT = 0; };
   // 潮止まり：大潮・中潮の夜は、はじめて40〜60秒ごろに約25秒、潮が止まって食いが落ちる
   const tideStop = () => SEA.tide[sea.tide].stop && f.stopAt && (t - f.t0) > f.stopAt && (t - f.t0) < f.stopAt + 25;
   const act = () => SEA.tide[sea.tide].act * (tideStop() ? .35 : 1);
@@ -1877,18 +1879,31 @@ function makeUmi(){
     ctx.lineTo(W, g.sy); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = full ? 'rgba(243,236,216,.28)' : 'rgba(200,210,230,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(W * .38, g.sy);
     [[.44, 7], [.5, 12], [.57, 16], [.64, 13], [.7, 18], [.78, 15], [.85, 19], [.92, 12], [.98, 9], [1.02, 4]].forEach(([k, h]) => ctx.lineTo(W * k, g.sy - h)); ctx.stroke();
-    if (mys && mys.k === 'ufo'){   // 赤い大きな発光体が、糸を引きながら城ヶ島の先へ
-      // 火球のようなUFOの動き：ゆっくり漂う(0〜1.3秒) → ぴたりと止まって脈打つ(〜2.1) → 横にカクカク(〜2.9) → 急に速く城ヶ島の先へ(〜3.9)
-      const T = mys.t, ys = g.sy * .5, ease = x => x * x * (3 - 2 * x); let ux, uy;
-      const p0 = [W * .22, ys + 6], p1 = [W * .52, ys + Math.sin(T * 2) * 4], p2 = [W * .66, ys - 6];   /* 竿先の札と重ならないよう、城ヶ島寄り */
-      if (T < 1.3){ const q = ease(T / 1.3); ux = p0[0] + (p1[0] - p0[0]) * q; uy = p0[1] + (p1[1] - p0[1]) * q + Math.sin(T * 3) * 3; }
-      else if (T < 2.1){ ux = p1[0]; uy = p1[1] + Math.sin(T * 9) * 1.2; }
-      else if (T < 2.9){ const q = (T - 2.1) / .8, st = Math.floor(q * 4); ux = p1[0] + (p2[0] - p1[0]) * (st / 3); uy = p1[1] + (st % 2 ? -10 : 6); }
-      else { const q = Math.min(1, (T - 2.9) / 1); ux = p2[0] + (W * .94 - p2[0]) * q * q; uy = p2[1] + ((g.sy - 14) - p2[1]) * q * q; }
-      const k = Math.min(1, Math.max(0, (T - 2.9) / 1));
-      mys.trail.push({x:ux, y:uy}); if (mys.trail.length > 70) mys.trail.shift();
-      mys.trail.forEach((p, i) => { if (i % 2) return; const a = i / mys.trail.length; ctx.fillStyle = `rgba(255,170,120,${.15 + a * .6})`; ctx.beginPath(); ctx.arc(p.x + Math.sin(t * 8 + i) * .8, p.y, .8 + a * 1.4, 0, 7); ctx.fill(); });   // 引いた光の糸は粒の連なり
-      if (k < 1) drawSaucer(ux, uy, (.5 - k * .3) * (T > 1.3 && T < 2.1 ? 1 + Math.sin(T * 14) * .12 : 1), 'rgba(240,80,50,.95)', t * 3); }
+    if (mys && mys.k === 'ufo'){   // 赤い大きな発光体（UFOのような動き）
+      // 11/29 矢貫「UFOの動きをリサーチして反映」：報告に多い特徴＝突然の急加速と急停止・宙に止まる・急な方向転換（直角）・推進の跡が無い・
+      //   ふっと見えなくなる（低視認性）・空と海をまたぐ（水中を高速で）。毎回ちがう道筋を作る（hover＝浮かぶ／dart＝一瞬で飛ぶ／blink＝消えて現れる／dive＝海へ飛び込む）
+      const ys = g.sy * .5;
+      if (!mys.path){ const P = [], at = [W * rnd(.2, .35), ys + rnd(-8, 8)]; let cur = at.slice();
+        const add = (k, d, to) => { P.push({k, d, from:cur.slice(), to:to ? to.slice() : cur.slice()}); if (to) cur = to.slice(); };
+        add('hover', rnd(.8, 1.2)); add('dart', .16, [W * rnd(.45, .6), ys - rnd(8, 26)]); add('hover', rnd(.5, .9));
+        add('dart', .13, [cur[0], cur[1] + rnd(26, 40)]);   // 直角に曲がる
+        add('hover', rnd(.3, .6)); add('blink', .5, [W * rnd(.62, .78), ys - rnd(10, 30)]); add('hover', rnd(.5, .8));
+        if (Math.random() < .5){ add('dart', .32, [W * rnd(.78, .86), g.sy + 6]); add('dive', 1.1, [W + 60, g.sy + 46]); mys.dive = true; }   // 海へ飛び込み、水中を城ヶ島のほうへ
+        else add('dart', .45, [W + 50, g.sy - 16]);   // 空の向こうへ
+        mys.path = P; mys.at = at; MYS.ufo.dur = P.reduce((a, q) => a + q.d, 0) + .3; }
+      let T = mys.t, seg = null; for (const q of mys.path){ if (T <= q.d){ seg = q; break; } T -= q.d; }
+      let ux, uy, al = 1, under = false;
+      if (!seg){ ux = W + 80; uy = g.sy; al = 0; }
+      else { const q = Math.min(1, T / seg.d);
+        if (seg.k === 'hover'){ ux = seg.from[0] + Math.sin(mys.t * 2.3) * 1.5; uy = seg.from[1] + Math.sin(mys.t * 3.1) * 2.5; }
+        else if (seg.k === 'dart'){ ux = seg.from[0] + (seg.to[0] - seg.from[0]) * q; uy = seg.from[1] + (seg.to[1] - seg.from[1]) * q; }   // 一瞬で（なめらかにしない）
+        else if (seg.k === 'blink'){ const half = q < .5; ux = half ? seg.from[0] : seg.to[0]; uy = half ? seg.from[1] : seg.to[1]; al = Math.abs(q - .5) * 2; }
+        else { ux = seg.from[0] + (seg.to[0] - seg.from[0]) * q; uy = seg.from[1] + (seg.to[1] - seg.from[1]) * Math.min(1, q * 3); under = true;
+          if (!mys.splashed){ mys.splashed = true; for (let i = 0; i < 14; i++) splash.push({x:seg.from[0], y:g.sy, vx:rnd(-90, 90), vy:rnd(-220, -80), t:0}); glow(seg.from[0], g.sy + 4, 18, 18); } } }
+      if (al > 0 && !under){ mys.trail.push({x:ux, y:uy}); if (mys.trail.length > 70) mys.trail.shift(); }
+      mys.trail.forEach((p, i) => { if (i % 2) return; const a = i / mys.trail.length; ctx.fillStyle = `rgba(255,170,120,${(.15 + a * .6) * (under ? .5 : 1)})`; ctx.fillRect(p.x + Math.sin(t * 8 + i) * .8, p.y, .8 + a * 1.2, .8 + a * 1.2); });   // 推進の跡は無く、細かい粒だけ
+      if (seg && al > 0){ if (under){ const ug = ctx.createRadialGradient(ux, uy, 1, ux, uy, 26); ug.addColorStop(0, 'rgba(255,140,110,.85)'); ug.addColorStop(1, 'rgba(255,90,60,0)'); ctx.fillStyle = ug; ctx.beginPath(); ctx.arc(ux, uy, 26, 0, 7); ctx.fill(); glow(ux - 20, uy, 2, 10); }   // 水中を高速で
+        else drawSaucer(ux, uy, .45 * (seg.k === 'hover' ? 1 + Math.sin(mys.t * 14) * .1 : 1), 'rgba(240,80,50,.95)', t * 3, al); } }
     if (mys && mys.k === 'kakyu'){   // 火球：明るい火の玉が斜めにすっと流れ、細かい粒の尾と火花を散らして消える
       const k = Math.min(1, mys.t / 1.3), x0 = mys.sx || (mys.sx = W * rnd(.1, .4)), y0 = g.sy * .42, hx = x0 + W * .55 * k, hy = y0 + (g.sy * .45) * k, fade = mys.t > 1.3 ? Math.max(0, 1 - (mys.t - 1.3) / .4) : 1;
       for (let i = 0; i < 26; i++){ const b = i / 26, tx = hx - W * .2 * b, ty = hy - g.sy * .16 * b, a = (1 - b) * fade * (k < 1 ? 1 : .6);
@@ -1899,6 +1914,14 @@ function makeUmi(){
     const lhx = W * .43, lhy = g.sy - 11; ctx.fillStyle = 'rgba(14,18,26,.95)'; ctx.fillRect(lhx - 1.5, lhy, 3, 8);
     const beam = Math.max(0, Math.sin(t * 1.6)); ctx.fillStyle = `rgba(255,240,190,${.35 + beam * .65})`; ctx.beginPath(); ctx.arc(lhx, lhy, 1.8 + beam * 1.4, 0, 7); ctx.fill();
     if (beam > .7){ ctx.fillStyle = `rgba(255,240,190,${(beam - .7) * .5})`; ctx.beginPath(); ctx.moveTo(lhx, lhy); ctx.lineTo(lhx - 60, lhy - 6); ctx.lineTo(lhx - 60, lhy + 4); ctx.fill(); }
+    // 雲：風で流れ、月や星を隠す（平らな塗りの楕円の重なり）
+    if (sea.cloud > .02){ const n = Math.round(3 + sea.cloud * 7), sp = sea.wind === '向かい風' ? 14 : 5;
+      for (let i = 0; i < n; i++){ const cw = 70 + (i * 37) % 60, cx = ((i * 131 + t * sp * (1 + (i % 3) * .3)) % (W + cw * 2)) - cw, cy = 18 + (i * 47) % Math.max(20, g.sy * .7), a = Math.min(.92, sea.cloud * (.55 + (i % 4) * .12));
+        ctx.fillStyle = `rgba(${26 + dawn * 60},${30 + dawn * 50},${42 + dawn * 40},${a})`;
+        ctx.beginPath(); ctx.ellipse(cx, cy, cw * .5, 11, 0, 0, 7); ctx.ellipse(cx - cw * .22, cy - 7, cw * .26, 9, 0, 0, 7); ctx.ellipse(cx + cw * .18, cy - 9, cw * .3, 10, 0, 0, 7); ctx.fill(); } }
+    // にわか雨の筋
+    if (sea.rain > .02){ ctx.strokeStyle = `rgba(200,215,235,${.35 * sea.rain})`; ctx.lineWidth = 1;
+      for (let i = 0; i < 60 * sea.rain; i++){ const x = (i * 53.7 + t * 40) % W, y = (i * 91.3 + t * 520) % vh; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 11); ctx.stroke(); } }
     if (sea.wind === '向かい風') for (let i = 0; i < 9; i++){ const x = W - ((t * 140 + i * 97) % (W + 60)), y = 20 + (i * 37) % (g.sy - 30);
       ctx.strokeStyle = 'rgba(220,230,240,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y); ctx.stroke(); }
   }
@@ -2301,11 +2324,12 @@ function makeUmi(){
     // 杯数と時間は、海の上の左上に（イカの形が朱で埋まる）
     drawHud();
     ctx.save(); ctx.font = '11px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(239,232,218,.7)';
-    ctx.fillText(`${sea.sky}・${sea.tide}${sea.wind === '向かい風' ? '・向かい風' : ''}・タナ ${sea.tana}`, 8, 60); ctx.restore();
+    ctx.fillText(`${sea.sky}${sea.cloud > .6 ? '・曇り' : ''}${sea.rain > .3 ? '・にわか雨' : ''}・${sea.tide}${sea.wind === '向かい風' ? '・向かい風' : ''}・タナ ${sea.tana}`, 8, 60); ctx.restore();
     if (tideStop() && !f.card) chip(ctx, W - 80, 62, '潮止まり…食いが落ちた', {dpr:DPR, w:W, col:PAL.ai2});
     if (f.card){ drawCard(); return; } drawPop();
     if (f.st === 'unhook'){ cueLabel(G().px + 70, G().sy - 40, '針を外している…', '#efe8da', false); return; }
     if (f.st === 'ready' && f.pop) return;   // 「釣れた！」を見せているあいだは、次の合図を重ねない
+    if (f.st === 'retrieve') cueLabel(tip[0] + 40, tip[1] - 14, '引き上げ中…', '#efe8da', false);
     if (f.st === 'ready') cueLabel(tip[0] + 40, tip[1] - 14, '押して、離すと投げる', '#efe8da', false);
     else if (f.st === 'charge') cueLabel(tip[0] + 40, tip[1] + 10, light.on ? '白い印で、離す' : '離すと、投げる', '#efe8da', false);
     else if (f.st === 'sink' || f.st === 'bottom'){
@@ -2361,6 +2385,13 @@ function makeUmi(){
     // 大物は、ときどきひとつだけ泳いでくる
     if (f.o.big && f.st !== 'intro' && f.st !== 'idle' && !squids.some(q => q.kind === 'big')){ f.bigIn -= dt; if (f.bigIn <= 0){ spawnBig(); f.bigIn = rnd(28, 40); } }
     inks.forEach(k => k.t += dt * .6); inks = inks.filter(k => k.t < 1);
+    if (sea.cloud != null){ sea.cloudIn -= dt; if (sea.cloudIn <= 0){ sea.cloudTo = clamp(sea.cloudTo + rnd(-.5, .5), 0, 1); sea.cloudIn = rnd(25, 50); }
+      sea.cloud += clamp(sea.cloudTo - sea.cloud, -dt * .03, dt * .03);
+      if (sea.rainT > 0){ sea.rainT -= dt; if (sea.rainT <= 0) setHint('雨があがった。'); }
+      else if (f.goal && !f.finale && sea.cloud > .6 && Math.random() < dt / 45){ sea.rainT = rnd(20, 35); setHint('にわか雨が降ってきた。'); }
+      sea.rain += clamp((sea.rainT > 0 ? 1 : 0) - sea.rain, -dt * .4, dt * .4);
+      if (sea.rain > .05 && Math.random() < sea.rain * .9) glows.push({x:rnd(g.px, W), y:g.sy + rnd(1, 5), t:0, life:.5, r:rnd(.5, 1)});   // 雨粒が海面を打つ（夜光虫がかすかに光る）
+    }
     glows.forEach(p => { p.t += dt; if (p.vx != null){ p.x += (p.vx + Math.sin(p.t * 3.2 + p.sw) * 18) * dt; p.y += (p.vy + Math.cos(p.t * 2.4 + p.sw) * 6) * dt; p.vx *= .985; } }); glows = glows.filter(p => p.t < p.life);   // 舞い落ちる粒は左右にゆれる
     if (f.o.finale && !f.finale && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom') && (t - f.t0) > ((window.__umi && window.__umi.finaleAt) || 300)) startFinale();
     if (f.goal && !mys && !f.finale && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom')){ f.mysIn -= dt;
@@ -2434,7 +2465,7 @@ function makeUmi(){
       if (held.ix || (held.ib && f.holdT > .35)){ f.lx -= 110 * dt; f.ly -= 50 * dt; }
       f.ly = Math.max(g.sy + 6, f.ly);
       if (f.ly >= g.fy - 8){ f.ly = g.fy - 8; if (f.st !== 'bottom'){ f.st = 'bottom'; setHint('底についた。しゃくって浮かせる。'); } } else if (f.st === 'bottom') f.st = 'sink';
-      if (f.lx < g.px + 10){ f.st = 'ready'; setHint('回収した。もう一度投げる。'); squids.forEach(q => q.want = 0); }
+      if (f.lx < g.px + 10){ f.st = 'retrieve'; setHint('餌木を引き上げる。'); squids.forEach(q => q.want = 0); }
     }
     if (f.st === 'atari'){ f.atari -= dt; if (f.atari <= 0){ f.st = 'sink'; ib.classList.remove('atari'); if (f.cand){ f.cand.want = 0; f.cand.gone = 3; f.cand.a = Math.PI * Math.random(); } setHint('……離れていった。');
       if (f.o.goal) showCard('miss', {title:'離れていった…', sub:'合わせが遅れた', note:['竿先がピクッとしたら、すぐ押す'], dur:1.6}); } }
@@ -2492,11 +2523,17 @@ function makeUmi(){
       if (f.st === 'fight') hb.y = Math.max(g.sy + 6, hb.y);
       hb.vx = clamp((hb.x - ox) / Math.max(dt, .001), -300, 300); hb.vy = clamp((hb.y - oy) / Math.max(dt, .001), -300, 300);
     }
+    // 11/29 矢貫「餌を引き上げる動作も。餌が竿の先まで戻り、そこから投げられる」：海の中から水面へ、水面から竿先へ、糸に引かれて戻る
+    if (f.st === 'retrieve'){ const tx = (f.tipX || g.tip[0]), ty = (f.tipY || g.tip[1]) + 14, inW = f.ly > g.sy + 2;
+      const gx = inW ? Math.max(g.px + 14, f.lx - 1) : tx, gy = inW ? g.sy : ty, dx2 = gx - f.lx, dy2 = gy - f.ly, d2 = Math.hypot(dx2, dy2) || 1, sp = inW ? 230 : 320;
+      if (d2 < sp * dt){ f.lx = gx; f.ly = gy; } else { f.lx += dx2 / d2 * sp * dt; f.ly += dy2 / d2 * sp * dt; }
+      if (inW && Math.random() < .3) glow(f.lx, f.ly, 1, 4);
+      if (!inW && Math.hypot(tx - f.lx, ty - f.ly) < 4){ f.st = 'ready'; ib.textContent = '投げる'; setHint('もう一度、投げる。'); } }
     if (f.st === 'land'){
       f.landT += dt; if (f.landT > .5) f.ly = Math.max(g.sy - 30, f.ly - 70 * dt);   // 玉網に収まって、引き上げる
       if (f.landT > 1.1){
         const q0 = f.hooked, big = q0.kind === 'big', g0 = f.gedo; f.hooked = null; if (squids.includes(q0)) squids.splice(squids.indexOf(q0), 1); f.ten = .5; f.warn = 0;
-        f.gedo = null; f.st = 'ready'; ib.textContent = '投げる';
+        f.gedo = null; f.st = 'retrieve'; ib.textContent = '…';
         if (!big) spawn(1, light.on ? light.x : null);
         if (g0){ setHint(`${g0}が掛かった。針を外して、海へ返す。`); showCard('gedo', {gedo:g0, title:`${g0}でした`, sub:GEDO_NOTE[g0] || '', note:['外道。数には入らない'], dur:1.9}); }
         else { f.count += big ? 2 : 1; f.flash = 1; if (big) f.bigCaught = true;
