@@ -1760,7 +1760,9 @@ function makeUmi(){
   const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:56, back:14}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:42, back:14},
     giant:{band:[.42, .66], pull:[.2, .3], every:[1, 1.8], speed:36, back:16},
     gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:60, back:8}};   // 外道は小さいので、イカの半分ほどで上がる
-  let squids = [], inks = [], splash = [], glows = [], fauna = [], drawingHooked = false, bed = [], giant = null, bubbles = [];
+  let squids = [], inks = [], splash = [], glows = [], fauna = [], drawingHooked = false, bed = [], giant = null, bubbles = [], rocks = [];
+  // 11/29 矢貫「海底に岩を置いて、根掛かりするポイントも」：岩は海底の上に（光の近くにも1つ）。岩の上ではそこが底になる
+  const rockTop = x => { let top = null; const g = G(); rocks.forEach(r => { const d = Math.abs(x - r.x) / r.w; if (d < 1){ const y = g.fy - 4 - r.h * Math.sqrt(1 - d * d); if (top === null || y < top) top = y; } }); return top; };
   // 不思議なこと（11/29 矢貫「餌を垂れているとランダムで、城ヶ島にUFOらしき光が飛んできたり、小説の不思議な現象を」）。本文 p.57〜58 あたり
   let mys = null;
   const MYS = {
@@ -1790,7 +1792,8 @@ function makeUmi(){
     bed.push({k:'boot', x:bx(), r:rnd(-1.4, -1.1)}, {k:'bucket', x:bx(), r:rnd(1.2, 1.5)});
     for (let i = 0; i < 2; i++) bed.push({k:'crab', x:bx(), dir:Math.random() < .5 ? 1 : -1, ph:rnd(0, 6)});
     for (let i = 0; i < 5; i++) bed.push({k:i % 2 ? 'shell' : 'conch', x:bx(), r:rnd(-.4, .4)});
-    giant = {x:W + 20, dy:rnd(.6, .78), dir:-1, ph:0}; };
+    giant = {x:W + 20, dy:rnd(.6, .78), dir:-1, ph:0};
+    rocks = [{x:(light.on ? light.x : W * .6) + rnd(-55, -38), w:rnd(16, 22), h:rnd(14, 20)}, {x:rnd(g.px + 50, W * .45), w:rnd(18, 28), h:rnd(12, 22)}, {x:rnd(W * .72, W - 20), w:rnd(18, 26), h:rnd(14, 24)}]; };
   const fy_ = z => { const g = G(); return g.sy + (g.fy - g.sy) * z.dy; };
   // 夜光虫（11/29 矢貫・調べ）：波や水の流れ・泡の刺激で青白く光る。波打ち際で明るく、ルアーや糸の通り道も光る（香川県・ツリハック）
   const glow = (x, y, n, sp = 18) => { for (let i = 0; i < n; i++) glows.push({x:x + rnd(-sp, sp), y:y + rnd(-sp * .5, sp * .5), t:0, life:rnd(.6, 1.3), r:rnd(1, 2.4)}); };
@@ -1802,7 +1805,7 @@ function makeUmi(){
     'ゴンズイ':'ヒレに毒。さわらずに返す', 'ダツ':'明かりに向かって飛んでくる', '海藻':'底を引きずって、からんだ', '長靴':'……だれの長靴だろう'};
   const light = {on:false, x:0, rot:0, spin:0, y:0, stage:0, st:0, r:0, sx:0, sy:0, trail:[]};
   const joe = {stage:0, st:0, x:0, y:0, sx:0, kx:0, ky:0, bx:0, lit:0, fx:null};
-  if (new URLSearchParams(location.search).has('dbg')) window.__umi = {f, joe, light, get sea(){ return sea; }, forceSea:(() => { const v = new URLSearchParams(location.search).get('sea'); if (!v) return null; const [sky, tide, wind] = v.split(','); return Object.fromEntries(Object.entries({sky, tide, wind}).filter(([, x]) => x)); })()};   // &sea=雨のあと,小潮,向かい風   // 確認用
+  if (new URLSearchParams(location.search).has('dbg')) window.__umi = {f, joe, light, get sea(){ return sea; }, get rocks(){ return rocks; }, forceSea:(() => { const v = new URLSearchParams(location.search).get('sea'); if (!v) return null; const [sky, tide, wind] = v.split(','); return Object.fromEntries(Object.entries({sky, tide, wind}).filter(([, x]) => x)); })()};   // &sea=雨のあと,小潮,向かい風   // 確認用
   // 今夜の海（11/29 矢貫「天気や潮の様子で状況が変わるように」「イカが泳いでいる棚も調べて」）。遊ぶたびに選ぶ。
   // 調べ：大潮は潮がよく動き活性が上がりやすい・小潮は流れが無く活性が落ちる（ツリハック）。活性が高いと中層でも乗り、低いと底（ツリハック・All About）。
   // 雨のあとは濁る。月夜・闇夜で海中の明るさが変わる（All About）。月夜と闇夜でタナが変わる根拠は見つからず、ここはゲームの決まり
@@ -2212,6 +2215,9 @@ function makeUmi(){
       ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(18, -50); ctx.lineTo(36, -24); ctx.fill();
       ctx.fillStyle = 'rgba(255,240,200,.18)'; ctx.beginPath(); ctx.arc(-70, -6, 3.2, 0, 7); ctx.fill(); ctx.restore(); }
     // 海底の物：海藻の株・長靴・バケツ・カニ・貝（ベタ塗り）
+    rocks.forEach(r => { const by = g.fy - 4; ctx.fillStyle = '#2b2a26'; ctx.beginPath(); ctx.moveTo(r.x - r.w, by + 6);
+      for (let k = 0; k <= 12; k++){ const a = Math.PI - k / 12 * Math.PI, wob = 1 + Math.sin(k * 2.3 + r.x) * .08; ctx.lineTo(r.x + Math.cos(a) * r.w * wob, by - Math.sin(a) * r.h * wob); }
+      ctx.lineTo(r.x + r.w, by + 6); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3d3a33'; ctx.beginPath(); ctx.ellipse(r.x - r.w * .2, by - r.h * .75, r.w * .45, r.h * .18, -.2, 0, 7); ctx.fill(); });   // 岩（ベタ塗り・上がほんのり明るい）
     bed.forEach(b => { const by = g.fy + Math.sin(b.x / 50) * 5; ctx.save(); ctx.translate(b.x, by);
       if (b.k === 'kelp'){ ctx.lineCap = 'round'; for (let i = 0; i < b.n; i++){ const ox = (i - b.n / 2) * 4; ctx.strokeStyle = i % 2 ? '#3f6b42' : '#4f7a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ox, 0);
           for (let k = 1; k <= 6; k++) ctx.lineTo(ox + Math.sin(b.ph * 1.4 + i + k * .6) * k * 1.4, -b.h * k / 6 * (.8 + i * .08)); ctx.stroke(); } }
@@ -2367,6 +2373,7 @@ function makeUmi(){
     if (f.st === 'retrieve') cueLabel(tip[0] + 40, tip[1] - 14, '引き上げ中…', '#efe8da', false);
     if (f.st === 'ready') cueLabel(tip[0] + 40, tip[1] - 14, '押して、離すと投げる', '#efe8da', false);
     else if (f.st === 'charge') cueLabel(tip[0] + 40, tip[1] + 10, light.on ? '白い印で、離す' : '離すと、投げる', '#efe8da', false);
+    else if (f.st === 'snag'){ ring(f.lx, f.ly, 13, '#ED6D46', 2); cueLabel(f.lx, f.ly - 60, held.ib && f.snagHold > .35 ? '強く引くと、糸が切れる！' : '根掛かり！ 軽くあおる（タップ）', '#ED6D46', true); }
     else if (f.st === 'sink' || f.st === 'bottom'){
       ring(f.lx, f.ly, 13, 'rgba(239,232,218,.45)', 1.5);
       cueLabel(f.lx, f.ly + 20, f.holdT > .35 && held.ib ? '回収中…' : 'タップでしゃくる・長押しで回収', '#efe8da', false);
@@ -2506,7 +2513,9 @@ function makeUmi(){
       if (held.ib) f.holdT += dt;
       if (held.ix || (held.ib && f.holdT > .35)){ f.lx -= 110 * dt; f.ly -= 50 * dt; }
       f.ly = Math.max(g.sy + 6, f.ly);
-      if (f.ly >= g.fy - 8){ f.ly = g.fy - 8; if (f.st !== 'bottom'){ f.st = 'bottom'; setHint('底についた。しゃくって浮かせる。'); } } else if (f.st === 'bottom') f.st = 'sink';
+      const rt = rockTop(f.lx), floor = rt !== null ? Math.min(g.fy - 8, rt - 3) : g.fy - 8; f.onRock = rt !== null && f.ly >= floor - 1;
+      if (f.ly >= floor){ f.ly = floor; if (f.st !== 'bottom'){ f.st = 'bottom'; setHint(f.onRock ? '岩の上に着いた。根掛かりに気をつけて。' : '底についた。しゃくって浮かせる。'); } } else if (f.st === 'bottom') f.st = 'sink';
+      if (f.onRock && f.holdT > .35 && held.ib && Math.random() < dt * .9) snagNow();   // 岩の上で引きずると根掛かり
       if (f.lx < g.px + 10){ f.st = 'retrieve'; setHint('餌木を引き上げる。'); squids.forEach(q => q.want = 0); }
     }
     if (f.st === 'atari'){ f.atari -= dt; if (f.atari <= 0){ f.st = 'sink'; ib.classList.remove('atari'); if (f.cand){ f.cand.want = 0; f.cand.gone = 3; f.cand.a = Math.PI * Math.random(); } setHint('……離れていった。');
@@ -2578,6 +2587,8 @@ function makeUmi(){
       if (d2 < sp * dt){ f.lx = gx; f.ly = gy; } else { f.lx += dx2 / d2 * sp * dt; f.ly += dy2 / d2 * sp * dt; }
       if (inW && Math.random() < .3) glow(f.lx, f.ly, 1, 4);
       if (!inW && Math.hypot(tx - f.lx, ty - f.ly) < 4){ f.st = 'ready'; ib.textContent = '投げる'; setHint('もう一度、投げる。'); } }
+    if (f.st === 'snag' && held.ib){ f.snagHold += dt; if (f.snagHold > 1.2){ f.st = 'ready'; held.ib = false; f.lx = f.tipX || g.tip[0]; f.ly = (f.tipY || g.tip[1]) + 14; f.ten = .5;
+        showCard('miss', {title:'糸が切れた…', sub:'根掛かりで、餌木をなくした', note:['強く引かず、軽くあおる（タップ）'], dur:1.8}); setHint('新しい餌木を付けた。'); } }
     if (f.st === 'land'){
       f.landT += dt; if (f.landT > .5) f.ly = Math.max(g.sy - 30, f.ly - 70 * dt);   // 玉網に収まって、引き上げる
       if (f.landT > 1.1){
@@ -2610,13 +2621,18 @@ function makeUmi(){
   // 主ボタン：投げる（押して離す）／しゃくる／合わせる／巻く
   ib.onpress = () => {
     if (f.st === 'ready'){ f.st = 'charge'; f.pow = 0; f.powDir = 1; ib.textContent = '離して、投げる'; return; }
+    if ((f.st === 'sink' || f.st === 'bottom') && f.onRock && Math.random() < .3){ snagNow(); return; }   // 岩の上でしゃくると、ときどき根掛かり
+    if (f.st === 'snag'){ f.snagHold = 0; return; }
     if (f.st === 'sink' || f.st === 'bottom'){ f.jerk = .32; f.st = 'sink'; f.vy = -1; return; }
     if (f.st === 'atari'){ ib.classList.remove('atari'); f.st = 'fight'; f.hooked = f.cand; f.twitch = 0; f.ten = .5; f.warn = 0; f.hookT = .9; f.fightFrom = f.lx; ib.textContent = '巻く（押しているあいだ）';
       f.prm = PRM[f.hooked.giant ? 'giant' : f.hooked.kind === 'big' ? 'big' : f.gedo ? 'gedo' : 'ika']; f.hb = {x:f.lx + 22, y:f.ly + 4, vx:0, vy:0, seed:rnd(0, 6)}; f.cueShow = null; f.cueWant = null; f.inked = false; f.stuck = false; f.lowT = 0; f.slackT = 0; f.slackEver = false; f.run = null; f.jetIn = rnd(1.2, 2);
       if (f.hooked.kind === 'big'){ f.gedo = null; setHint(f.hooked.giant ? 'とんでもなく重い……巨大なアオリイカ！ 竿が折れそうにしなる。' : '大物！ 竿が満月のようにしなった。糸の張りを緑の中に。'); }
       else setHint('竿がしなった。テンションを緩めず、緑の張りで寄せる。'); return; }
   };
+  // 根掛かり：強く引かず、軽くあおる（タップ）と外れることがある（ツリハック「竿で強く引っ張らない」）。長く押して強く引くと糸が切れて餌木をなくす
+  function snagNow(){ f.st = 'snag'; f.snagHold = 0; held.ib = false; f.twitch = .4; setHint('根掛かり！ 強く引かず、軽くあおる。'); }
   ib.onrelease = () => {
+    if (f.st === 'snag'){ if (f.snagHold < .35){ f.twitch = .25; if (Math.random() < .3){ f.st = 'sink'; f.ly -= 12; f.onRock = false; f.jerk = .2; setHint('外れた！'); glow(f.lx, f.ly, 6, 8); } } return; }
     if (f.st === 'charge'){ const g = G(); f.st = 'fly'; f.tries++;
       const tx = g.px + 40 + f.pow * SEA.wind[sea.wind].cast * (g.far - g.px - 40), T = .9; f.lx = g.tip[0]; f.ly = g.tip[1]; f.vx = (tx - f.lx) / T; f.vy = ((g.sy - f.ly) - 210 * T * T) / T;
       f.castT = .28; ib.textContent = 'しゃくる'; setHint('ひゅっ。'); }
@@ -2683,7 +2699,7 @@ function makeUmi(){
       <polygon points="${x - 7},${y + mark - 4} ${x - 1},${y + mark} ${x - 7},${y + mark + 4}" fill="#fff"/>
       <text x="${x + 14}" y="${y + 9}" font-size="7.5" fill="#efe8da" ${FT}>切れる</text><text x="${x + 14}" y="${y + 31}" font-size="7.5" fill="#efe8da" ${FT}>寄せる</text><text x="${x + 14}" y="${y + 55}" font-size="7.5" fill="#efe8da" ${FT}>外れる</text>`;
     const P = [
-      {h:'① 投げて、底へ', b:'押して離すと投げる。白い印が光の位置。<br>光のそばの底まで沈め、ときどきタップでしゃくる。',
+      {h:'① 投げて、底へ', b:'押して離すと投げる。白い印が光の位置。<br>光のそばの底まで沈め、ときどきタップでしゃくる。<br>岩の上は根掛かりしやすい。掛かったら強く引かず、軽くあおる。',
        svg:S(defs + SKY + SEA + PIER + LIGHT(150, 126) + AOKI(44, 2) +
          `<path d="M44 2 Q100 -18 148 52" stroke="#efe8da" stroke-width="1" fill="none" stroke-dasharray="3 3"/>` + `<ellipse cx="150" cy="53" rx="16" ry="4" fill="none" stroke="#f2c94a" stroke-width="1.4" stroke-dasharray="3 2"/>` +
          arrow('M150 60 L150 112') + EGI(150, 118, -24) + lab(184, 66, '光の上へ', '#24201c', '#f2c94a') + lab(196, 96, '底まで沈める') + finger(64, 74, '押して→離す'))},
@@ -2696,7 +2712,7 @@ function makeUmi(){
          `<circle cx="126" cy="66" r="7" fill="#f2c94a"/><text x="126" y="70" text-anchor="middle" font-size="10" fill="#24201c" ${FT}>！</text>` +
          arrow('M138 94 Q160 110 176 120') + lab(150, 124, '沖の底へ走る') + `<circle cx="126" cy="86" r="15" fill="none" stroke="#ED6D46" stroke-width="1.4"/>` +
          GAUGE(200, 62, 26) + finger(60, 96, '') + `<text x="72" y="94" font-size="8.5" fill="#efe8da" ${FT}>押す＝巻く</text><text x="72" y="106" font-size="8.5" fill="#efe8da" ${FT}>離す＝ゆるむ</text>`)},
-      {h:'④ コツ', b:'・今夜の海で変わる。月夜は遠くまで見え、潮が動くとよく抱く。タナ（深さ）を見て沈める<br>・外道も掛かる。タコは岩に張り付く、強く引いてはがす<br>・アオリイカは夫婦。片割れは、もう食いつかない<br>・3杯釣ると、海の底の光が……',
+      {h:'④ コツ', b:'・今夜の海で変わる。月夜は遠くまで見え、潮が動くとよく抱く。タナ（深さ）を見て沈める<br>・外道も掛かる。タコは岩に張り付く、強く引いてはがす<br>・アオリイカは夫婦。片割れは、もう食いつかない<br>・岩の上は根掛かりしやすい。強く引かず、軽くあおる<br>・3杯釣ると、海の底の光が……',
        svg:S(defs + `<rect width="240" height="140" fill="#0e1a2c"/>` +
          // 1 月夜と潮・タナ
          `<g><rect x="4" y="4" width="114" height="64" rx="6" fill="#16304a"/><rect x="4" y="4" width="114" height="20" rx="6" fill="#16243c"/><circle cx="104" cy="13" r="5" fill="#f3ecd8"/>
