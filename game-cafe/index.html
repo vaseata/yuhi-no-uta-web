@@ -4278,7 +4278,7 @@ function makeCycle(){
   const mapImg = new Image(); mapImg.src = 'assets/cycle_map.png';
   // ── 人と車 ──
   const me = {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9, bob:0};
-  const nori = {z:12, bu:-2.4, v:6.5, x:0, phone:true, look:0, wob:0, dang:0, ph:0, hid:0, seen:true};
+  const nori = {z:12, bu:-2.4, v:6.5, x:0, phone:false, pt:6, drift:1, look:0, wob:0, dang:0, ph:0, hid:0, seen:true};
   const st = {streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null, good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, say:0, msg:'', msgT:0, place:'', placeT:0, pi:0, carT:14, oppT:7, auto:false};
   let cars = [];
   const CARC = ['#efe8da', '#a39c90', '#141210', '#16304a', '#c9b48f', '#8b8f93'];
@@ -4340,7 +4340,7 @@ function makeCycle(){
     const g = at(me.z).g.gd, gap = t - me.lastTap; me.lastTap = t;
     let imp = 1.2 * (1 - me.v / 12.5) * clamp(1 - g * 6, .35, 1.3);
     if (gap < .14) imp *= .3;                    // 速すぎる連打は空回り
-    me.v += imp; me.phT += Math.PI; me.taps.push(t); SFX.play('pedal'); st.started = true;
+    me.v += imp; me.phT += Math.PI; me.taps.push(t); SFX.play('pedal'); if (!st.started) nori.pt = 6; st.started = true;
   }
   function say(m, s = 1.6){ st.msg = m; st.msgT = s; }
   function shout(){
@@ -4348,7 +4348,7 @@ function makeCycle(){
     const d = nori.z - me.z;
     if (d > 28){ say('……聞こえていない'); return; }   // 声が届くのは28mまで
     if (nori.phone){ st.lookT = 1.3; SFX.play('look'); }
-    nori.phone = false; nori.look = rnd(4, 6); nori.dang = 0;
+    nori.phone = false; nori.pt = rnd(8, 12); nori.dang = 0;
     SIG.forEach(g => { if (g.go > t) g.go = t + .3; });   // 青になっても止まっていたら、走りだす
   }
 
@@ -4479,8 +4479,13 @@ function makeCycle(){
     // 典子：坂で速さが変わる。スマホを見ているあいだは、速さがゆれて、左右にふらつく
     const gN = at(nori.z).g.gd;
     let vt = clamp(7.6 - gN * 20 + day.w * 2.5, 4, 9.5);
-    if (nori.phone){ nori.wob += (Math.random() - .5) * dt * 2.2; nori.wob *= Math.pow(.6, dt); nori.x = clamp(nori.x + nori.wob * dt * 1.6, -1.05, 1.05); vt += Math.sin(t * .9) * 1.1; }
-    else { nori.look -= dt; nori.x += (0 - nori.x) * dt * 2; if (nori.look <= 0) nori.phone = true; }
+    // 11/30 矢貫「うつむく頻度が多すぎ」「うつむくと速度が落ちて、路肩やセンターラインにふらふら」：
+    //   ふだんは前を見てまっすぐ（8〜14秒）。ときどきスマホを見る（5〜8秒）。見ているあいだは遅くなり（7割ほど）、路肩かセンターラインのほうへ寄っていく
+    nori.pt -= dt;
+    if (nori.phone){ nori.wob += (Math.random() - .5) * dt * 1.6; nori.wob *= Math.pow(.6, dt);
+      nori.x = clamp(nori.x + (nori.drift * .16 + nori.wob) * dt * 1.6, -1.05, 1.05); vt = vt * .72 + Math.sin(t * 1.3) * .5;
+      if (nori.pt <= 0){ nori.phone = false; nori.pt = rnd(8, 14); } }
+    else { nori.x += (0 - nori.x) * dt * 1.6; if (nori.pt <= 0 && st.started){ nori.phone = true; nori.pt = rnd(5, 8); nori.drift = Math.random() < .5 ? -1 : 1; nori.wob = 0; } }
     // 信号：黄 → 赤で、典子は止まる線の手前で止まる。青になっても、スマホを見ていると気づかない
     SIG.forEach(sg => {
       if (sg.sch && !sg.done && sg.st === 'g' && me.z > sg.s - 62){ sg.st = 'y'; sg.T = 3; }
@@ -4984,7 +4989,7 @@ function makeCycle(){
       el.classList.add('on'); fit(); addEventListener('resize', fit); last = performance.now(); raf = requestAnimationFrame(loop); sndUI(true); helpUI(true); },
     close(){ SFX.amb(0); cancelAnimationFrame(raf); removeEventListener('resize', fit); el.classList.remove('on'); sheet(false); sndUI(false); helpUI(false); },
     async ride(){
-      Object.assign(me, {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9}); Object.assign(nori, {z:12, bu:-2.4, v:6.5, x:0, phone:true, look:0, dang:0, wob:0, hid:0});
+      Object.assign(me, {z:0, u:-2.5, v:0, brake:false, ph:0, phT:0, taps:[], lastTap:-9}); Object.assign(nori, {z:12, bu:-2.4, v:6.5, x:0, phone:false, pt:6, drift:1, look:0, dang:0, wob:0, hid:0});
       Object.assign(st, {good:0, run:0, shouts:0, hiyari:0, bumps:0, shingo:0, far:0, pi:0, place:PLACES[0][1], placeT:2.4, carT:14, oppT:7, yaw:0, started:false, streak:0, best:0, next:12, lookT:0, goodT:0, fujiT:0, fujiSeen:false, card:null}); cars = []; roll(); BUS.forEach(b => b.used = false);
       yt.textContent = '典子と宮川公園へ'; yh.textContent = '「はじめる」を押すと、走りだす。'; sheet(true); mode = 'intro';
       await wait(() => mode === 'lost' || mode === 'arrive'); helpUI(false); sndUI(false);
