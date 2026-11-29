@@ -1758,7 +1758,7 @@ function makeUmi(){
   // 11/29 実際のエギングは、掛けてから取り込みまでふつう数十秒、大物は1分を超えることもある（目安・未確認）。ゲームでは縮めて、うまくやってふつう約14秒・大物約25秒
   const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:34, back:14}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:26, back:14},
     gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:45, back:8}};   // 外道は小さいので、イカの半分ほどで上がる
-  let squids = [], inks = [], splash = [], glows = [], fauna = [], drawingHooked = false, bed = [], giant = null;
+  let squids = [], inks = [], splash = [], glows = [], fauna = [], drawingHooked = false, bed = [], giant = null, bubbles = [];
   // 不思議なこと（11/29 矢貫「餌を垂れているとランダムで、城ヶ島にUFOらしき光が飛んできたり、小説の不思議な現象を」）。本文 p.57〜58 あたり
   let mys = null;
   const MYS = {
@@ -1929,6 +1929,19 @@ function makeUmi(){
     const g = G();
     const sg = ctx.createLinearGradient(0, g.sy, 0, g.fy); sg.addColorStop(0, '#16304a'); sg.addColorStop(1, '#070d18');
     ctx.fillStyle = sg; ctx.fillRect(0, g.sy, W, vh - g.sy);
+    // 11/29 矢貫「海底の流れや層を色で美しく」：浅い所は青緑、中ほどは藍、深い所は紺の帯を重ね、境目がゆるやかに波打つ。潮の向きに、明るい細い帯（流れ）が流れる
+    { const D = g.fy - g.sy, layer = (y0, y1, col, amp, sp) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, g.sy + D * y0);
+        for (let x = 0; x <= W + 30; x += 30) ctx.lineTo(x, g.sy + D * y0 + Math.sin(x / 70 + t * sp) * amp);
+        for (let x = W + 30; x >= 0; x -= 30) ctx.lineTo(x, g.sy + D * y1 + Math.sin(x / 90 - t * sp * .8 + 1.7) * amp);
+        ctx.closePath(); ctx.fill(); };
+      layer(0, .22, 'rgba(40,120,130,.16)', 4, .35);    // 浅い所：青緑
+      layer(.2, .5, 'rgba(46,70,140,.13)', 6, .25);     // 中ほど：藍
+      layer(.48, .8, 'rgba(20,30,80,.18)', 7, .18);     // 深い所：紺
+      layer(.78, 1.02, 'rgba(10,16,40,.25)', 5, .12);   // 底の近く
+      const cur = SEA.tide[sea.tide] ? SEA.tide[sea.tide].drift : 7;   // 流れ：潮が速いほど速く流れる
+      [[.34, 'rgba(120,200,220,', 1], [.58, 'rgba(110,150,230,', .8], [.84, 'rgba(90,130,200,', .6]].forEach(([dy, c, k], j) => {
+        for (let i = 0; i < 5; i++){ const len = 50 + (i * 23) % 40, x = ((i * 97 + j * 41 + t * cur * 3 * k) % (W + len * 2)) - len, y = g.sy + D * dy + Math.sin(i * 2.1 + t * .6) * 8 + (i % 3) * 6;
+          const a = .1 + .06 * Math.sin(t * 1.3 + i + j); ctx.fillStyle = c + a + ')'; ctx.beginPath(); ctx.ellipse(x, y, len, 1.6, 0, 0, 7); ctx.fill(); } }); }
     // 満月の大潮でうねる面と、月の道
     ctx.strokeStyle = 'rgba(220,230,240,.5)'; ctx.lineWidth = 1.4; ctx.beginPath();
     for (let x = 0; x <= W; x += 8){ const y = g.sy + Math.sin(x / 40 + t * 1.3) * 3 + (light.stage === 3 || light.stage === 4 ? bulge(x) : 0); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
@@ -1954,7 +1967,10 @@ function makeUmi(){
     if (false && night === 'jogashima') [[-g.px * .35, .9], [-g.px * .15, 1.05]].forEach(([dx, s]) => { ctx.fillRect(bx + dx - 5, by - 30 * s, 10, 30 * s); ctx.beginPath(); ctx.arc(bx + dx, by - 37 * s, 6 * s, 0, 7); ctx.fill(); });
     // 僕（11/29 矢貫「棒人形ではなく、もう少しデザインして」）。追浜の車のように平らで角の丸い形・太い線なし・点の目。
     // 夜釣りの身なり：つばの帽子にヘッドライト、朱のライフジャケット、長靴。足もとにクーラー。海（右）を向いて竿を両手で
-    const fight = f.st === 'fight', lean = fight ? -3 : (f.pose || 0) * 4;   // 掛けているあいだは少しのけぞる
+    // 11/29 矢貫「UFOが浮上する時は、青木がびっくりしている様子を」：光が回り始めたら「！？」、浮かんでくるとのけぞって震え、口がぽかんと開く
+    const shock = f.finale && light.stage >= 1 && light.stage <= 5, big = shock && light.stage >= 3;
+    const fight = f.st === 'fight', lean = big ? -7 : fight ? -3 : (f.pose || 0) * 4;
+    if (big){ ctx.save(); ctx.translate(Math.sin(t * 38) * .9, 0); }   // 掛けているあいだは少しのけぞる
     // ヘッドライトの明かり（竿先と海へ）
     ctx.fillStyle = 'rgba(255,240,200,.10)'; ctx.beginPath(); ctx.moveTo(bx + 4 + lean, by - 47); ctx.lineTo(bx + 90, by - 70); ctx.lineTo(bx + 90, by + 4); ctx.closePath(); ctx.fill();
     // クーラー（白い箱に朱のふた）
@@ -1980,7 +1996,10 @@ function makeUmi(){
     ctx.fillStyle = 'rgba(237,109,70,.35)'; ctx.beginPath(); ctx.arc(3.5, -23, 1.6, 0, 7); ctx.fill();   // ほお
     ctx.fillStyle = '#2d3a4c'; ctx.beginPath(); ctx.arc(1, -28, 7.4, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.roundRect(1, -29.5, 11, 3, 1.5); ctx.fill();   // つばの帽子
     ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(5, -31, 2, 0, 7); ctx.fill();   // ヘッドライト
+    if (shock){ ctx.fillStyle = '#24201c'; ctx.beginPath(); ctx.ellipse(4.5, -22.5, 1.3, big ? 2 : 1.3, 0, 0, 7); ctx.fill(); }   // ぽかんと開いた口
     ctx.restore(); ctx.lineCap = 'butt';
+    if (big) ctx.restore();
+    if (shock) chip(ctx, bx + 4, by - 92 + (big ? Math.sin(t * 10) * 2 : 0), '！？', {dpr:DPR, w:W, col:PAL.kin, pulse:big});
     if (sh.classList.contains('play')){ ctx.save(); ctx.font = '11px "DotGothic16",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(239,232,218,.85)'; ctx.fillText('青木', bx + 1, by - 70);   /* 11/29 矢貫「僕→青木」 */ ctx.restore(); }   // 11/29「僕の文字がキャラクターとかぶる」→ 帽子の上へ
     // 掛けているあいだは、張りのぶんだけ竿がしなる（本文「竿が満月のようにしなった」）
     const bend = f.st === 'fight' ? 6 + f.ten * 40 : 0;
@@ -2216,6 +2235,10 @@ function makeUmi(){
       const ang = z.crawl ? 0 : z.k === 'フグ' ? (z.dir > 0 ? Math.PI : 0) : (z.dir > 0 ? 0 : Math.PI);   // フグは尾が＋x、ほかの魚は頭が＋x
       drawGedo(z.k, 0, 0, ang); ctx.restore(); });
     squids.forEach(q => { if (q !== f.hooked){ if (q.kind === 'big'){ ctx.save(); ctx.globalAlpha = .75; drawSquid(q); ctx.restore(); } else drawSquid(q); } });
+    // 泡：うすい水色の丸に、白い光の点（ベタ塗り）
+    bubbles.forEach(b => { if (b.delay > 0) return; ctx.fillStyle = 'rgba(190,230,255,.22)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(210,240,255,.55)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(b.x - b.r * .35, b.y - b.r * .35, Math.max(.5, b.r * .28), 0, 7); ctx.fill(); });
     // 夜光虫の青白い光
     glows.forEach(p => { const a = Math.sin(Math.min(1, p.t / p.life) * Math.PI);
       ctx.fillStyle = `rgba(120,220,255,${.18 * a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, 7); ctx.fill();
@@ -2392,6 +2415,12 @@ function makeUmi(){
       sea.rain += clamp((sea.rainT > 0 ? 1 : 0) - sea.rain, -dt * .4, dt * .4);
       if (sea.rain > .05 && Math.random() < sea.rain * .9) glows.push({x:rnd(g.px, W), y:g.sy + rnd(1, 5), t:0, life:.5, r:rnd(.5, 1)});   // 雨粒が海面を打つ（夜光虫がかすかに光る）
     }
+    // 11/29 矢貫「泡も美しくポコポコと」：海底のあちこち（光・海藻の株・岩の間）から、ときどき3〜5個ずつ湧く。ゆれながら少しずつ大きくなって昇り、海面ではじけて小さく光る
+    if (Math.random() < dt / 1.6){ const srcs = [light.on && light.stage < 4 ? light.x : null, ...bed.filter(b => b.k === 'kelp').map(b => b.x), rnd(g.px + 20, W - 10)].filter(x => x != null), sx = srcs[Math.floor(Math.random() * srcs.length)], n = 3 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) bubbles.push({x:sx + rnd(-4, 4), y:g.fy - 4, r:rnd(1.2, 3), vy:rnd(28, 46), ph:rnd(0, 6), delay:i * rnd(.12, .25)}); }
+    bubbles.forEach(b => { if (b.delay > 0){ b.delay -= dt; return; } b.ph += dt; b.y -= b.vy * dt; b.x += Math.sin(b.ph * 4) * 14 * dt + (SEA.tide[sea.tide] ? SEA.tide[sea.tide].drift : 0) * .3 * dt; b.r = Math.min(5, b.r + dt * .35);
+      if (b.y <= g.sy + 2){ b.pop = true; glow(b.x, g.sy + 2, 2, 3); splash.push({x:b.x, y:g.sy, vx:rnd(-20, 20), vy:rnd(-60, -30), t:.5}); } });
+    bubbles = bubbles.filter(b => !b.pop);
     glows.forEach(p => { p.t += dt; if (p.vx != null){ p.x += (p.vx + Math.sin(p.t * 3.2 + p.sw) * 18) * dt; p.y += (p.vy + Math.cos(p.t * 2.4 + p.sw) * 6) * dt; p.vx *= .985; } }); glows = glows.filter(p => p.t < p.life);   // 舞い落ちる粒は左右にゆれる
     if (f.o.finale && !f.finale && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom') && (t - f.t0) > ((window.__umi && window.__umi.finaleAt) || 300)) startFinale();
     if (f.goal && !mys && !f.finale && (f.st === 'ready' || f.st === 'sink' || f.st === 'bottom')){ f.mysIn -= dt;
