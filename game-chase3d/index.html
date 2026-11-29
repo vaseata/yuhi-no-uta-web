@@ -626,7 +626,12 @@ function sedanStep(dt, zone, hw) {
 function autopilot(hw) {   // 確認用（?auto）：左の車線を走り、幅寄せは当て返し、トラックはよける
   let t = -hw / 2;
   for (const k of TRUCKS) if (k.s - S.s > -3 && k.s - S.s < 30 && Math.sign(k.lat) === Math.sign(t || -1)) t = k.lat > 0 ? -hw + 1.2 : hw - 1.2;
-  if (sed.st === 'tell' && sed.t > sed.tell - .3) t = S.lat + 2;
+  // ?auto=mid：ふつうの腕前（幅寄せに気づいて押し返すのは半分ほど・ときどき壁に寄る）
+  const mid = Q.get('auto') === 'mid';
+  if (sed.st === 'tell' && sed.t > sed.tell - .3 && (!mid || sed.react)) t = S.lat + 2;
+  if (sed.st === 'along' && sed.react === undefined) sed.react = Math.random() < .5;
+  if (sed.st === 'follow' || sed.st === 'cool') sed.react = undefined;
+  if (mid) { S.wob = (S.wob || 0) + (Math.random() - .5) * .3; S.wob *= .98; t += S.wob * 2; }
   S.latT = t;
 }
 const ST = {counter: 0, dodge: 0, hit: 0, truck: 0, scrape: 0, maxOshi: 0};
@@ -825,7 +830,7 @@ function sim(sec) {   // 確認用：描かずに sec 秒ぶん進める
   for (let t = 0; t < sec; t += 1 / 30) { step(1 / 30); if (S.leg !== lastLeg || S.mode !== lastMode) { log.push([+t.toFixed(1), S.leg, S.mode, Math.round(S.s)]); lastLeg = S.leg; lastMode = S.mode; } if (S.mode === 'end' && S.t > 2) break; }
   return {log, oshi: +oshi.toFixed(2), atk: sed.n, catches: S.catches, mode: S.mode};
 }
-window.__c3 = {scene, groundAt, bench, sim, S, sed, orb, ORB, ST, WKEY, at, RS, N, LEGS, get oshi() { return oshi; }, set oshi(v) { oshi = v; },
+window.__c3 = {scene, groundAt, bench, sim, S, sed, orb, ORB, ST, WKEY, SFX, at, RS, N, LEGS, get oshi() { return oshi; }, set oshi(v) { oshi = v; },
   warp: (leg, m = 0) => { startLeg(leg, false); S.s = LEGS[leg][0] + m; S.mode = 'drive'; $('start').style.display = 'none'; caption(CAP[LEGS[leg][2]] || []); }, setView, buildMs,
   info: () => ({fps: fpsShown, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, buildMs, len: RS[N - 1], legs: LEGS})};
 </script>
