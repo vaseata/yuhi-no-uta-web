@@ -4204,7 +4204,7 @@ $('#skip').onclick = e => { e.stopPropagation();
   SKIP.on = true; $('#skip').classList.add('on'); $('#skip').textContent = '■ やめる'; $('#skip').setAttribute('aria-pressed', 'true');
   step(); setTimeout(step, 80);   // いま待っている文も進める
 };
-$('#tomap').onclick = () => { if ($('#tomap').textContent === '棚') return reload(''); const q = location.search.replace(/[?&]ba=[^&]*/, ''); location.href = location.pathname + (q ? q : '?map'); };
+$('#tomap').onclick = () => { if ($('#tomap').dataset.shelf === '1') return reload('');   /* 11/30「棚」が何のボタンか分からない → 「もどる」（棚へもどる。？と🔈に重ならない幅） */ const q = location.search.replace(/[?&]ba=[^&]*/, ''); location.href = location.pathname + (q ? q : '?map'); };
 
 // ── あそびの棚（藤沢さん 11/14：いきなり遊べる・遊ぶことに特化・本文を縦書きで部分的に＋ページ数）──
 // 棚から入ると、台詞の場面は無し。遊ぶ前に本文の栞（a）、終わりに記録と次の場面の書き出しの栞（b）。
@@ -5102,7 +5102,7 @@ const reload = q => { const bg = new URLSearchParams(location.search).get('bg'),
 async function playQuick(id){
   const g = GAMES.find(x => x.id === id); if (!g) return showShelf();
   $('#shelf').classList.add('hide'); $('#start').classList.add('hide');
-  $('#tomap').hidden = false; $('#tomap').textContent = '棚'; $('#skip').hidden = true; $('#place').textContent = g.place; $('#clock').textContent = '';
+  $('#tomap').hidden = false; $('#tomap').textContent = 'もどる'; $('#tomap').style.cssText = 'letter-spacing:0;padding:4px 6px;font-size:11px'; $('#tomap').dataset.shelf = '1'; $('#tomap').setAttribute('aria-label', 'あそびの棚にもどる'); $('#skip').hidden = true; $('#place').textContent = g.place; $('#clock').textContent = '';
   // 遊ぶ前の本文：紙面は出さず、ゲーム画面の下にRPGのように文字が流れる（11/29 矢貫）。待たずにすぐ遊べる
   rpgSay(g.a);
   // 11/30 はじめの本文の札が、遊びはじめても左上の数（イカの形）や操作の札にかぶっていた → はじめの札を読むあいだだけ出し、最初のタップで下げる（イカ釣り・自転車）
