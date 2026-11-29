@@ -2929,6 +2929,7 @@ function makeChase(){
   const TOUCH = matchMedia('(pointer: coarse)').matches;
   const drag = {on:false, id:null, x0:0, x:0};
   el.addEventListener('pointerdown', e => {
+    if (mode === 'over'){ const r = el.getBoundingClientRect(), y = e.clientY - r.top; caught(y > vh * .63); return; }
     if (mode !== 'drive' || !sh.classList.contains('on')) return;
     e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {}
     drag.on = true; drag.id = e.pointerId; drag.x0 = drag.x = e.clientX; start();
@@ -3024,6 +3025,15 @@ function makeChase(){
 
   const S = {x:0, z:0, v:0, steer:0, started:false, auto:false};   // ベントレー（x＝道の上の左右、z＝進んだ距離、v＝速さ）
   const sedan = {z:-45 * M, v:0, go:false};   // go＝出発するまでセダンは待つ
+  // 幅寄せ（11/30 矢貫「黒いセダンは接近すると横から幅寄せ。走行できなくなったらゲームオーバー」）
+  //   調べ：NFS Most Wanted の捕まるゲージ（囲まれて遅いと溜まる）・Burnout の壁際の押し付け・Driver の溜まるダメージ・Spy Hunter の前触れ。
+  //   日本は右から追い越すので、セダンは右から並び（右斜め前に鼻先）、左（歩道・岸壁）へ押す。
+  //   流れ：うしろ（ミラー）→ 並ぶ 2秒 → 前触れ 1秒（右へ離れて勢いをつける。岸壁は1.2秒）→ 押す 0.4秒 → 下がる 6〜8秒。1区間で3回まで
+  //   返し：押される直前に右へなぞると「当て返し」（セダンは15m下がり、10秒は来ない）。左へよけておくと空振り（壁際は危ない）
+  //   路地（商店街・下町）は並ぶ幅がないので、うしろから追突するだけ
+  const atk = {st:'follow', t:0, x:0, n:0, safe:0, tell:1, hit:false, msg:'', msgT:0};
+  let oshi = 0, overWhy = '', overs = 0;
+  const NARROW = z => z === 'shotengai' || z === 'shitamachi';
   let ps = 0, zone = 'shotengai', bumps = 0, catches = 0, caps = [], capT = 0, capNow = '', sparks = [], fx = [], landT = 0, hintT = 0, squeal = 0, skyOff = 0;
   const segAt = z => clamp(Math.floor(z / SL), 0, segs.length - 1);
   function caption(lines){ caps.push(...lines); }
@@ -3044,7 +3054,7 @@ function makeChase(){
       if (drag.on) st = clamp((drag.x - drag.x0) / (W * .16), -1, 1);
       if (S.auto){ start(); let tx = 0;   // 確認用の自動運転（&dbg の window.__chase.S.auto = true）
         for (let i = ps + 1, hit = false; i < Math.min(segs.length, ps + 14) && !hit; i++) segs[i].spr.forEach(o => { if (!hit && o.hit && Math.abs(tx - o.x) < o.hit + .32){ tx = o.x - Math.sign(o.x || 1) * (o.hit + .45); hit = true; } });
-        st = clamp((tx - S.x) * 3 + g.curve * .3, -1, 1); }
+        st = clamp((tx - S.x) * 3 + g.curve * .3, -1, 1); if (atk.st === 'tell' && atk.t > atk.tell - .3) st = 1; }
       if (!S.started && (key.l || key.r || key.go)) start();
       S.steer += (st - S.steer) * Math.min(1, dt * 10);
       // アクセルはひとりでに踏む。道をはみ出すと遅くなり、急なカーブで強く切るとタイヤが軋む
@@ -3069,14 +3079,17 @@ function makeChase(){
         if (o.k === 'pud' && !o.cool && Math.abs(S.x - o.x) < .5 && S.v > 600){ o.cool = 1; for (let k = 0; k < 3; k++) burst(12, W * rnd(.15, .85), vh * .72, k ? '#efe8da' : '#16304a', 260); }
       });
       const z = segs[ps].z;
-      if (z !== zone){ zone = z; caps = []; if (capNow) capT = Math.min(capT, 1.2); if (CAP[z]) caption(CAP[z]);   // 前の区間の残りの字幕は捨てる
+      if (z !== zone){ zone = z; atk.n = 0; caps = []; if (capNow) capT = Math.min(capT, 1.2); if (CAP[z]) caption(CAP[z]);   // 前の区間の残りの字幕は捨てる
         $('#place').textContent = PLACE[z] || ''; landT = LAND[z] ? 2.8 : 0; }
       // 黒いセダン（バックミラーに映る）。出発するまで待ち、離れすぎると詰めてくる
       if (sedan.go){
         const gm = (S.z - sedan.z) / M;
-        const ve = vmax * (zone === 'shitamachi' ? .86 : .87) + (gm > 70 ? vmax * .3 : gm > 50 ? vmax * .1 : 0) - (gm < 12 ? vmax * .05 : 0);
-        sedan.v = sedan.v < ve ? Math.min(ve, sedan.v + 1300 * dt) : Math.max(ve, sedan.v - 1300 * dt); sedan.z += sedan.v * dt;   // セダンも出だしはゆっくり
-        if (gm < 4) caught();
+        const ve = vmax * (zone === 'shitamachi' ? .86 : .87) + (gm > 70 ? vmax * .3 : gm > 50 ? vmax * .1 : 0) - (gm < 12 && NARROW(zone) ? vmax * .05 : 0) + (!NARROW(zone) && gm < 40 && atk.safe <= 0 && atk.n < 3 ? vmax * .16 : 0);   // 広い道では詰めて、幅寄せをねらう
+        if (atk.st === 'follow' || atk.st === 'cool'){
+          sedan.v = sedan.v < ve ? Math.min(ve, sedan.v + 1300 * dt) : Math.max(ve, sedan.v - 1300 * dt); sedan.z += sedan.v * dt;   // セダンも出だしはゆっくり
+          if (atk.st === 'cool'){ atk.t += dt; sedan.z = Math.min(sedan.z, S.z - 14 * M); if (atk.t > atk.cool) atk.st = 'follow'; }
+        }
+        attack(dt, g, gm);
       }
       if (S.z > (FENCE - 9) * SL) mode = 'arrive';
     }
@@ -3084,13 +3097,49 @@ function makeChase(){
     if (mode === 'run') runUpdate(dt);
     if (mode === 'boat') boatUpdate(dt);
   }
-  // 追いつかれたら、その区間の頭からやり直し（セダンはまた、出発するまで待つ）
-  function caught(){
-    catches++; flash = 1;
+  function say(m){ atk.msg = m; atk.msgT = 1.6; }
+  function attack(dt, g, gm){
+    atk.safe = Math.max(0, atk.safe - dt); atk.msgT -= dt;
+    const tz = S.z + 5.5 * SL;   // 右斜め前（ボンネットの先に見える所）   // 並んだ時のセダンの位置（右斜め前に鼻先）
+    if (atk.st === 'follow'){
+      if (NARROW(zone) && gm < 3){   // 路地：うしろから追突
+        oshi += .15; shake = .45; flash = .4; S.v *= .7; sedan.z = S.z - 11 * M; burst(8, W * .5, vh * .2, '#f2c94a'); say('うしろから追突された！');
+      } else if (!NARROW(zone) && gm < 10 && atk.safe <= 0 && atk.n < 3){ atk.st = 'along'; atk.t = 0; atk.x = S.x + .8; atk.n++; atk.hit = false; }
+    } else if (atk.st === 'along' || atk.st === 'tell' || atk.st === 'shove'){
+      atk.t += dt; sedan.z += S.v * dt + (tz - sedan.z) * Math.min(1, dt * 2.5); sedan.v = S.v;   // こちらと同じ速さで走りながら、右斜め前へ
+      if (atk.st === 'along'){ atk.x += (Math.min(S.x + .55, .7) - atk.x) * Math.min(1, dt * 3);
+        if (atk.t > 2){ atk.st = 'tell'; atk.t = 0; atk.tell = (g.gl === 'sea' || g.gr === 'sea') ? 1.2 : 1; } }
+      else if (atk.st === 'tell'){ atk.x += (Math.min(S.x + .72, .85) - atk.x) * Math.min(1, dt * 4);
+        if (atk.t > atk.tell - .35 && S.steer > .45) return counter();
+        if (atk.t > atk.tell){ atk.st = 'shove'; atk.t = 0; } }
+      else {   // 押す
+        if (atk.t < .15 && S.steer > .45) return counter();
+        atk.x -= dt * 2.4;
+        const touch = Math.abs(atk.x - S.x) < .48;
+        if (touch){ if (!atk.hit){ atk.hit = true; oshi += .2; shake = .5; flash = .25; burst(12, W * .75, vh * .55, '#f2c94a', 220); say('幅寄せ！'); } S.x -= dt * 1.25; S.v = Math.max(0, S.v - 900 * dt); }
+        if (atk.t > .4){ if (!atk.hit) say('かわした！'); atk.st = 'cool'; atk.t = 0; atk.cool = rnd(6, 8); sedan.v = S.v * .8; }
+      }
+    }
+    // 押し込まれゲージ：押されるたび＋20%、壁際で押し付けられると＋35%/秒、近くにいる時に壁際か遅いと＋15%/秒、抜け出すと−25%/秒
+    const wallL = S.x <= -1.0, near = atk.st !== 'follow' || gm < 15, touching = atk.st === 'shove' && atk.hit && Math.abs(atk.x - S.x) < .52;
+    if (touching && wallL) oshi += .35 * dt;
+    else if (near && (wallL || S.v < 900) && S.started) oshi += .15 * dt;
+    else oshi -= .25 * dt;
+    oshi = clamp(oshi, 0, 1);
+    if (oshi >= 1){ mode = 'over'; overs++; S.v = 0; drag.on = false; overWhy = touching ? '壁際で押し付けられた' : NARROW(zone) ? '路地で追突されつづけた' : '横に並ばれ、抜け出せなかった'; flash = 1; }
+  }
+  function counter(){   // 当て返し
+    atk.st = 'cool'; atk.t = 0; atk.cool = 10; atk.safe = 10; sedan.z = S.z - 18 * M; sedan.v = S.v * .7;
+    shake = .35; burst(14, W * .8, vh * .5, '#efe8da', 240); say('当て返した！'); S.x += .1;
+  }
+  // 追いつめられたら、その区間の頭から（または最初から）やり直し（セダンはまた、出発するまで待つ）
+  function caught(fromStart){
+    catches++; flash = 1; oshi = 0; atk.st = 'follow'; atk.n = 0; atk.safe = 0; mode = 'drive';
+    if (fromStart) zone = segs[2].z;
     const g0 = segs.findIndex(q => q.z === zone); S.z = (g0 + 2) * SL; S.x = 0; S.v = 0; S.steer = 0; S.started = false; ps = segAt(S.z);
     sedan.z = S.z - 45 * M; sedan.v = 0; sedan.go = false; drag.on = false;
     segs.forEach(g => g.spr.forEach(o => { o.cool = 0; o.dx = 0; }));
-    caps = []; capNow = ''; caption(['……危なかった。追いつかれる寸前で、間をあけた。']);
+    caps = []; capNow = ''; caption([fromStart ? 'もう一度、商店街から。' : 'もう一度、ここから。']);
   }
 
   // ── 描く ──
@@ -3121,6 +3170,7 @@ function makeChase(){
       const g = segs[i], a = g.p1, b = g.p2;
       if (a.cz <= CD) continue;
       if (b.Y < a.Y) drawSeg(g, a, b);
+      if ((atk.st === 'along' || atk.st === 'tell' || atk.st === 'shove') && i === segAt(sedan.z)) drawSedan(a.X + atk.x * a.Wd, a.Y, a.s, g);
       g.spr.forEach(o => {
         const u = a.s; if (u * 2000 < 1) return;
         const X = a.X + (o.x + (o.dx || 0)) * a.Wd, top = spr(o, X, a.Y, u, g);
@@ -3138,6 +3188,9 @@ function makeChase(){
     ctx.restore();
     drawMirror();
     if (mode !== 'drive' || !sh.classList.contains('on')) return;
+    drawOshi();
+    if (atk.msgT > 0) chip(ctx, W * .62, vh * .4, atk.msg, {dpr:DPR, w:W, col:atk.msg === '当て返した！' || atk.msg === 'かわした！' ? PAL.kin : PAL.shu, pulse:true});
+    if (atk.st === 'tell'){ ctx.fillStyle = `rgba(237,109,70,${.35 + .25 * Math.sin(t * 20)})`; ctx.fillRect(W - 10, 0, 10, vh); }   // 右の縁が赤く光る
     // 合図の札：道の先の、その場所に
     const capBottom = 112;
     CUES.forEach(([ci, txt, hot]) => { const d = ci - ps, g = segs[ci]; if (d <= 0 || d > 45 || !g || !(g.p1.cz > CD)) return;
@@ -3147,6 +3200,32 @@ function makeChase(){
     if (squeal > 0) chip(ctx, W * .34, dashY - vh * .1, 'キキーッ', {dpr:DPR, w:W});
     if (!S.started) chip(ctx, W * .68, dashY - 20, flash > 0 || catches ? '左右になぞって、もう一度' : '左右になぞって出発', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
     else if (hintT > 0) chip(ctx, W * .68, dashY - 20, TOUCH ? '左右になぞって曲がる' : '左右になぞって曲がる（← →）', {dpr:DPR, w:W});
+  }
+  function drawSedan(X, Y, u, g){
+    const w = g.w * .78 * u, h = w * .62, F = (c, x, y, ww, hh, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, ww, hh, r || 0); ctx.fill(); };
+    F('#141210', X - w / 2, Y - h * .72, w, h * .72, w * .06);          // 車体
+    F('#141210', X - w * .36, Y - h, w * .72, h * .36, w * .08);        // 屋根
+    F('#3a342d', X - w * .32, Y - h * .94, w * .64, h * .24, w * .04);  // うしろの窓
+    ctx.fillStyle = '#141210'; for (let k = 0; k < 4; k++){ ctx.beginPath(); ctx.arc(X - w * .22 + k * w * .147, Y - h * .76, w * .045, 0, 7); ctx.fill(); }   // 黒ずくめの4人の頭
+    F('#ED6D46', X - w * .46, Y - h * .5, w * .14, h * .08); F('#ED6D46', X + w * .32, Y - h * .5, w * .14, h * .08);   // うしろの灯り
+    F('#a39c90', X - w * .2, Y - h * .34, w * .4, h * .1);               // ナンバー
+    F('#0b0a09', X - w * .44, Y - h * .05, w * .18, h * .1); F('#0b0a09', X + w * .26, Y - h * .05, w * .18, h * .1);   // タイヤ
+    if (atk.st === 'tell') chip(ctx, X, Y - h - 26, '← 幅寄せ！', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
+  }
+  function drawOshi(){   // 押し込まれゲージ（左上）
+    if (oshi < .01 && atk.st === 'follow') return;
+    const x = 12, y = 22, bw = Math.min(W * .24, 110), hot = oshi > .7;
+    ctx.save(); ctx.font = '600 11px "Klee One",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = hot ? '#ED6D46' : '#efe8da'; ctx.fillText('押し込まれ', x, y);
+    const k = hot ? 1 + .06 * Math.sin(t * 14) : 1;
+    ctx.fillStyle = 'rgba(14,13,12,.7)'; ctx.fillRect(x, y + 5, bw, 9 * k); ctx.fillStyle = '#ED6D46'; ctx.fillRect(x, y + 5, bw * oshi, 9 * k); ctx.restore();
+  }
+  function drawOver(){   // ゲームオーバー
+    ctx.fillStyle = 'rgba(14,13,12,.82)'; ctx.fillRect(0, 0, W, vh);
+    ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#ED6D46'; ctx.font = '700 30px "Shippori Mincho",serif'; ctx.fillText('追いつめられた', W / 2, vh * .34);
+    ctx.fillStyle = '#efe8da'; ctx.font = '500 14px "Klee One",sans-serif'; ctx.fillText(overWhy, W / 2, vh * .34 + 34);
+    ctx.fillStyle = 'rgba(239,232,218,.7)'; ctx.fillText('……物語の二人は、ここを抜けた。', W / 2, vh * .34 + 62); ctx.restore();
+    chip(ctx, W / 2, vh * .58, 'この区間から', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
+    chip(ctx, W / 2, vh * .68, '最初から', {dpr:DPR, w:W, col:PAL.wh});
   }
   function drawSeg(g, a, b){
     const alt = Math.floor(g.i / 3) % 2, dirt = g.gl === 'dirt', bY = b.Y - .6;
@@ -3234,7 +3313,7 @@ function makeChase(){
     // ボンネット（黒・長い）。助手席から見るので、車のまん中は少し右
     const by = D - vh * .075;
     ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.moveTo(-10, D + 2); ctx.lineTo(W * .34, by); ctx.quadraticCurveTo(cx, by - vh * .012, W * .86, by); ctx.lineTo(W + 10, D + 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(163,156,144,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx - W * .05, D); ctx.lineTo(cx - W * .012, by + 2); ctx.moveTo(cx + W * .05, D); ctx.lineTo(cx + W * .012, by + 2); ctx.stroke();   // ボンネットの筋
+    ctx.fillStyle = '#2a2622'; ctx.beginPath(); ctx.moveTo(cx - W * .07, D); ctx.lineTo(cx - W * .015, by + 2); ctx.lineTo(cx + W * .015, by + 2); ctx.lineTo(cx + W * .07, D); ctx.fill();   // ボンネットの照り（面で）
     // フライングB（羽は内側から光る）
     ctx.fillStyle = '#a39c90'; ctx.fillRect(cx - 3, by - 6, 6, 7);
     ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.ellipse(cx, by - 8, W * .052, 4.5, 0, 0, 7); ctx.fill();
@@ -3243,54 +3322,54 @@ function makeChase(){
     quad(-1, -1, W * .08, -1, W * .02, D, -1, D, '#141210'); quad(W + 1, -1, W * .92, -1, W * .98, D, W + 1, D, '#141210');   // 窓の柱
     ctx.fillStyle = '#141210'; ctx.fillRect(-1, -1, W + 2, 14);   // 屋根
     // ダッシュの上面（黒い革）と、金属の細い縁
-    ctx.fillStyle = '#141210'; ctx.fillRect(-1, D, W + 2, vh * .03); ctx.fillStyle = '#efe8da'; ctx.fillRect(-1, D, W + 2, 1);
+    ctx.fillStyle = '#141210'; ctx.fillRect(-1, D, W + 2, vh * .03);
     // 木目の帯（左右に羽を広げたような横長の帯）
     const wy = D + vh * .03, wh2 = vh * .1;
     ctx.fillStyle = WOOD; ctx.fillRect(-1, wy, W + 2, wh2);
-    ctx.strokeStyle = 'rgba(201,180,143,.45)'; ctx.lineWidth = 1;
-    for (let k = 0; k < 4; k++){ ctx.beginPath(); for (let x = 0; x <= W; x += 12){ const y = wy + wh2 * (.18 + k * .22) + Math.sin(x / 38 + k * 1.7) * 2.2 + Math.sin(x / 11 + k) * .6; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
-    ctx.fillStyle = '#c9b48f'; ctx.fillRect(-1, wy + wh2 - 1, W + 2, 1);
+    ctx.fillStyle = '#6b4729'; ctx.fillRect(-1, wy + wh2 * .55, W + 2, wh2 * .45);   // 木目は線を引かず、明るさの違う2つの面で（11/30 矢貫「フラットに・線画は極力NG」）
     // その下は黒い革。助手席の前は広い面（「応接間が移動しているよう」）、グローブボックスの合わせ目
     ctx.fillStyle = '#1d1a17'; ctx.fillRect(-1, wy + wh2, W + 2, vh - wy - wh2 + 1);
-    ctx.strokeStyle = '#3a342d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(W * .1, wy + wh2 + vh * .05); ctx.lineTo(W * .4, wy + wh2 + vh * .05); ctx.stroke();
+    ctx.fillStyle = '#26221e'; ctx.fillRect(W * .08, wy + wh2 + vh * .012, W * .34, vh * .05);   // グローブボックス（面で）
     // 左のドア：生成りの革にダイヤ型キルティング
     const dx = W * .055;
     ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.moveTo(-1, D - vh * .02); ctx.lineTo(dx, D + vh * .02); ctx.lineTo(dx, vh + 1); ctx.lineTo(-1, vh + 1); ctx.fill();
-    ctx.save(); ctx.beginPath(); ctx.rect(-1, D, dx + 1, vh); ctx.clip(); ctx.strokeStyle = 'rgba(163,156,144,.8)'; ctx.lineWidth = 1;
-    for (let y = D - 40; y < vh + 20; y += 14){ ctx.beginPath(); ctx.moveTo(-1, y); ctx.lineTo(dx, y + 14); ctx.moveTo(-1, y + 14); ctx.lineTo(dx, y); ctx.stroke(); } ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(-1, D, dx + 1, vh); ctx.clip(); ctx.fillStyle = '#ddd4c2';   // ダイヤ型キルティング（ひし形を交互に塗る）
+    for (let y = D - 14, r = 0; y < vh + 14; y += 14, r++) for (let x = (r % 2) * 7 - 7; x < dx + 7; x += 14){ ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 6, y); ctx.fill(); } ctx.restore();
     // 左の端の丸い吹き出し口（ブルズアイ）とオルガンストップのつまみ
     const vx = W * .11, vy = wy + wh2 * .45, vr = Math.min(W * .045, wh2 * .42);
-    ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.arc(vx, vy, vr, 0, 7); ctx.fill(); ctx.strokeStyle = '#24201c'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.arc(vx, vy, vr, 0, 7); ctx.fill();
     ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.arc(vx, vy, vr * .68, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#a39c90'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(vx, vy, vr * .45, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#3a342d'; ctx.beginPath(); ctx.arc(vx, vy, vr * .45, 0, 7); ctx.fill();
     ctx.fillStyle = '#f2c94a'; ctx.beginPath(); ctx.arc(vx, vy, vr * .2, 0, 7); ctx.fill();
     // 中央：吹き出し口2つの間にアナログ時計（いまの時刻）
     const vY = wy + wh2 * .2, vw = W * .065, vH = wh2 * .45;
-    [cx - W * .1, cx + W * .1 - vw].forEach(x => { ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(x, vY, vw, vH, 4); ctx.fill(); ctx.strokeStyle = '#c9b48f'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.strokeStyle = '#a39c90'; for (let k = 1; k < 4; k++){ ctx.beginPath(); ctx.moveTo(x + 3, vY + vH * k / 4); ctx.lineTo(x + vw - 3, vY + vH * k / 4); ctx.stroke(); } });
+    [cx - W * .1, cx + W * .1 - vw].forEach(x => { ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.roundRect(x - 2, vY - 2, vw + 4, vH + 4, 5); ctx.fill();
+      ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(x, vY, vw, vH, 4); ctx.fill();
+      ctx.fillStyle = '#3a342d'; for (let k = 0; k < 3; k++) ctx.fillRect(x + 3, vY + vH * (k * 2 + 1) / 7, vw - 6, vH / 7); });
     const cr = Math.min(W * .035, wh2 * .3), ccy = vY + vH / 2, now = new Date(), hh = (now.getHours() % 12 + now.getMinutes() / 60) / 12 * Math.PI * 2, mm = now.getMinutes() / 60 * Math.PI * 2;
-    ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(cx, ccy, cr, 0, 7); ctx.fill(); ctx.strokeStyle = '#c9b48f'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.strokeStyle = '#141210'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, ccy); ctx.lineTo(cx + Math.sin(hh) * cr * .5, ccy - Math.cos(hh) * cr * .5); ctx.moveTo(cx, ccy); ctx.lineTo(cx + Math.sin(mm) * cr * .8, ccy - Math.cos(mm) * cr * .8); ctx.stroke();
+    ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.arc(cx, ccy, cr + 2, 0, 7); ctx.fill(); ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(cx, ccy, cr, 0, 7); ctx.fill();
+    const hand = (a, l, w2) => { ctx.save(); ctx.translate(cx, ccy); ctx.rotate(a); ctx.fillStyle = '#141210'; ctx.fillRect(-w2 / 2, -l, w2, l); ctx.restore(); };
+    hand(hh, cr * .5, 2.4); hand(mm, cr * .8, 1.8);
     // 回転ディスプレイ（アナログ計3つの面：外気温・コンパス・クロノメーター）
     const dy = wy + wh2 * .72, dw = W * .26, dh = vh * .06;
-    ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(cx - dw / 2, dy, dw, dh, 4); ctx.fill(); ctx.strokeStyle = '#c9b48f'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#c9b48f'; ctx.beginPath(); ctx.roundRect(cx - dw / 2 - 2, dy - 2, dw + 4, dh + 4, 5); ctx.fill();
+    ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(cx - dw / 2, dy, dw, dh, 4); ctx.fill();
     const gr = Math.min(dh * .36, dw * .13), head = Math.atan2(segs[ps].curve, 6) + skyOff * .002;
     [-1, 0, 1].forEach((k, i) => { const gx = cx + k * dw * .31, gy = dy + dh / 2;
-      ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(gx, gy, gr, 0, 7); ctx.fill(); ctx.strokeStyle = '#a39c90'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.arc(gx, gy, gr, 0, 7); ctx.fill();
       const a = i === 0 ? -2.2 + .9 : i === 1 ? head : (t % 60) / 60 * Math.PI * 2;
-      ctx.strokeStyle = i === 2 ? '#ED6D46' : '#141210'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.sin(a) * gr * .8, gy - Math.cos(a) * gr * .8); ctx.stroke(); });
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(a); ctx.fillStyle = i === 2 ? '#ED6D46' : '#141210'; ctx.fillRect(-1, -gr * .8, 2, gr * .8); ctx.restore(); });
     // センターコンソール（刻み目のある丸いつまみ）
     const ky = dy + dh + vh * .035;
-    [cx - W * .05, cx + W * .05].forEach(x => { ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.arc(x, ky, W * .022, 0, 7); ctx.fill(); ctx.strokeStyle = '#24201c'; ctx.lineWidth = 1;
-      for (let k = 0; k < 10; k++){ const a = k / 10 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * W * .015, ky + Math.sin(a) * W * .015); ctx.lineTo(x + Math.cos(a) * W * .022, ky + Math.sin(a) * W * .022); ctx.stroke(); } });
+    [cx - W * .05, cx + W * .05].forEach(x => { ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.arc(x, ky, W * .022, 0, 7); ctx.fill(); ctx.fillStyle = '#c3bdb2'; ctx.beginPath(); ctx.arc(x, ky, W * .013, 0, 7); ctx.fill(); });
     // メーター（液晶。ハンドルの奥）
     ctx.fillStyle = '#16304a'; ctx.beginPath(); ctx.roundRect(W * .76, wy + wh2 * .12, W * .22, wh2 * .5, 4); ctx.fill();
-    const sp = clamp(S.v / 3600, 0, 1) * 2.6 - 1.3; ctx.strokeStyle = '#ED6D46'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W * .87, wy + wh2 * .55); ctx.lineTo(W * .87 + Math.sin(sp) * wh2 * .3, wy + wh2 * .55 - Math.cos(sp) * wh2 * .3); ctx.stroke();
+    const sp = clamp(S.v / 3600, 0, 1) * 2.6 - 1.3; ctx.save(); ctx.translate(W * .87, wy + wh2 * .55); ctx.rotate(sp); ctx.fillStyle = '#ED6D46'; ctx.fillRect(-1.2, -wh2 * .3, 2.4, wh2 * .3); ctx.restore();
     ctx.fillStyle = '#efe8da'; ctx.font = '12px "DotGothic16",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('大谷さんの席', W * .08, vh - 10);
     // ハンドル（3本スポーク・まん中に羽根付きB。切った分だけ回る）と手
-    ctx.save(); ctx.translate(wcx, wcy); ctx.rotate(rot); ctx.strokeStyle = '#141210';
-    ctx.lineWidth = wr * .16; ctx.beginPath(); ctx.arc(0, 0, wr, 0, 7); ctx.stroke();
-    ctx.strokeStyle = '#2a2622'; ctx.lineWidth = wr * .12; ctx.beginPath(); ctx.moveTo(-wr, 0); ctx.lineTo(wr, 0); ctx.moveTo(0, 0); ctx.lineTo(0, wr); ctx.stroke();
+    ctx.save(); ctx.translate(wcx, wcy); ctx.rotate(rot);
+    ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.arc(0, 0, wr * 1.08, 0, 7); ctx.arc(0, 0, wr * .92, 0, 7, true); ctx.fill();   // 輪（塗りの帯）
+    ctx.fillStyle = '#2a2622'; ctx.fillRect(-wr, -wr * .06, wr * 2, wr * .12); ctx.fillRect(-wr * .06, 0, wr * .12, wr);
     ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.arc(0, 0, wr * .26, 0, 7); ctx.fill();
     ctx.fillStyle = '#f2c94a'; ctx.beginPath(); ctx.ellipse(0, 0, wr * .2, wr * .06, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.arc(0, 0, wr * .055, 0, 7); ctx.fill();
     ctx.restore();
@@ -3307,7 +3386,8 @@ function makeChase(){
     ctx.fillStyle = '#16304a'; ctx.fillRect(mx, my, mw, mh); ctx.fillStyle = 'rgba(237,109,70,.3)'; ctx.fillRect(mx, my, mw, mh * .5);
     ctx.fillStyle = '#a39c90'; ctx.fillRect(mx, my + mh * .5, mw, mh * .5);
     quad(mx + mw * .45, my + mh * .5, mx + mw * .55, my + mh * .5, mx + mw * .92, my + mh, mx + mw * .08, my + mh, '#24201c');   // うしろの道
-    const gm = Math.max(0, (S.z - sedan.z) / M), f = clamp(10 / Math.max(4, gm), .16, 1.1), sw = mw * .42 * f, shh = sw * .6;
+    const side = atk.st === 'along' || atk.st === 'tell' || atk.st === 'shove';
+    const gm = Math.max(0, (S.z - sedan.z) / M), f = side ? 0 : clamp(10 / Math.max(4, gm), .16, 1.1), sw = mw * .42 * f, shh = sw * .6;
     const scx = mx + mw / 2 + S.x * mw * .12, sb = my + mh * .5 + mh * .5 * Math.min(1, f * 1.1);
     ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.roundRect(scx - sw / 2, sb - shh, sw, shh, Math.min(sw * .2, 6)); ctx.fill();
     ctx.fillStyle = '#a39c90'; ctx.fillRect(scx - sw * .32, sb - shh * .85, sw * .64, shh * .3);   // 窓
@@ -3315,8 +3395,8 @@ function makeChase(){
     ctx.restore();
     ctx.strokeStyle = '#efe8da'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 7); ctx.stroke();
     if (mode !== 'drive' && mode !== 'arrive') return;
-    const near = sedan.go && gm < 15;
-    chip(ctx, W / 2, my + mh + 20, `黒いセダン ${Math.round(gm)}m`, {dpr:DPR, w:W, col:near ? PAL.shu : PAL.wh, pulse:near});
+    const near = sedan.go && (gm < 15 || side);
+    chip(ctx, W / 2, my + mh + 20, side ? '黒いセダンが横に！' : `黒いセダン ${Math.round(gm)}m`, {dpr:DPR, w:W, col:near ? PAL.shu : PAL.wh, pulse:near});
   }
   // 走って逃げる（横から）
   const run = {x:0, men:-130, need:330, taps:0};
@@ -3341,11 +3421,12 @@ function makeChase(){
     ctx.fillStyle = '#6f7378'; ctx.fillRect(0, yQ - 3, W, 4);
     // 白石漁港の船（岸壁の際に横づけ）。近づくほど大きく
     const s = RUNF / (RUNF + dQ), bw = W * 2.2 * s, bx = W * .56, by = yQ + 2;
-    ctx.fillStyle = '#efe8da'; ctx.strokeStyle = '#24201c'; ctx.lineWidth = Math.max(1, 3 * s);
-    ctx.beginPath(); ctx.moveTo(bx - bw * .5, by - bw * .16); ctx.lineTo(bx + bw * .5, by - bw * .2); ctx.lineTo(bx + bw * .4, by); ctx.lineTo(bx - bw * .44, by); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.roundRect(bx - bw * .1, by - bw * .36, bw * .24, bw * .18, 3 * s); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#efe8da';
+    ctx.beginPath(); ctx.moveTo(bx - bw * .5, by - bw * .16); ctx.lineTo(bx + bw * .5, by - bw * .2); ctx.lineTo(bx + bw * .4, by); ctx.lineTo(bx - bw * .44, by); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#a39c90'; ctx.fillRect(bx - bw * .44, by - bw * .05, bw * .84, bw * .05);   // 船べりの帯
+    ctx.beginPath(); ctx.roundRect(bx - bw * .1, by - bw * .36, bw * .24, bw * .18, 3 * s); ctx.fill();
     ctx.fillStyle = '#16304a'; ctx.fillRect(bx - bw * .06, by - bw * .32, bw * .07, bw * .06); ctx.fillRect(bx + bw * .04, by - bw * .32, bw * .07, bw * .06);
-    ctx.strokeStyle = '#24201c'; ctx.beginPath(); ctx.moveTo(bx + bw * .2, by - bw * .36); ctx.lineTo(bx + bw * .2, by - bw * .62); ctx.stroke();
+    ctx.fillStyle = '#24201c'; ctx.fillRect(bx + bw * .195, by - bw * .62, Math.max(1.5, bw * .01), bw * .26);   // 帆柱
     ctx.fillStyle = PAL.shu; ctx.beginPath(); ctx.moveTo(bx + bw * .2, by - bw * .62); ctx.lineTo(bx + bw * .31, by - bw * .58); ctx.lineTo(bx + bw * .2, by - bw * .54); ctx.fill();   // 大漁旗のかわりの朱の小旗
     if (s < .5) chip(ctx, bx, by - bw * .7 - 18, '白石漁港の船', {dpr:DPR, w:W, col:PAL.wh});
     // うしろの黒ずくめ（振り向けないので、距離の札で）
@@ -3394,10 +3475,10 @@ function makeChase(){
     // 手前の舳先（白いへりと、もやいのロープ）。船がゆれる
     const rk = Math.sin(t * 2.2) * .02 + (boat.v > 30 ? Math.sin(t * 9) * .006 : 0);
     ctx.save(); ctx.translate(W / 2, vh); ctx.rotate(rk);
-    ctx.fillStyle = '#efe8da'; ctx.strokeStyle = '#24201c'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(-W * .75, 0); ctx.quadraticCurveTo(0, -vh * .2, W * .75, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#efe8da';
+    ctx.beginPath(); ctx.moveTo(-W * .75, 0); ctx.quadraticCurveTo(0, -vh * .2, W * .75, 0); ctx.fill();
     ctx.fillStyle = '#d8d0c0'; ctx.beginPath(); ctx.moveTo(-W * .6, 0); ctx.quadraticCurveTo(0, -vh * .13, W * .6, 0); ctx.fill();
-    ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.roundRect(-10, -vh * .1 - 12, 20, 16, 4); ctx.fill(); ctx.stroke();   // 係船柱（へりの上に）
+    ctx.fillStyle = '#a39c90'; ctx.beginPath(); ctx.roundRect(-10, -vh * .1 - 12, 20, 16, 4); ctx.fill();   // 係船柱（へりの上に）
     ctx.strokeStyle = '#c9b48f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-4, -vh * .1); ctx.quadraticCurveTo(34, -vh * .09, 26, -vh * .05); ctx.quadraticCurveTo(14, -vh * .015, 44, 0); ctx.stroke();   // ロープ
     ctx.restore();
     if (sh.classList.contains('on')){
@@ -3421,7 +3502,7 @@ function makeChase(){
     vh = H - (sh.classList.contains('on') ? sh.offsetHeight : $('#box').offsetHeight);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, vh); ctx.clip();
-    if (mode === 'run') drawRun(); else if (mode === 'boat') drawBoat(); else if (mode === 'yuyake') drawYuyake(); else drawWorld();
+    if (mode === 'run') drawRun(); else if (mode === 'boat') drawBoat(); else if (mode === 'yuyake') drawYuyake(); else { drawWorld(); if (mode === 'over') drawOver(); }
     if (flash > 0){ ctx.fillStyle = `rgba(240,242,244,${flash * .8})`; ctx.fillRect(0, 0, W, vh); }
     // 字幕（本文）。カーチェイスのあいだは、バックミラーと車間の札の下
     if (capNow){ ctx.font = '15px "DotGothic16",sans-serif'; const lines = []; let cur = '', top = mode === 'run' || mode === 'boat' || mode === 'yuyake' ? 10 : 100;
@@ -3433,7 +3514,7 @@ function makeChase(){
   }
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; update(dt); draw(); raf = requestAnimationFrame(loop); };
   const wait = test => new Promise(res => { const iv = setInterval(() => { if (test()){ clearInterval(iv); res(); } }, 100); });
-  if (new URLSearchParams(location.search).has('dbg')) window.__chase = {S, sedan, key, drag, segs, mark, get ps(){ return ps; }, get zone(){ return zone; }, get mode(){ return mode; }, get bumps(){ return bumps; }, get catches(){ return catches; }, run, boat, total,
+  if (new URLSearchParams(location.search).has('dbg')) window.__chase = {S, sedan, key, drag, segs, mark, atk, get oshi(){ return oshi; }, set oshi(v){ oshi = v; }, get overs(){ return overs; }, get ps(){ return ps; }, get zone(){ return zone; }, get mode(){ return mode; }, get bumps(){ return bumps; }, get catches(){ return catches; }, run, boat, total,
     warp(z){ const i = segs.findIndex(q => q.z === z); if (i >= 0){ S.z = (i + 1) * SL; ps = segAt(S.z); sedan.z = S.z - 45 * M; } },
     sim(sec){ for (let k = 0; k < sec * 60; k++) update(1 / 60); draw(); }};   // 確認用（S.auto = true で自動運転、sim(秒) で時間を進める）
 
@@ -4046,7 +4127,7 @@ const GAMES = [
    play: async () => {
      const c = makeChase(); c.open(); c.reset(); clear();
      const r = await c.drive(); c.show('run'); await c.run(); c.show('boat'); await c.boat(); c.close();
-     return {big:r.catches, unit:'回、追いつかれた', sub:r.catches ? `こすったのは${r.bumps}回。` : '一度も、追いつかれなかった。', score:-(r.catches * 100 + r.bumps), rec:`追いつかれ${r.catches}回`};
+     return {big:r.catches, unit:'回、追いつめられた', sub:r.catches ? `こすったのは${r.bumps}回。` : '一度も、追いつめられなかった。', score:-(r.catches * 100 + r.bumps), rec:`追いつめられ${r.catches}回`};
    }},
   {id:'sakin', name:'砂金採り', how:'掘る・ゆする・回す・拾う', icon:ICONS.kin, place:'大楠山の沢',
    a:{p:'p.138', t:['スコップで川砂を掘って、畳一畳ほどのフルイ網に入れて膝までの深さの川に入って二人で両側を抱えてフルイ始めた。']},
