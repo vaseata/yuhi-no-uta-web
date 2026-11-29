@@ -31,7 +31,7 @@
   #cap{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 76px);background:rgba(20,18,16,.72);color:#efe8da;
     font-family:"Hiragino Mincho ProN","Shippori Mincho",serif;font-size:14px;line-height:1.6;padding:8px 12px;pointer-events:none}
   #cap.top{bottom:auto;top:calc(env(safe-area-inset-top) + 168px)}
-  #msg{left:50%;top:46%;transform:translateX(-50%);background:#ED6D46;color:#efe8da;font-size:16px;font-weight:bold}
+  #msg{left:50%;top:63%;transform:translateX(-50%);background:#ED6D46;color:#efe8da;font-size:16px;font-weight:bold}
   #msg.good{background:#f2c94a;color:#141210}
   #tellc{left:0;top:0}
   #edge{position:absolute;right:0;top:0;bottom:0;width:12px;background:#ED6D46;opacity:0;pointer-events:none}
@@ -53,6 +53,11 @@
   #clock{right:84px;top:calc(env(safe-area-inset-top) + 96px);font-size:12px;background:#141210;color:#efe8da}
   .rb{position:absolute;top:calc(env(safe-area-inset-top) + 76px);width:30px;height:30px;border-radius:50%;border:0;background:rgba(14,13,12,.6);color:#efe8da;font-size:15px;padding:0;pointer-events:auto}
   #helpb{right:12px} #snd{right:48px;width:auto;border-radius:15px;padding:0 10px;font-size:12px}
+  #pauseb{left:12px;font-size:13px} #quitb{left:46px;width:auto;border-radius:15px;padding:0 10px;font-size:12px}
+  #pausep{position:absolute;inset:0;background:rgba(8,10,16,.7);display:flex;align-items:center;justify-content:center}
+  #pausep .card{position:relative;width:min(300px,84vw);padding:18px;text-align:center} #pausep b{font-size:20px;display:block;margin-bottom:12px}
+  #pausep button{display:block;width:100%;font:inherit;font-size:15px;border:0;border-radius:20px;padding:11px;margin:8px 0;background:#16304a;color:#efe8da}
+  #pausep button.q{background:#ED6D46}
   #help{position:absolute;inset:0;background:rgba(8,10,16,.75);display:flex;align-items:center;justify-content:center}
   #hcard{position:relative;width:min(320px,88vw);padding:14px}
   #hcard .hn{font-size:12px;color:#6b655d;margin-bottom:6px} #hcard svg{width:100%;display:block;border-radius:8px}
@@ -91,13 +96,15 @@
 <div class="panel" id="over" style="display:none"><b>つかまった</b><p id="overwhy"></p><p>……物語の二人は、ここを抜けた。</p><button id="again1">この区間から</button><button id="again0">最初から</button></div>
 <div class="panel" id="endp" style="display:none"><div class="win">逃げきった！</div><b id="rtitle"></b><table id="rrows"></table><p class="best" id="rbest"></p><p class="sm" id="rnote"></p>
   <p class="hon">漁船は白波をあげてフルスロットルで港を離れた。<br>追って来た黒いセダンの男たちは堤防に立っていた。</p><p class="sm">つづきは本で（本文 p.99〜）。</p><button id="look">夕日をながめる</button><button id="again2">もう一回</button></div>
-<div id="prog"></div><button class="rb" id="helpb" aria-label="遊び方とコツ">？</button><button class="rb" id="snd" aria-label="音"></button>
+<div id="prog"></div><button class="rb" id="pauseb" aria-label="一時停止">⏸</button><button class="rb" id="quitb" aria-label="ゲームをやめる">やめる</button><button class="rb" id="helpb" aria-label="遊び方とコツ">？</button><button class="rb" id="snd" aria-label="音"></button>
 <button class="rb" id="rec" style="display:none;left:50%;transform:translateX(-50%);right:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 30px);width:auto;padding:0 16px;border-radius:16px;height:34px">記録を見る</button>
+<div id="pausep" style="display:none"><div class="card"><b id="pauset">一時停止中</b><p id="pausem" style="font-size:13px;margin:0 0 8px"></p>
+  <button id="p_go">つづける</button><button id="p_zone">この区間の頭から</button><button class="q" id="p_quit">ゲームをやめる</button></div></div>
 <div id="help" style="display:none"><div class="card" id="hcard"></div></div>
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130x"></script>
+<script src="data.js?v=1130y"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -728,6 +735,21 @@ const HELP = [
     <rect x="96" y="40" width="22" height="34" fill="#efe8da"/><rect x="96" y="40" width="22" height="8" fill="#16304a"/><rect x="122" y="76" width="22" height="30" rx="4" fill="#141210"/><circle cx="214" cy="112" r="8" fill="#fff3c4"/><circle cx="214" cy="112" r="13" fill="#f2c94a" opacity=".3"/>`],
 ];
 let helpI = 0, paused = false;
+// 一時停止とやめる（11/30 矢貫「一時停止ボタン、ゲームをやめるボタンを」）
+function openPause(quit) {
+  if (!['drive', 'ready'].includes(S.mode) && !quit) return; paused = true; SFX.drive(0, 0, false);
+  $('pauset').textContent = quit ? 'ゲームをやめますか？' : '一時停止中'; $('pausem').textContent = quit ? 'ここまでの走りは残りません。はじめの画面にもどります。' : '';
+  $('p_go').textContent = quit ? 'やめない（つづける）' : 'つづける'; $('p_zone').style.display = quit ? 'none' : ''; $('p_quit').textContent = quit ? 'はい、やめる' : 'ゲームをやめる'; $('p_quit').dataset.q = quit ? '1' : '';
+  $('pausep').style.display = '';
+}
+const closePause = () => { $('pausep').style.display = 'none'; paused = false; last = performance.now(); };
+$('pauseb').addEventListener('pointerdown', e => { e.stopPropagation(); paused ? closePause() : openPause(false); });
+$('quitb').addEventListener('pointerdown', e => { e.stopPropagation(); openPause(true); });
+$('pausep').addEventListener('pointerdown', e => { e.stopPropagation(); const id = e.target.id;
+  if (id === 'p_go' || id === 'pausep') closePause();
+  else if (id === 'p_zone') { closePause(); S.catches--; restart(false); }
+  else if (id === 'p_quit') { if (e.target.dataset.q) location.reload(); else openPause(true); } });
+addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'drive' && !paused) openPause(false); });   // 画面を離れたら止める
 function helpDraw() { const [h, b, svg] = HELP[helpI]; $('hcard').innerHTML = `<div class="hn">遊び方とコツ　${helpI + 1} / ${HELP.length}</div><svg viewBox="0 0 240 130">${svg}</svg><h3>${h}</h3><p>${b}</p>
   <div class="hb"><button data-k="-1">←</button><button data-k="0">とじる</button><button data-k="1">→</button></div>`; }
 $('helpb').addEventListener('pointerdown', e => { e.stopPropagation(); paused = true; helpI = 0; helpDraw(); $('help').style.display = ''; });
@@ -739,7 +761,7 @@ let drag = null;
 addEventListener('pointerdown', e => { SFX.init(); if (e.target.closest('button') || e.target.closest('#help') || e.target.closest('#endp') || e.target.closest('#over')) return; if (S.mode === 'ready') go(); drag = {x: e.clientX, lat: S.latT}; hintOff(); });
 addEventListener('pointermove', e => { if (!drag) return; S.latT = drag.lat + (e.clientX - drag.x) / Math.min(innerWidth, 500) * 9; });
 addEventListener('pointerup', () => drag = null); addEventListener('pointercancel', () => drag = null);
-const keys = {}; addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === 'v') nextView(); if (S.mode === 'ready' && e.key.startsWith('Arrow')) go(); hintOff(); }); addEventListener('keyup', e => keys[e.key] = 0);
+const keys = {}; addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'Escape') { paused ? closePause() : openPause(false); return; } keys[e.key] = 1; if (e.key === 'v') nextView(); if (S.mode === 'ready' && e.key.startsWith('Arrow')) go(); hintOff(); }); addEventListener('keyup', e => keys[e.key] = 0);
 let hinted = true; function hintOff() { if (hinted && S.mode !== 'ready') { hinted = false; setTimeout(() => $('hint').style.display = 'none', 2500); } }
 // 字幕（本文）。区間に入るたびに前の残りは捨てる
 let caps = [], capT = 0;
