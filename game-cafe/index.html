@@ -4796,12 +4796,15 @@ function makeCycle(){
   }
   function intro(){
     ctx.fillStyle = 'rgba(14,13,12,.8)'; ctx.fillRect(0, 0, W, vh);
-    const cw = Math.min(W - 40, 330), ch = 262, x = W / 2 - cw / 2, y = Math.max(40, vh / 2 - ch / 2);
+    const cw = Math.min(W - 40, 330), ch = 310, x = W / 2 - cw / 2, y = Math.max(40, vh / 2 - ch / 2);
     ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 14); ctx.fill();
     ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#24201c'; ctx.font = '600 13px "Klee One",sans-serif'; ctx.fillText('城ヶ島から、城ヶ島大橋をわたって宮川公園へ', W / 2, y + 30);
     ctx.font = '700 19px "Shippori Mincho",serif'; ctx.fillText('典子のうしろを、ちょうどいい間で', W / 2, y + 62);
     ctx.font = '500 13px "Klee One",sans-serif'; ctx.fillStyle = '#4a443c';
     ['画面の右をトントン＝こぐ（リズムよく）', '画面の左を押す＝ブレーキ', '6〜15m を保つ。離れすぎると、見失う', 'ふらついたら、典子を押して「前みれー」', '車と信号に気をつけて'].forEach((l, i) => ctx.fillText(l, W / 2, y + 94 + i * 21));
+    // 11/30 矢貫「スマホをしながらの自転車運転は危険運転。公開する時は注意」：2024年11月の道路交通法の改正から罰則の対象
+    ctx.fillStyle = '#c8432a'; ctx.font = '600 12px "Klee One",sans-serif';
+    ['自転車のながらスマホは、法律で禁止されています。', '典子のまねは、しないでね。'].forEach((l, i) => ctx.fillText(l, W / 2, y + 212 + i * 18));
     ctx.restore(); chip(ctx, W / 2, y + ch - 22, 'はじめる', {dpr:DPR, w:W, col:PAL.shu, pulse:true});
   }
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
