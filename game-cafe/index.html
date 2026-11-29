@@ -1758,7 +1758,9 @@ function makeUmi(){
   // 11/29 実際のエギングは、掛けてから取り込みまでふつう数十秒、大物は1分を超えることもある（目安・未確認）。ゲームでは縮めて、うまくやってふつう約14秒・大物約25秒
   const PRM = {ika:{band:[.3, .78], pull:[.14, .22], every:[1.3, 2.3], speed:34, back:14}, big:{band:[.38, .72], pull:[.18, .28], every:[1.1, 2], speed:26, back:14},
     gedo:{band:[.25, .82], pull:[.1, .16], every:[1.6, 2.6], speed:45, back:8}};   // 外道は小さいので、イカの半分ほどで上がる
-  let squids = [], inks = [], splash = [];
+  let squids = [], inks = [], splash = [], glows = [];
+  // 夜光虫（11/29 矢貫・調べ）：波や水の流れ・泡の刺激で青白く光る。波打ち際で明るく、ルアーや糸の通り道も光る（香川県・ツリハック）
+  const glow = (x, y, n, sp = 18) => { for (let i = 0; i < n; i++) glows.push({x:x + rnd(-sp, sp), y:y + rnd(-sp * .5, sp * .5), t:0, life:rnd(.6, 1.3), r:rnd(1, 2.4)}); };
   // 外道（イカ以外に掛かる物）。11/29 矢貫「ほかに釣れてしまう物も入れて」→ 夜のエギングでよく掛かる魚と、海藻・ゴミを足した
   // 11/29 調べ：堤防でよく掛かるのはフグ・エソ・ネンブツダイなど（シマノ）。タコも同じ場所で餌木に乗る（シマノ）。夜はゴンズイ（毒）・ダツ（明かりに向かって飛ぶ）に注意（ツリハック）。
   //   カサゴ・メバルは根拠が見つからず外した。並びの重さ＝出やすさ
@@ -1812,8 +1814,7 @@ function makeUmi(){
     ctx.stroke();
     if (SEA.sky[sea.sky].murky){ ctx.fillStyle = 'rgba(110,96,60,.22)'; ctx.fillRect(0, g.sy, W, vh - g.sy); }   // 雨のあとの濁り
     // 波頭は夜光虫の光できらきら（本文 p.12）
-    for (let i = 0; i < 22; i++){ const x = (i * 97 + t * 12) % W, a = Math.max(0, Math.sin(t * 2.3 + i * 1.7)); if (a < .4) continue;
-      ctx.fillStyle = `rgba(140,230,220,${(a - .4) * .9})`; ctx.fillRect(x, g.sy + Math.sin(x / 40 + t * 1.3) * 3 - 1, 2, 2); }
+
     if (night === 'minato') for (let i = 0; i < 14; i++){ ctx.fillStyle = `rgba(243,236,216,${.25 + .2 * Math.sin(t * 2 + i)})`; ctx.fillRect(W * .8 - 30 + Math.sin(i * 7 + t) * 26, g.sy + 6 + i * 9, 26 - i, 1.6); }
     // 海底
     ctx.fillStyle = '#1b1a16'; ctx.beginPath(); ctx.moveTo(g.px, g.fy);
@@ -2039,6 +2040,10 @@ function makeUmi(){
       ctx.strokeStyle = 'rgba(242,201,74,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(light.x, g.sy + 16); ctx.lineTo(light.x, light.y - 8); ctx.stroke();
       chip(ctx, light.x, g.sy - 34, 'ここに投げて底へ', {dpr:DPR, w:W, col:PAL.kin}); }
     squids.forEach(q => { if (q !== f.hooked){ if (q.kind === 'big'){ ctx.save(); ctx.globalAlpha = .75; drawSquid(q); ctx.restore(); } else drawSquid(q); } });
+    // 夜光虫の青白い光
+    glows.forEach(p => { const a = Math.sin(Math.min(1, p.t / p.life) * Math.PI);
+      ctx.fillStyle = `rgba(120,220,255,${.18 * a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(215,248,255,${.9 * a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); });
     // 墨
     inks.forEach(k => { ctx.fillStyle = `rgba(5,6,8,${.6 * (1 - k.t)})`; ctx.beginPath(); ctx.arc(k.x, k.y, 8 + k.t * 26, 0, 7); ctx.fill(); });
     const tip = drawPier();
@@ -2200,6 +2205,12 @@ function makeUmi(){
     // 大物は、ときどきひとつだけ泳いでくる
     if (f.o.big && f.st !== 'intro' && f.st !== 'idle' && !squids.some(q => q.kind === 'big')){ f.bigIn -= dt; if (f.bigIn <= 0){ spawnBig(); f.bigIn = rnd(28, 40); } }
     inks.forEach(k => k.t += dt * .6); inks = inks.filter(k => k.t < 1);
+    glows.forEach(p => p.t += dt); glows = glows.filter(p => p.t < p.life);
+    if (Math.random() < .35) glow(g.px + rnd(0, 10), g.sy + rnd(2, 14), 1, 4);          // 堤防の際の波打ち際
+    if (Math.random() < .25) glow(rnd(g.px, W), g.sy + rnd(0, 4), 2, 10);              // 波頭
+    if ((f.st === 'sink' || f.st === 'bottom') && f.jerk > 0) glow(f.lx, f.ly, 2, 6);   // しゃくった餌木の通り道
+    if (f.st === 'fight' && Math.random() < .7){ glow(f.lx + 10, f.ly, 1, 12); glow(f.lx + (G().px - f.lx) * Math.random(), g.sy + 3, 1, 3); }   // 掛けたイカのまわりと、水面を切る糸
+    if (f.st === 'land' && Math.random() < .8) glow(f.lx + 10, g.sy + 4, 2, 14);       // 玉網ですくう所
     splash.forEach(p => { p.t += dt * 1.5; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; }); splash = splash.filter(p => p.t < 1);
     // 光と球体
     if (light.on){
@@ -2239,7 +2250,7 @@ function makeUmi(){
     // 釣り
     if (f.st === 'charge'){ f.pow += f.powDir * dt * .9; if (f.pow > 1){ f.pow = 1; f.powDir = -1; } if (f.pow < 0){ f.pow = 0; f.powDir = 1; } }
     if (f.st === 'fly'){ f.vy += 420 * dt; f.lx += f.vx * dt; f.ly += f.vy * dt;
-      if (f.ly >= g.sy){ f.ly = g.sy; f.st = 'sink'; f.vy = 0; for (let i = 0; i < 8; i++) splash.push({x:f.lx, y:g.sy, vx:rnd(-50, 50), vy:rnd(-160, -60), t:0}); setHint('しゃくって誘い、沈むあいだに抱かせる。'); } }
+      if (f.ly >= g.sy){ f.ly = g.sy; f.st = 'sink'; f.vy = 0; glow(f.lx, g.sy + 4, 16, 16); for (let i = 0; i < 8; i++) splash.push({x:f.lx, y:g.sy, vx:rnd(-50, 50), vy:rnd(-160, -60), t:0}); setHint('しゃくって誘い、沈むあいだに抱かせる。'); } }
     if (f.st === 'sink' || f.st === 'bottom'){
       f.jerk = Math.max(0, f.jerk - dt);
       if (f.jerk > 0){ f.ly -= 120 * dt; f.lx -= 18 * dt; } else if (f.st === 'sink'){ f.ly += 85 * dt; f.lx = Math.min(g.far, f.lx + SEA.tide[sea.tide].drift * (tideStop() ? .1 : 1) * dt); }   // 潮に流される
@@ -2257,7 +2268,7 @@ function makeUmi(){
       const p = f.prm, q0 = f.hooked;
       f.hookT = Math.max(0, f.hookT - dt);
       f.ten += (held.ib ? .5 : -.42) * dt;
-      if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; f.lx = Math.min(g.far, f.lx + p.back); f.ly = Math.min(g.fy - 10, f.ly + p.back * .5); inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
+      if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0){ f.ten += rnd(p.pull[0], p.pull[1]); f.twitch = .3; glow(f.lx + 20, f.ly, 12, 16); f.lx = Math.min(g.far, f.lx + p.back); f.ly = Math.min(g.fy - 10, f.ly + p.back * .5); inks.push({x:f.lx + 30, y:f.ly, t:0}); f.jetIn = rnd(p.every[0], p.every[1]); } }
       else if (f.hookT <= 0){ f.jetIn -= dt; if (f.jetIn <= 0) f.warn = .7; }
       // 11/29 調べ：イカは取り込む前に墨を吐く。岸の近くで一度だけ
       // 11/29 矢貫：僕が立つ岸辺の、海面に近い所（足もと）へ寄せたら釣れる。それまでは海面より上に出さない
