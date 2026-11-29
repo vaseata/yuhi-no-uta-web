@@ -97,7 +97,7 @@
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130t"></script>
+<script src="data.js?v=1130v"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -796,10 +796,14 @@ function sedanStep(dt, zone, hw) {
   }
   sed.passing = Math.max(0, (sed.passing || 0) - dt); if (sed.passing > 0 && (sed.st === 'follow' || sed.st === 'cool')) latT = hw / 2;   // ゆっくりの車を右から抜く
   sedanTraffic(hw); if (S.mode !== 'drive') return;
-  if (sed.st !== 'wait') { sed.rv = toward(sed.rv, rvT, (sed.st === 'tell' ? 1.5 : 2.5) * dt); sed.gap += sed.rv * dt; }
+  if (sed.evade) {   // 対向車をよける：横にいるうちはブレーキで下がり、うしろに入れたら左（こちらの車線）へ
+    const urgent = TRAF.some(c => c.dir < 0 && c.s - (S.s - sed.gap) > -6 && c.s - (S.s - sed.gap) < 45);
+    if (sed.gap < 6.2) { rvT = urgent ? 7 : 4.5; latT = sed.lat; } else latT = S.lat;
+    if (urgent) sed.rv = Math.max(sed.rv, 3.5); }
+  if (sed.st !== 'wait') { sed.rv = toward(sed.rv, rvT, (sed.evade ? 5 : sed.st === 'tell' ? 1.5 : 2.5) * dt); sed.gap += sed.rv * dt; }
   else sed.gap += S.v * dt;
   sed.gap = Math.min(sed.gap, 60); if ((sed.st === 'follow' || sed.st === 'cool') && sed.gap < 5.6 && sed.lat - S.lat < 1.9) { sed.gap = 5.6; sed.rv = Math.max(sed.rv, 0); }   // うしろからはぶつけない
-  sed.lat = toward(sed.lat, latT, (sed.st === 'tell' ? 1.2 : sed.st === 'block' ? 2.5 : 1.6) * dt);
+  sed.lat = toward(sed.lat, latT, (sed.evade ? 2.6 : sed.st === 'tell' ? 1.2 : sed.st === 'block' ? 2.5 : 1.6) * dt);
   // こちらから当ててしまった（横に並んでいる時に右へ寄りすぎた）
   if ((sed.st === 'along' || sed.st === 'tell' || (sed.st === 'cool' && sed.lat - S.lat > 1.5)) && Math.abs(sed.gap) < 5 && sed.lat - S.lat > .6 && sed.lat - S.lat < 1.9 && S.steer > .05) return gameOver('こちらから黒いセダンに接触してしまった');
   if (sed.st !== 'wait') ST.closest = Math.min(ST.closest, Math.max(0, sed.gap));
@@ -843,7 +847,11 @@ function trafficStep(dt) {
   for (let k = TRAF.length - 1; k >= 0; k--) {
     const c = TRAF[k];
     // 同じ向きの車：前の車にはつかえる。こちらの車線（左）を走る
-    c.s += c.dir * c.v * dt;
+    if (c.dir < 0) {   // 対向車は、自分の車線に黒いセダン（やこちら）がいると、ブレーキをかける
+      const ss = S.s - sed.gap, blockS = (sed.lat > S.lat + 1 && c.s - ss > 0 && c.s - ss < 45) || (S.lat > 0 && c.s - S.s > 0 && c.s - S.s < 25);
+      c.cur = toward(c.cur ?? c.v, blockS ? 0 : c.v, (blockS ? 9 : 3) * dt);
+    } else c.cur = c.v;
+    c.s += c.dir * c.cur * dt;
     if (c.s < S.s - 140 || c.s > S.s + 650 || !isWide(c.s)) { c.m.visible = false; TRAF.splice(k, 1); continue; }
     const p = at(c.s), hw = HW(p.i); c.lat = c.dir > 0 ? -hw / 2 : hw / 2;
     c.m.position.set(p.x - p.fz * c.lat, p.y + .12, p.z + p.fx * c.lat); c.m.rotation.y = Math.atan2(-p.fx, -p.fz) + (c.dir < 0 ? Math.PI : 0);
@@ -859,8 +867,12 @@ function trafficStep(dt) {
 // セダンは、横に並んでいる時に対向車が来ると、うしろへ下がる（＝車線を守りきった）
 function sedanTraffic(hw) {
   const ss = S.s - sed.gap;
-  if ((sed.st === 'along' || sed.st === 'tell') && oncomingNear(ss - 6, ss + 70)) {
-    Object.assign(sed, {st: 'cool', t: 0, cool: rnd(7, 10)}); sed.rv = Math.max(sed.rv, 1.5); say('対向車で、セダンが下がった'); ST.keep++; return; }
+  // 11/30 矢貫「セダンが対向車と接触しても関係なく前進している。接触しないように元の車線に戻るように。それで距離を稼ぐ」
+  //   右の車線にいて対向車が 140m 以内に来たら、ブレーキで下がって、こちらのうしろの車線へ戻る（その間に車間が開く）
+  sed.evade = sed.lat > S.lat + 1 && oncomingNear(ss - 8, ss + 200);
+  if (sed.evade && (sed.st === 'along' || sed.st === 'tell')) {
+    Object.assign(sed, {st: 'cool', t: 0, cool: rnd(7, 10)}); say('対向車で、セダンが下がった'); ST.keep++; }
+  if (sed.evade) sed.passing = 0;
   // セダンもゆっくりの車には引っかかる（追い越せる時だけ右から抜く）
   for (const c of TRAF) if (c.dir > 0 && c.s < S.s && c.s > ss - 2 && sed.lat < c.lat + 1.6) {
     if (oncomingNear(ss, ss + 160)) { sed.gap = Math.max(sed.gap, S.s - c.s + 5.6); sed.rv = Math.max(sed.rv, 0); }
@@ -970,8 +982,9 @@ function setupBoat() {
   scene.add(bw.mesh()); BT.quay.y = Math.max(BT.quay.y, bwTop); BT.quay.add(BT.H.clone().multiplyScalar(3));
   MEN.forEach((m, k) => { m.visible = true; m.position.copy(BT.quay).addScaledVector(side, (k - 1.5) * 1.3); m.lookAt(BT.B0.x, m.position.y, BT.B0.z); m.rotateY(Math.PI); });
   TWO.forEach(m => m.visible = false); car.visible = true;
-  // 夕日の空（はじめは隠す）
-  const g = new THREE.Group(), far = 5200, sunP = BT.H.clone().multiplyScalar(far);
+  // 夕日の空（はじめは隠す）。夕日は西南西（方位262°）、富士山は西北西（方位278°。縦長の画面に両方入るよう、実際より少し寄せた）
+  const SD = BT.SD = new THREE.Vector3(Math.sin(262 * Math.PI / 180), 0, -Math.cos(262 * Math.PI / 180));
+  const g = new THREE.Group(), far = 5200, sunP = SD.clone().multiplyScalar(far);
   const band = (r, y0, h, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 64, 1, true), new THREE.MeshBasicMaterial({color: c, side: THREE.BackSide, fog: false, depthWrite: false})); m.position.y = y0 + h / 2; m.renderOrder = -2; return m; };
   // 空の帯（上から 藍紫 → 藤 → 朱 → 橙 → 金。平らな色を段に）
   g.add(band(7400, -300, 4600, 0x2e2850)); g.add(band(7300, -300, 2600, 0x5a3f62)); g.add(band(7200, -300, 1700, 0x9a4f5a)); g.add(band(7100, -300, 1100, 0xd0603f)); g.add(band(7000, -300, 720, COL.shu)); g.add(band(6900, -300, 430, 0xf09a3a));
@@ -979,28 +992,35 @@ function setupBoat() {
   g.add(disk(1500, COL.kin, .14, 1)); g.add(disk(950, 0xffd77a, .26, .995)); g.add(disk(520, 0xfff0c0, 1, .99));   // 夕日と光の輪（下は海に沈みかけ）
   // 富士山（右）と伊豆の山なみ（左）のかげ
   const mt = (ang, dist, w, h, c, flat) => { const sh = new THREE.Shape(); sh.moveTo(-w, 0); sh.lineTo(-w * flat, h); sh.lineTo(w * flat, h); sh.lineTo(w, 0); sh.lineTo(-w, 0);
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({color: c, fog: false, depthWrite: false, transparent: true, opacity: 1})); const a = Math.atan2(BT.H.z, BT.H.x) + ang;
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({color: c, fog: false, depthWrite: false, transparent: true, opacity: 1})); const a = Math.atan2(SD.z, SD.x) + ang;
     m.position.set(Math.cos(a) * dist, -20, Math.sin(a) * dist); m.lookAt(0, -20, 0); m.renderOrder = -1; return m; };
-  g.add(mt(.26, 5000, 900, 640, 0x2e2a46, .12));   // 富士山（右）
+  g.add(mt(.28, 5000, 900, 640, 0x2e2a46, .12));   // 富士山（右）
+  g.add(mt(.07, 5000, 160, 45, 0x2a2640, .55));     // 小さな島のかげ（挿絵 img044 の夕日のそばの島）
   const fujiCap = (() => { const sh = new THREE.Shape(); sh.moveTo(-170, 520); sh.lineTo(-108, 640); sh.lineTo(108, 640); sh.lineTo(170, 520); sh.lineTo(-170, 520);   // 雪の頂
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({color: 0xd8c8d8, fog: false, depthWrite: false, transparent: true, opacity: 1})); const a = Math.atan2(BT.H.z, BT.H.x) + .26;
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({color: 0xd8c8d8, fog: false, depthWrite: false, transparent: true, opacity: 1})); const a = Math.atan2(SD.z, SD.x) + .28;
     m.position.set(Math.cos(a) * 4990, -20, Math.sin(a) * 4990); m.lookAt(0, -20, 0); m.renderOrder = -1; return m; })(); g.add(fujiCap);
   g.add(mt(-.3, 5000, 1500, 170, 0x342c48, .7)); g.add(mt(-.16, 5000, 700, 110, 0x3a3150, .6));   // 伊豆の山なみ（左）
   // 海の色の段（遠いほど夕焼けを映す。平らな色の帯を3段）
   for (const [d0, d1, c] of [[-4000, 700, 0x2f2848], [700, 1800, 0x4a3458], [1800, 3400, 0x7a4058], [3400, 8800, 0xb0564a]]) {   // 海はこの帯で塗りかえる（もとの海は隠す）
     const m = new THREE.Mesh(new THREE.PlaneGeometry(30000, d1 - d0), new THREE.MeshBasicMaterial({color: c, fog: false, depthWrite: false, transparent: true, opacity: 1})); m.renderOrder = .5;   // 夕日の光の輪より後に描いて、水平線より下を隠す
-    m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(BT.H.x, BT.H.z); m.position.copy(BT.H).multiplyScalar((d0 + d1) / 2); m.position.y = .08; g.add(m); }
+    m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(SD.x, SD.z); m.position.copy(SD).multiplyScalar((d0 + d1) / 2); m.position.y = .08; g.add(m); }
   // 海の上の光の道（金と朱の平らな帯。毎こま少しゆらす）
   BT.glit = [];
-  for (let k = 0; k < 40; k++) { const d = 25 + k * k * 3, w = 3 + d * .09, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: k % 3 === 0 ? COL.shu : COL.kin, transparent: true, opacity: .9, fog: false}));
+  for (let k = 0; k < 64; k++) { const d = 12 + k * k * 1.3, w = 4 + d * .08, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: k % 3 === 0 ? COL.shu : COL.kin, transparent: true, opacity: .9, fog: false}));
     m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.material.depthWrite = false; m.userData = {d, w, ph: Math.random() * 6}; g.add(m); BT.glit.push(m); }
   g.visible = false; scene.add(g); BT.sun = g;
 }
+// 夕日の場面（11/30 矢貫「漁船に乗った視点ではなく、三崎から鎌倉へ向かう漁船を俯瞰。左から右へ漁船が進み、背後に富士山と夕日、夕日が写る美しい海面」）：
+//   沖（三崎の西）で、北（鎌倉の方角）へ進む漁船を、東の上空から西を向いて見下ろす。北は画面の右なので、船は左から右へ
+const STG = new THREE.Vector3(-2600, 0, 900), STN = new THREE.Vector3(0, 0, -1);
 function boatStep(dt) {
-  const t = S.t, dist = t < 3 ? 1.2 * t * t : 10.8 + (t - 3) * 7.2;   // ぐっと加速して、全速で港を出る
-  const pos = BT.B0.clone().addScaledVector(BT.H, dist), bob = Math.sin(t * 2.2) * .15;
-  BT.grp.position.set(pos.x, bob, pos.z); BT.grp.rotation.x = -Math.min(.08, t * .03) + Math.sin(t * 1.7) * .015;
-  BT.wake.forEach((m, k) => { const sd = k ? 1 : -1, len = Math.max(1, dist + 6), side = new THREE.Vector3(-BT.H.z, 0, BT.H.x);
+  const t = S.t, stage = t >= 8, dist = stage ? (t - 8) * 3 : t < 3 ? 1.2 * t * t : 10.8 + (t - 3) * 7.2;   // ぐっと加速して、全速で港を出る
+  const H = stage ? STN : BT.H, B0 = stage ? STG : BT.B0;
+  const pos = B0.clone().addScaledVector(H, dist), bob = Math.sin(t * 2.2) * .15;
+  BT.grp.position.set(pos.x, bob, pos.z); BT.grp.rotation.x = -Math.min(.08, t * .03) + Math.sin(t * 1.7) * .015; if (stage) BT.grp.rotation.y = Math.atan2(-H.x, -H.z);
+  BT.wake.forEach((m, k) => { const sd = k ? 1 : -1, len = stage ? Math.min(22, dist + 12) : Math.max(1, dist + 6), side = new THREE.Vector3(-H.z, 0, H.x);
+    if (stage) { m.scale.set(2.6, 11, 1); m.position.copy(pos).addScaledVector(H, -9).addScaledVector(side, sd * 2.4); m.position.y = .3;
+      m.rotation.z = -Math.atan2(H.x, H.z) + sd * .35; m.material.opacity = .45; return; }   // 船のうしろに広がる白い波（短く、幅広く）   // 舳先から広がる短い白い波
     m.scale.set(.5 + len * .012, len, 1); m.position.copy(BT.B0).addScaledVector(BT.H, len / 2 - 4).addScaledVector(side, sd * (1.5 + len * .06)); m.position.y = .05;
     m.rotation.z = -Math.atan2(BT.H.x, BT.H.z) + sd * .08; m.material.opacity = .6; });
   // 夕日の場面へ
@@ -1008,21 +1028,22 @@ function boatStep(dt) {
     SKY.g.children[0].visible = false; caption(['相模湾に、夕日が沈んでいく。']); SFX.play('mys'); }
   if (BT.sun.visible) { BT.sun.position.set(camera.position.x, 0, camera.position.z);
     BT.glit.forEach((m, k) => { const u = m.userData, wob = Math.sin(performance.now() / 300 + u.ph);
-      m.position.copy(BT.H).multiplyScalar(u.d); m.position.y = .2; m.scale.set(u.w * (1 + .3 * wob), 1.5 + u.d * .025, 1); m.rotation.z = -Math.atan2(BT.H.x, BT.H.z); m.material.opacity = .55 + .35 * Math.max(0, wob); }); }
+      m.position.copy(BT.SD).multiplyScalar(u.d); m.position.y = .2; m.scale.set(u.w * (1 + .3 * wob), 1.2 + u.d * .03, 1); m.rotation.z = -Math.atan2(BT.SD.x, BT.SD.z); m.material.opacity = .55 + .35 * Math.max(0, wob); }); }
   if (t > 1 && t < 1.05) caption(['漁船は白波をあげてフルスロットルで港を離れた。', '追って来た黒いセダンの男たちは堤防に立っていた。']);
-  if (t > 17 && !result.done) result();
-  SFX.drive(Math.min(14, 2 + t * 2), 0, t < 16);
+  if (t > 21 && !result.done) result();
+  SFX.drive(stage ? 6 : Math.min(14, 2 + t * 2), 0, t < 20);
 }
 function boatCam(dt) {
   const t = S.t, pos = BT.grp.position, roll = Math.sin(t * 1.3) * .035, pitch = Math.sin(t * 2.1) * .02, side = new THREE.Vector3(-BT.H.z, 0, BT.H.x);
   if (t < 8) {   // 船のとも（うしろの端）に立った目の高さ（海面から約1.9m）から、遠ざかる防波堤と黒ずくめの4人を見上げ気味に
     camera.position.copy(pos).addScaledVector(BT.H, -4.3); camera.position.y = 1.9 + Math.sin(t * 2.2) * .18;
     camera.lookAt(BT.quay.x, BT.quay.y + 2.2, BT.quay.z);
-  } else {        // 操舵室の前の甲板に立って、舳先ごしに沖の夕日を
-    camera.position.copy(pos).addScaledVector(BT.H, .2); camera.position.y = 1.95 + Math.sin(t * 2.2) * .15;
-    camera.lookAt(pos.x + BT.H.x * 300, 14, pos.z + BT.H.z * 300);
+    camera.rotateZ(roll); camera.rotateX(pitch);   // 波でゆれる
+  } else {        // 俯瞰：東の上空（高さ約38m・75m 離れて）から西を向いて、北へ進む漁船と、うしろの夕日・富士山
+    const ct = (t - 8) * 3 * .6 + 9;   // はじめカメラは船より9m北（船は画面の左）、船のほうが速いので左から右へ   // カメラは船の半分ほどの速さで北へ。はじめ船は画面の左
+    camera.position.set(STG.x + 48, 26, STG.z + STN.z * ct);
+    camera.lookAt(camera.position.x - 100, 6, camera.position.z);
   }
-  camera.rotateZ(roll); camera.rotateX(pitch);   // 波でゆれる
 }
 function result() {
   if (result.done) { $('endp').style.display = ''; return; } result.done = 1;
