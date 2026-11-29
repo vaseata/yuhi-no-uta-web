@@ -11,8 +11,8 @@
   .chip{position:absolute;background:#efe8da;border-radius:12px;padding:5px 10px;font-size:13px;line-height:1.3;white-space:nowrap;
     pointer-events:none;box-shadow:none}
   .chip.hot{background:#ED6D46;color:#efe8da}
-  #place{left:12px;top:calc(env(safe-area-inset-top) + 16px);font-size:15px;font-weight:bold;white-space:normal;max-width:calc(100% - 175px)}
-  #info{right:12px;top:calc(env(safe-area-inset-top) + 16px);text-align:right}
+  #place{left:12px;top:calc(env(safe-area-inset-top) + 16px);font-size:15px;font-weight:bold;white-space:normal;max-width:calc(100% - 200px);font-size:14px}
+  #info{right:12px;top:calc(env(safe-area-inset-top) + 16px);font-size:11.5px;text-align:right}
   #fps{left:12px;bottom:calc(env(safe-area-inset-bottom) + 30px);top:auto;background:#141210;color:#a39c90;font-size:11px;padding:3px 8px}
   #hint{left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%)}
   #view{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
@@ -24,8 +24,8 @@
   #mir{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 72px);width:150px;text-align:center;pointer-events:none}
   #mirc{width:150px;height:46px;border-radius:10px;display:block;background:#141210}
   #sedan{position:relative;display:inline-block;margin-top:4px;font-size:12px}
-  #gauge{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 72px);color:#efe8da;font-size:12px;font-weight:bold;pointer-events:none;background:rgba(20,18,16,.6);padding:4px 6px;border-radius:8px}
-  #gauge i{display:block;width:84px;height:12px;background:rgba(14,13,12,.75);outline:1px solid #efe8da;margin-top:3px}
+  #gauge{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 132px);text-align:center;color:#efe8da;font-size:12px;font-weight:bold;pointer-events:none;background:rgba(20,18,16,.6);padding:4px 6px;border-radius:8px}
+  #gauge i{display:block;width:170px;height:12px;background:rgba(14,13,12,.75);outline:1px solid #efe8da;margin-top:3px}
   #gauge b{display:block;height:100%;width:0;background:#ED6D46}
   #gauge.hot span{color:#ED6D46}
   #cap{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 150px);background:rgba(20,18,16,.72);color:#efe8da;
@@ -47,7 +47,7 @@
   #start ul{text-align:left;font-size:13px;line-height:1.7;margin:8px 0;padding-left:1.2em}
   #start .go{background:#ED6D46;color:#efe8da;border-radius:20px;padding:10px;font-weight:bold;font-size:16px;margin:10px 0 6px}
   #prog{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 4px);display:flex;gap:3px;pointer-events:none}
-  #prog i{flex:1;height:5px;background:rgba(239,232,218,.3)}
+  #prog i{flex:1;height:7px;background:rgba(239,232,218,.3)}
   #prog b{display:block;height:100%;width:0;background:#ED6D46}
   #clock{right:84px;top:calc(env(safe-area-inset-top) + 96px);font-size:12px;background:#141210;color:#efe8da}
   .rb{position:absolute;top:calc(env(safe-area-inset-top) + 76px);width:30px;height:30px;border-radius:50%;border:0;background:rgba(14,13,12,.6);color:#efe8da;font-size:15px;padding:0;pointer-events:auto}
@@ -58,9 +58,11 @@
   #hcard h3{font-size:16px;margin:10px 0 4px} #hcard p{font-size:13px;line-height:1.6;margin:0}
   #hcard .hb{display:flex;justify-content:space-between;margin-top:10px} #hcard button{font:inherit;font-size:14px;border:0;border-radius:16px;padding:8px 14px;background:#16304a;color:#efe8da}
   .panel table{margin:8px auto;font-size:13px;border-collapse:collapse} .panel th{text-align:left;font-weight:normal;color:#6b655d;padding:2px 10px 2px 0} .panel td{text-align:right;font-weight:bold}
-  .panel .best{color:#ED6D46;font-weight:bold;margin:4px 0}
+  .panel .best{color:#16304a;font-weight:bold;margin:4px 0}
+  .panel .win{background:#141210;color:#f2c94a;font-size:24px;font-weight:bold;border-radius:10px;padding:8px;margin:-4px -4px 8px}
+  #endp b{color:#16304a;font-size:15px}
   #jump .ok{color:#f2c94a;font-size:15px;margin:0 0 14px}
-  .panel{position:absolute;left:20px;right:20px;top:18%;background:#efe8da;border-radius:14px;padding:18px;text-align:center;font-size:14px;line-height:1.6}
+  .panel{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 116px);max-height:76%;overflow:auto;background:#efe8da;border-radius:14px;padding:18px;text-align:center;font-size:14px;line-height:1.6}
   .panel b{font-size:20px;color:#ED6D46}
   .panel .sm{font-size:11px;color:#6b655d}
   .panel button{font:inherit;font-size:15px;border:0;border-radius:20px;padding:10px 16px;margin:4px;background:#16304a;color:#efe8da}
@@ -86,14 +88,14 @@
   <ul><li>左右になぞって、車線の中を動く</li><li>右に並ばれて幅寄せされそうになったら、すぐ右へなぞって押し返す</li><li>押されたり壁際に追いやられたりすると「押し込まれ」がたまる。いっぱいで、追いつめられる</li></ul>
   <div class="go">押して出発</div><div class="kn">ゴールは二町谷（ふたまちや）の埋立て地。約4分半</div></div>
 <div class="panel" id="over" style="display:none"><b>追いつめられた</b><p id="overwhy"></p><p>……物語の二人は、ここを抜けた。</p><button id="again1">この区間から</button><button id="again0">最初から</button></div>
-<div class="panel" id="endp" style="display:none"><b id="rtitle"></b><table id="rrows"></table><p class="best" id="rbest"></p><p class="sm" id="rnote"></p><p>男たちに囲まれる前に、二人は車を飛び出した。</p>
+<div class="panel" id="endp" style="display:none"><div class="win">逃げきった！</div><b id="rtitle"></b><table id="rrows"></table><p class="best" id="rbest"></p><p class="sm" id="rnote"></p>
   <p class="hon">埋立て地のそばの白石漁港に顔見知りの船頭がいた。</p><p class="sm">このあと二人は白石漁港の漁船へ走り、船で港を出る。つづきは本で（本文 p.98〜99）。</p><button id="again2">もう一回</button></div>
 <div id="prog"></div><button class="rb" id="helpb" aria-label="遊び方とコツ">？</button><button class="rb" id="snd" aria-label="音"></button>
 <div id="help" style="display:none"><div class="card" id="hcard"></div></div>
 <button id="view"></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130g"></script>
+<script src="data.js?v=1130h"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -361,7 +363,6 @@ function makeCar(kind) {
     b.box(0, .25, 0, 1.98, .62, 5.3, 0, COL.sumi);
     b.box(0, .87, -1.55, 1.8, .05, 1.9, 0, 0x2a2724);            // ボンネット（ダッシュボードと分けて少し明るい墨）
     b.box(0, .5, -2.66, 1.2, .3, .05, 0, COL.hai);             // グリル
-    b.box(0, .89, -2.45, .1, .06, .1, 0, COL.kin);              // フライングB
     for (const sd of [-.8, .8]) { b.box(sd, .62, -2.66, .32, .14, .04, 0, COL.kinari); b.box(sd, .62, 2.66, .4, .14, .04, 0, COL.shu); }
     cab.box(0, .97, .35, 1.7, .5, 2.7, 0, COL.sumi, COL.sumi);
     cab.box(0, 1.02, .35, 1.74, .36, 2.5, 0, 0x2b3a4a);           // 窓（藍がかった黒）
@@ -577,7 +578,7 @@ function startLeg(k, fresh) {
   TRUCKS.forEach(t => t.hitT = 0); S.camInit = 0;
 }
 function restart(fromStart) { $('over').style.display = 'none'; S.catches++; startLeg(fromStart ? 0 : S.leg, true); S.mode = 'drive'; caption([fromStart ? 'もう一度、商店街から。' : 'もう一度、ここから。']); }
-$('again1').onclick = () => restart(false); $('again0').onclick = () => restart(true); $('again2').onclick = () => { $('endp').style.display = 'none'; MEN.forEach(m => m.visible = false); Object.keys(ST).forEach(k => ST[k] = 0); S.time = 0; S.catches = -1; restart(true); setView(S.view); };
+$('again1').onclick = () => restart(false); $('again0').onclick = () => restart(true); $('again2').onclick = () => { $('endp').style.display = 'none'; vbtn.style.display = ''; MEN.forEach(m => m.visible = false); Object.keys(ST).forEach(k => ST[k] = 0); S.time = 0; S.catches = -1; restart(true); setView(S.view); };
 const placeEl = $('place'), infoEl = $('info'), fpsEl = $('fps');
 function nameAt(i) { let z = C.names[0][1]; for (const [k, t] of C.names) if (i >= k) z = t; return z; }
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
@@ -661,18 +662,20 @@ function endShow(dt) {
     m.position.set(a.x - a.fz * L, a.y + .12 + (w < 1 ? Math.abs(Math.sin(S.t * 9 + k)) * .07 : 0), a.z + a.fx * L);
     m.lookAt(car.position.x, m.position.y, car.position.z); m.rotateY(Math.PI);
   });
-  if (S.t > 5.2 && $('endp').style.display === 'none') result();
+  if (S.t > 3.4 && S.t < 3.45) { msg = '二人は車を飛び出し、白石漁港の船へ走った！'; msgT = 2.2; }
+  if (S.t > 5.6 && $('endp').style.display === 'none') result();
 }
 function result() {
-  const score = S.catches * 100 + ST.hit * 10 + ST.truck * 10 + ST.scrape * 2 - ST.counter * 5;
-  let best = null; try { best = JSON.parse(localStorage.getItem('yuhi-chase3d-best') || 'null'); } catch (e) {}
-  const nb = !best || score < best.score; if (nb) try { localStorage.setItem('yuhi-chase3d-best', JSON.stringify({score, catches: S.catches, hit: ST.hit + ST.truck, time: Math.round(S.time)})); } catch (e) {}
+  vbtn.style.display = 'none';
+  const score = S.catches * 100 + ST.hit * 10 + ST.truck * 10 + ST.scrape * 2;   // 少ないほどよい
+  let best = null; try { best = JSON.parse(localStorage.getItem('yuhi-chase3d-best2') || 'null'); } catch (e) {}
+  const nb = !best || score <= best.score; if (nb) try { localStorage.setItem('yuhi-chase3d-best2', JSON.stringify({score, catches: S.catches, hit: ST.hit + ST.truck, time: Math.round(S.time)})); } catch (e) {}
   const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
-  $('rtitle').textContent = S.catches ? '埋立て地まで、逃げきった' : '一度も追いつめられずに、埋立て地まで逃げきった';
+  $('rtitle').textContent = S.catches ? '二町谷の埋立て地まで、たどりついた' : '一度も追いつめられずに、埋立て地までたどりついた';
   $('rrows').innerHTML = [['追いつめられた（少ないほどよい）', S.catches + '回'], ['ぶつけられた・ぶつけた（少ないほどよい）', (ST.hit + ST.truck) + '回'], ['壁をこすった（少ないほどよい）', ST.scrape + '回'],
     ['幅寄せを押し返した', ST.counter + '回'], ['幅寄せをよけた', ST.dodge + '回'], ['走った時間', mm(S.time)]]
     .map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
-  $('rbest').textContent = nb ? 'これまででいちばん、うまく逃げた！' : `いちばんうまく逃げた時：追いつめられ ${best.catches}回・ぶつかり ${best.hit}回`;
+  $('rbest').textContent = nb ? 'これまででいちばん、うまく逃げた！' : `これまでのいちばん：追いつめられ ${best.catches}回・ぶつかり ${best.hit}回（今回より少ない）`;
   $('rnote').textContent = `今日の三崎：${WEA.name}` + (orb.st === 'done' || orb.st === 'rise' ? '　海から昇る光る球を見た（まれ）' : '');
   $('endp').style.display = '';
 }
@@ -726,7 +729,7 @@ function step(dt) {
     const f = at(S.s + 22);
     tmp.set(f.x + rx * S.lat * .6, cy + (f.y - p.y) * .85 - 0.4, f.z + rz * S.lat * .6);
     // 横に並ばれたら、そちらへ顔を向ける（縦長の画面は左右が狭いので）
-    S.look += ((['along', 'tell', 'shove'].includes(sed.st) ? .85 : 0) - S.look) * Math.min(1, dt * 3);
+    S.look += ((['along', 'tell', 'shove'].includes(sed.st) ? .55 : 0) - S.look) * Math.min(1, dt * 3);
     if (S.look > .01) { tmp2.set(sedan.position.x, sedan.position.y + 1.2, sedan.position.z); tmp.lerp(tmp2, S.look); }
     else if (orb.st === 'rise' && orb.t < 7) { tmp2.copy(ORB.position); tmp.lerp(tmp2, .35 * Math.min(1, orb.t)); }   // 光る球のほうへ少し顔を上げる
     camera.lookAt(tmp);
@@ -772,17 +775,17 @@ function hud(p) {
   // 進み具合：7つの区間の帯（抜けた所は朱、いまの所はその割合）
   for (let k = 0; k < LEGS.length; k++) { const L = LEGS[k], f = k < S.leg ? 1 : k > S.leg ? 0 : clamp((S.s - L[0]) / (L[1] - L[0]), 0, 1); put(PROG[k], 'width', (f * 100).toFixed(0) + '%'); }
   const above = p.y - Math.max(0, p.g);
-  put(infoEl, 'html', `${Math.floor(S.time / 60)}:${String(Math.floor(S.time % 60)).padStart(2, '0')}　${Math.round(S.v * 3.6)} km/h<br>海面から ${Math.round(p.y)} m` + (DECK(p.i) ? '<br>大橋の上・下は海' : above > 4 && HIGH(p.i) ? `<br>下の地面から ${Math.round(above)} m` : ''));
+  put(infoEl, 'html', `${Math.floor(S.time / 60)}:${String(Math.floor(S.time % 60)).padStart(2, '0')}　区間 ${S.leg + 1}/${LEGS.length}　${Math.round(S.v * 3.6)}km/h<br>` + (DECK(p.i) ? `大橋の上　下の海まで ${Math.round(p.y)}m` : above > 4 && HIGH(p.i) ? `高架　下の地面まで ${Math.round(above)}m` : `高さ　海面から ${Math.round(p.y)}m`));
   put(infoEl, '.hot', DECK(p.i));
   const side = ['along', 'tell', 'shove'].includes(sed.st), sc = $('sedan');
   put($('mir'), 'display', (S.mode === 'drive' || (S.mode === 'end' && S.t < 5)) && S.view !== 'sky' ? '' : 'none'); mirror();
   put(sc, 'text', sed.st === 'wait' ? '黒いセダン　とまっている' : side ? '黒いセダンが横に！' : `うしろの黒いセダン　${Math.round(sed.gap)}m`);
   put(sc, '.hot', side || sed.gap < 15);
   put($('gauge'), 'display', (oshi > .01 || side) && S.mode === 'drive' ? '' : 'none'); put($('gbar'), 'width', (oshi * 100).toFixed(0) + '%'); put($('gauge'), '.hot', oshi > .7);
-  const m = $('msg'); put(m, 'display', msgT > 0 ? '' : 'none'); put(m, 'text', msg); put(m, '.good', msg === '押し返した！' || msg === 'かわした！');
+  const m = $('msg'); put(m, 'display', msgT > 0 ? '' : 'none'); put(m, 'text', msg); put(m, '.good', msg === '押し返した！' || msg === 'かわした！' || msg.startsWith('二人は'));
   put($('tellc'), 'display', sed.st === 'tell' ? '' : 'none');
   const ob = $('orbc'); put(ob, 'display', orb.st === 'rise' && orb.t < 9 && S.view !== 'sky' ? '' : 'none');
-  if (orb.st === 'rise' && orb.t < 9) { tmp2.copy(ORB.position).project(camera); if (tmp2.z < 1) ob.style.transform = `translate(${clamp((tmp2.x + 1) / 2 * innerWidth, 90, innerWidth - 90).toFixed(0)}px,${clamp((1 - tmp2.y) / 2 * innerHeight - 30, 120, innerHeight - 200).toFixed(0)}px) translate(-50%,-100%)`; }
+  if (orb.st === 'rise' && orb.t < 9) { tmp2.copy(ORB.position).project(camera); if (tmp2.z < 1) ob.style.transform = `translate(${clamp((tmp2.x + 1) / 2 * innerWidth, 90, innerWidth - 90).toFixed(0)}px,${clamp((1 - tmp2.y) / 2 * innerHeight - 30, 270, innerHeight - 200).toFixed(0)}px) translate(-50%,-100%)`; }
   if (sed.st === 'tell') {   // 前触れの札は、横のセダンのそばに
     tmp2.set(sedan.position.x, sedan.position.y + 2.2, sedan.position.z).project(camera);
     const hw2 = $('tellc').offsetWidth / 2 + 8, x = clamp((tmp2.x + 1) / 2 * innerWidth, hw2, innerWidth - hw2), y = clamp((1 - tmp2.y) / 2 * innerHeight, 190, innerHeight - 220);
