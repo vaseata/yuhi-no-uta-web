@@ -2051,7 +2051,7 @@ function makeUmi(){
     if (!f.goal){ f.st = 'over'; return; }   // 一晩め（三崎港）は今まで通り、すぐ物語へ
     f.endSecs = Math.round(t - f.t0); f.st = 'end'; held.ib = false; f.flash = 0;
     const ok = f.count >= f.goal, cols = [PAL.shu, PAL.kin, '#efe8da', '#6faa6f', '#8cc8e6'];
-    f.card = ok ? {kind:'clear', t:0, tap:true, title:`${f.goal}杯、達成！`, sub:`${f.endSecs}秒で、${f.count}杯 釣りあげた`, note:[`緩めずに寄せた ${Math.min(f.count, f.tight || 0)}杯`, '面白いようにイカがつれた。'],
+    f.card = ok ? {kind:'clear', t:0, tap:true, title:`${f.goal}杯、達成！`, sub:`アオリイカ ${f.count}杯 釣りあげた`, note:[`緩めずに寄せた ${Math.min(f.count, f.tight || 0)}杯`, '面白いようにイカがつれた。'],
         conf:Array.from({length:46}, (_, i) => ({x:rnd(0, W), y:rnd(-vh * .5, 0), vx:rnd(-30, 30), vy:rnd(20, 90), r:rnd(0, 6), vr:rnd(-6, 6), c:cols[i % 5]}))}
       : {kind:'timeup', t:0, tap:true, title:'時間切れ', sub:f.count ? `アオリイカ ${f.count}杯 釣りあげた` : '今夜は、乗らなかった', note:['光のそばに投げて、緑の張りで寄せる'], conf:[]};
   }
@@ -3286,9 +3286,9 @@ const PARTS = {
   await N('ある夜、夜釣りの仲間たち数人で城ヶ島で沖に向かって並んでイカ釣りをしていた。', true);
   await N('真夜中の岸壁には僕たち以外には誰もいなかった。', true);
   await N('岸壁から二十メートル程先に海底でチカッと光るものがあり、その周辺に仕掛けを投げ込むと面白いようにイカがつれた。', true);
-  const c2 = await u.fish({title:'城ヶ島の夜', hint:'光のそばに投げると、よく釣れる。', light:true, squids:2, goal:3, limit:150, gedo:true, big:true,
-    intro:{place:'城ヶ島の夜', goal:'150秒で、イカを3杯', note:['光のそばの底で、よく釣れる。', '乗ったら、テンションを緩めずに寄せる']},
-    until:s => s.count >= 3 || s.secs > 150});
+  const c2 = await u.fish({title:'城ヶ島の夜', hint:'光のそばに投げると、よく釣れる。', light:true, squids:2, goal:3, limit:0, gedo:true, big:true,
+    intro:{place:'城ヶ島の夜', goal:'イカを3杯、釣りあげる', note:['光のそばの底で、よく釣れる。', '乗ったら、テンションを緩めずに寄せる']},
+    until:s => s.count >= 3});   // 11/29 矢貫「ゆっくり楽しんでもらうので、制限時間はとる」
   await N('仲間たちとそこを目掛けてキャストしてイカを釣った。', true);
   if (c2) await N(`僕のクーラーには、アオリイカが${['', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, c2)]}杯。`);
   $('#clock').textContent = '夜明け前';
@@ -3501,11 +3501,11 @@ const GAMES = [
    b:{p:'p.58', t:['夜明け近くになってその光がゆっくりと回転を始めた。', '「なななんだ？」'], more:'海の底の光は、このあと……'},
    play: async () => {
      const u = makeUmi(); u.open('jogashima'); clear();
-     const c = await u.fish({title:'城ヶ島の夜', hint:'光のそばに投げると、よく釣れる。', light:true, squids:2, goal:3, limit:150, gedo:true, big:true,
-       intro:{place:'城ヶ島の夜', goal:'150秒で、イカを3杯', note:['光のそばの底で、よく釣れる。', '乗ったら、テンションを緩めずに寄せる']},
-       until:s => s.count >= 3 || s.secs > 150});
+     const c = await u.fish({title:'城ヶ島の夜', hint:'光のそばに投げると、よく釣れる。', light:true, squids:2, goal:3, limit:0, gedo:true, big:true,
+       intro:{place:'城ヶ島の夜', goal:'イカを3杯、釣りあげる', note:['光のそばの底で、よく釣れる。', '乗ったら、テンションを緩めずに寄せる']},
+       until:s => s.count >= 3});   // 11/29 矢貫「ゆっくり楽しんでもらうので、制限時間はとる」
      const secs = u.secs || 0; u.close();
-     return {big:c, unit:'杯', sub:c >= 3 ? `${['', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, c)]}杯、${secs}秒で釣りあげた。` : c ? 'アオリイカが、クーラーに。' : '今夜は、乗らなかった。', score:c * 1000 - secs, rec:`${c}杯`};
+     return {big:c, unit:'杯', sub:c >= 3 ? `${['', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, c)]}杯、釣りあげた。` : c ? 'アオリイカが、クーラーに。' : '今夜は、乗らなかった。', score:c * 1000 - secs, rec:`${c}杯`};
    }},
   {id:'koi', name:'鯉の餌やり', how:'七匹に、まんべんなく', icon:ICONS.koi, place:'鎌倉山・御代川邸',
    a:{p:'p.20', t:['早朝に資材置き場の冷蔵庫の中から練り餌をバケツに移して、手のひらで団子状に丸めて池のほとりから一匹一五〇万円の鯉にまんべんなく食べさせるのだ。']},
