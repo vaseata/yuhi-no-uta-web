@@ -97,7 +97,7 @@
 <div class="chip" id="orbc" style="display:none;left:0;top:0;background:#c8f0ff">……海から、光る球が昇っていく</div><div id="edge"></div><div id="flash"></div>
 <div id="jump" style="display:none"><p class="ok" id="jumpok"></p><p id="jumpt"></p><small>（とばして先へ）</small></div>
 <div class="card" id="start"><div class="kn">三崎・商店街から　<span id="tenki"></span></div><b>黒いセダンを、振り切れ</b>
-  <p class="role">あなたは、御代川会長の運転手・青木。会長の望みは、接触も信号無視も事故もなく、何事もなかったように逃げきること。ぶつける・こする・赤信号で入る・つかまると評価が下がり、あまりにひどいと、鯉の餌やりのバイトも続けられなくなる……。</p>
+  <p class="role">あなたは、御代川会長の運転手・青木。会長の望みは、接触も信号無視も事故もなく、何事もなかったように逃げきること。ぶつける・こする・赤信号で入る・つかまると評価が下がる。パトカーや交番の近くで危ない運転が続くと、通報されて警察に止められる。評価があまりに低いと、鯉の餌やりのバイトも続けられなくなる……。</p>
   <p class="hon">店の戸締まりをして急いでベントレーに乗り込むと商店街の入り口付近に停まっていた黒いセダンも動き始めた。<span>本文 p.96</span></p>
 
 
@@ -116,7 +116,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1201h"></script>
+<script src="data.js?v=1201i"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1133,6 +1133,7 @@ document.querySelectorAll('.secs button').forEach(bt => bt.onclick = (e) => { e.
   $('start').style.display = 'none'; startLeg(k, true); beginDrive(); });
 $('skipb').onclick = (e) => { e.stopPropagation(); if (S.mode === 'intro') beginDrive(); };
 function startLeg(k, fresh) {
+  POL.v = 0;
   for (const o of ALLEY) o.hit = 0;
   CW.on = false; CW.done = false; CW.t = 0; CW.cross = false; if (CW.place) CW.place(); S.brakeBtn = false; S.autoBrake = false;
   S.leg = 0; S.s = Math.max(LEGS[0][0], ZST[k][0] + (k ? 5 : 0)); S.zk = k; S.v = fresh ? 0 : Math.max(S.v, 8); const hw = HW(at(S.s).i); S.lat = S.latT = -hw / 2;
@@ -1211,7 +1212,10 @@ function sedanStep(dt, zone, hw) {
 //   100点から始まり、ぶつける・こする・つかまる・赤信号で引かれ、うまい運転（寄せに負けない・カーブの内側）で少し戻る（100点まで）。
 //   12/1 矢貫「御代川さんの理想は、接触や信号無視や事故など何事もなく逃げきること」＝何も起きなければ 100点
 const HYO = {v: 100};
-function hyo(n, why) { HYO.v = clamp(HYO.v + n, 0, 100); if (why) { say(`${why}　会長の評価 ${n > 0 ? '＋' : '－'}${Math.abs(n)}`); msgT = 1.8; } }
+function hyo(n, why) { HYO.v = clamp(HYO.v + n, 0, 100); let extra = '';
+  if (n < 0 && why && S.mode === 'drive') { const w = polWatch(); POL.v += -n * 2.6 * (w ? 2 : 1); if (w) extra = w === 'pc' ? '　パトカーに見られた！' : '　交番のおまわりさんが見ている！'; }
+  if (why) { say(`${why}　会長の評価 ${n > 0 ? '＋' : '－'}${Math.abs(n)}${extra}`); msgT = 1.8; }
+  if (POL.v >= 100 && S.mode === 'drive') { POL.v = 0; gameOver('危険な運転が続いて通報され、警察に運転を止められた'); } }
 // 車どうしの接触では止めない（12/1 矢貫）：大きく減速・ゆれ・音、会長の評価が下がる。続けて何度も数えないよう 1.6 秒あける
 function bump(why, n, kind) { if ((S.bumpT || 0) > 0 || S.mode !== 'drive') return false; S.bumpT = 1.6; S.v *= .3; S.shake = .6; S.flash = .35; SFX.play('hit'); BUZZ(2); ST[kind]++; hyo(-n, why); return true; }
 function gameOver(why) {
@@ -1408,17 +1412,31 @@ const BSTOP = [];
     b.cyl(x, p.y + 2.2, z, .32, .06, 12, 0x2a5a85); b.box(x, p.y + 1.55, z, .1, .6, .4, ry, 0xf6f1e6);
     const L = {x, y: p.y + 3.2, z, t: st.n + '（バス停）', far: 70}; L.el = document.createElement('div'); L.el.className = 'chip' + (L.cls ? ' ' + L.cls : ''); L.el.textContent = L.t; L.el.style.display = 'none'; labelBox.appendChild(L.el); LABELS.push(L); }
   scene.add(b.mesh()); }
-const BUSDIA = {t: 0, same: rnd(40, 120), onc: rnd(40, 120)};
-function spawnCar(dir, s, v, bus) { if (bus && !TBUS) TBUS = [makeBus(), makeBus(), makeBus()];
-  const m = (bus ? TBUS : TPOOL).find(q => !TRAF.some(c => c.m === q)); if (!m || !isWide(s)) return null;
+const BUSDIA = {t: 0, same: rnd(40, 120), onc: rnd(40, 120), pol: rnd(50, 200)};
+// 危険運転の通報（12/1 矢貫「パトカーの巡回・交番近くの警察の目に触れる・危険運転が続くと通報され、警察に運転を止められる」）：
+//   評価が下がるできごとのたびに「通報」がたまる（パトカーの近く 90m・交番の近く 80m では2倍）。少しずつ減り、100 になると警察に止められる
+const POL = {v: 0, seenMsg: 0};
+function polWatch() { const pc = TRAF.some(c => c.pol && Math.abs(c.s - S.s) < 90), kb = Math.abs(S.s - CW.s) < 80; return pc ? 'pc' : kb ? 'kb' : ''; }
+// パトカー（12/1 矢貫「ランダムでパトカーも巡回」）：白い車体に黒の下まわり、屋根に赤い回転灯（点滅）
+function makePatrol() { const g = makeTrafficCar(0xf4f4f0);
+  const blk = new THREE.Mesh(new THREE.BoxGeometry(1.74, .32, 4.26), new THREE.MeshLambertMaterial({color: 0x141414, flatShading: true})); blk.position.set(0, .5, 0); g.add(blk);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(1.1, .16, .3), new THREE.MeshBasicMaterial({color: 0xff2a1e})); bar.position.set(0, 1.55, -.2); g.add(bar); g.userData.bar = bar; return g; }
+const PPOOL = [makePatrol()];
+function spawnCar(dir, s, v, bus, pol) { if (bus && !TBUS) TBUS = [makeBus(), makeBus(), makeBus()];
+  const m = (pol ? PPOOL : bus ? TBUS : TPOOL).find(q => !TRAF.some(c => c.m === q)); if (!m || !isWide(s)) return null;
   if (TRAF.some(c => c.dir === dir && Math.abs(c.s - s) < 40)) return null;
-  const c = {s, dir, v, m, bus: !!bus, half: bus ? 5.25 : 2.3}; TRAF.push(c); m.visible = true; return c; }
+  const c = {s, dir, v, m, bus: !!bus, pol: !!pol, half: bus ? 5.25 : 2.3}; TRAF.push(c); m.visible = true; return c; }
 function oncomingNear(s0, s1) { return TRAF.some(c => c.dir < 0 && c.s > s0 && c.s < s1); }
 function trafficStep(dt) {
   tSame -= dt; tOnc -= dt;
   // 京急バス（11/30 矢貫 2=A「実際の本数に」）：三崎港〜城ケ島は「三9」「東19」で昼間 片道1時間に2〜4本（京急バスの時刻表）。
   //   約10分のプレイで行き・帰りそれぞれ1〜2台に出会うよう、片道ごとに 210〜330 秒おき（はじめは 40〜120 秒後）にだけ出す
   BUSDIA.t += dt; const busDue = (k) => BUSDIA.t >= BUSDIA[k] && !TRAF.some(c => c.bus);
+  // パトカーの巡回：遊ぶたびにちがう時刻に、対向車か前を行く車として 1〜2 回
+  if (BUSDIA.t >= BUSDIA.pol && !TRAF.some(c => c.pol)) { const onc = Math.random() < .6, c = onc ? spawnCar(-1, S.s + rnd(300, 400), 11, false, true) : spawnCar(1, S.s + rnd(200, 280), clamp((S.vn || 14) * .7, 8, 12), false, true);
+    if (c) { BUSDIA.pol = BUSDIA.t + rnd(180, 320); POL.seenMsg = 0; } }
+  for (const c of TRAF) if (c.pol) { c.m.userData.bar.visible = (performance.now() / 250 | 0) % 2 === 0;
+    if (!POL.seenMsg && Math.abs(c.s - S.s) < 140 && S.mode === 'drive') { POL.seenMsg = 1; say('パトカーが巡回している。安全運転で'); msgT = 2; } }
   if (tSame <= 0) { tSame = rnd(20, 34); const bus = busDue('same'), c = spawnCar(1, S.s + rnd(220, 320), bus ? 9 : clamp((S.vn || 14) * .62, 8, 12), bus); if (bus && c) BUSDIA.same = BUSDIA.t + rnd(210, 330); }
   if (tOnc <= 0) { tOnc = rnd(6, 13); const bus = busDue('onc'), c = spawnCar(-1, S.s + rnd(330, 420), bus ? 11 : 12, bus); if (bus && c) BUSDIA.onc = BUSDIA.t + rnd(210, 330); }
   S.capV = 99;
@@ -1446,6 +1464,7 @@ function trafficStep(dt) {
     // こちらとの接触（車の長さ・幅で重なったら）
     const ds = c.s - S.s, dl = Math.abs(c.lat - S.lat);
     if (S.mode === 'drive' && Math.abs(ds) < 2.45 + c.half && dl < (c.bus ? 2.2 : 1.85)) {
+      if (c.pol) { ST.traffic++; return gameOver('パトカーに接触して、警察に運転を止められた'); }
       bump(c.bus ? '京急バスに接触した' : '一般の車に接触した', 12, 'traffic');
       const L = 2.45 + c.half + .25; if (c.dir > 0) { if (ds > 0) S.s = c.s - L; else c.s = S.s - L; } else { c.cur = 0; c.s = ds > 0 ? S.s + L : S.s - L; } }   // 重ならないよう離す（対向車はその場で止まる）
     // 同じ車線の前を、ゆっくりの車が走っていると、こちらも自動でゆるめる（引っかかる）
@@ -1786,7 +1805,7 @@ function introCam() {
   }
 }
 function step(dt) {
-  S.t += dt; S.bumpT = Math.max(0, (S.bumpT || 0) - dt); S.shake = Math.max(0, S.shake - dt); S.flash = Math.max(0, S.flash - dt * 1.5); msgT -= dt;
+  S.t += dt; S.bumpT = Math.max(0, (S.bumpT || 0) - dt); if (S.mode === 'drive') POL.v = Math.max(0, POL.v - dt * 2.5); S.shake = Math.max(0, S.shake - dt); S.flash = Math.max(0, S.flash - dt * 1.5); msgT -= dt;
   if (caps.length) { capT -= dt; if (capT <= 0) { caps.shift(); showCap(); } }
   let p = at(S.s); const hw = HW(p.i), zone = ZONE[p.i];
   if (S.mode === 'ready' && S.auto) go();
@@ -1951,7 +1970,7 @@ function hud(p) {
   // 進み具合：7つの区間の帯（抜けた所は朱、いまの所はその割合）
   for (let k = 0; k < ZST.length; k++) { const a = Math.max(ZST[k][0], LEGS[0][0]), b = Math.min(k + 1 < ZST.length ? ZST[k + 1][0] : END, END), f = b <= a ? 1 : clamp((S.s - a) / (b - a), 0, 1); put(PROG[k], 'width', (f * 100).toFixed(0) + '%'); }
   const above = p.y - Math.max(0, p.g);
-  put(infoEl, 'html', `${Math.floor(S.time / 60)}:${String(Math.floor(S.time % 60)).padStart(2, '0')}　区間 ${S.zk + 1}/${ZST.length}　${Math.round(S.v * 3.6)}km/h${S.brakeOn && S.mode === 'drive' ? '　<b style="color:#ff6a4a">ブレーキ</b>' : ''}　<b>会長の評価 ${HYO.v}</b><br>` + (DECK(p.i) ? `大橋の上　下の海まで ${Math.round(p.y)}m` : above > 4 && HIGH(p.i) ? `高架　下の地面まで ${Math.round(above)}m` : `高さ　海面から ${Math.round(p.y)}m`));
+  put(infoEl, 'html', `${Math.floor(S.time / 60)}:${String(Math.floor(S.time % 60)).padStart(2, '0')}　区間 ${S.zk + 1}/${ZST.length}　${Math.round(S.v * 3.6)}km/h${S.brakeOn && S.mode === 'drive' ? '　<b style="color:#ff6a4a">ブレーキ</b>' : ''}　<b>会長の評価 ${HYO.v}</b>${POL.v > 10 ? `　<b style="color:#ff6a4a">通報 ${Math.round(POL.v)}%</b>` : ''}<br>` + (DECK(p.i) ? `大橋の上　下の海まで ${Math.round(p.y)}m` : above > 4 && HIGH(p.i) ? `高架　下の地面まで ${Math.round(above)}m` : `高さ　海面から ${Math.round(p.y)}m`));
   const side = ['along', 'tell'].includes(sed.st), sc = $('sedan');
   put($('mir'), 'display', (S.mode === 'drive' || (S.mode === 'end' && S.t < 5)) && S.view !== 'sky' ? '' : 'none'); mirror();
   put(sc, 'text', sed.st === 'wait' ? '黒いセダン　とまっている' : side ? '黒いセダンが横に並んだ！' : `うしろの黒いセダン　${Math.round(sed.gap)}m`);
