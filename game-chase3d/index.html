@@ -116,7 +116,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1201i"></script>
+<script src="data.js?v=1201j"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -131,7 +131,7 @@ const WEATHERS = {
   hare: {name: '晴れ', bg: 0x6f9cbc, bands: [0x8fb3cb, 0xb5ccd8, 0xdfe3dc], fog: 0xb5ccd8, near: 600, far: 3800, sea: 0x2c6a8c, sun: 0xefe8da, hemi: [0xffffff, 0x4a5560, .85], dir: [0xffffff, .8]},
   kumori: {name: 'くもり', bg: 0x5f6a76, bands: [0x737d88, 0x8e969d, 0xa7abab], fog: 0x8e969d, near: 260, far: 2300, sea: 0x30495a, sun: null, hemi: [0xe8e8e8, 0x404850, .95], dir: [0xdddddd, .35]},
 };
-const WKEY = WEATHERS[Q.get('tenki')] ? Q.get('tenki') : ['yu', 'yu', 'hare', 'kumori'][Math.floor(Math.random() * 4)];
+const WKEY = WEATHERS[Q.get('tenki')] ? Q.get('tenki') : 'yu';   // 12/1 矢貫「いつも夕方の空に」（晴れ・くもりは ?tenki= で確かめる時だけ）
 const WEA = WEATHERS[WKEY];
 const RARE = Q.has('fushigi') || Math.random() < .2;   // まれな不思議（5回に1回ほど）
 
@@ -1083,7 +1083,7 @@ const HELP = [
   ['③ つかまるのは4つ', '①横に並ばれた時に、右へ寄りすぎてこちらから黒いセダンに当ててしまった時。<br>②壁へ逃げたり遅れたりして、前へ出られ、ふさがれた時。<br>③一般の車に当たった時。<br>④前のゆっくりの車に引っかかり、右の車線が空いているのに8秒追い越さなかった時。<br>つかまったら、その区間からやり直せる。カーブの内側を走ると速く、セダンを引きはなせる。',
    `<rect width="240" height="130" fill="#0f2236"/><rect x="40" y="52" width="160" height="22" fill="#141210"/><rect x="40" y="52" width="104" height="22" fill="#ED6D46"/>
     <text x="40" y="44" font-size="12" fill="#efe8da" font-weight="bold">当てない・ふさがれない</text><text x="40" y="98" font-size="11" fill="#efe8da">右へ寄りすぎ ✕</text><text x="200" y="98" text-anchor="end" font-size="11" fill="#f2c94a">壁へ逃げすぎ ✕</text>`],
-  ['④ 一般の車と対向車', '・県道・大橋・城ヶ島の2車線の道には、一般の車が走っている。前のゆっくりの車は、対向車がいない時に右の車線から追い抜く<br>・右の車線にいる時に対向車が来たら、左へもどる<br>・黒いセダンに横付けされても、対向車が来るまで車線を守れば、セダンは下がる<br>・一般の車に当たると、大きく遅れて会長の評価が下がる<br>・商店街と下町の路地は狭く、うしろにぴったりつかれる<br>・本港はトラックの間をぬける<br>・上のバックミラーに、うしろの黒いセダンが映る<br>・視点「運転席」はハンドルを握る目から。「空から」で、いまどこを走っているかが分かる<br>・天気は遊ぶたびに変わる。まれに、海で不思議なことも',
+  ['④ 一般の車と対向車', '・県道・大橋・城ヶ島の2車線の道には、一般の車が走っている。前のゆっくりの車は、対向車がいない時に右の車線から追い抜く<br>・右の車線にいる時に対向車が来たら、左へもどる<br>・黒いセダンに横付けされても、対向車が来るまで車線を守れば、セダンは下がる<br>・一般の車に当たると、大きく遅れて会長の評価が下がる<br>・商店街と下町の路地は狭く、うしろにぴったりつかれる<br>・本港はトラックの間をぬける<br>・上のバックミラーに、うしろの黒いセダンが映る<br>・視点「運転席」はハンドルを握る目から。「空から」で、いまどこを走っているかが分かる<br>・いつも夕方。まれに、海で不思議なことも',
    `<rect width="240" height="130" fill="#0f2236"/><rect x="20" y="20" width="60" height="90" fill="#a39c90"/><rect x="160" y="20" width="60" height="90" fill="#a39c90"/><rect x="80" y="20" width="80" height="90" fill="#4a4540"/>
     <rect x="96" y="40" width="22" height="34" fill="#efe8da"/><rect x="96" y="40" width="22" height="8" fill="#16304a"/><rect x="122" y="76" width="22" height="30" rx="4" fill="#141210"/><circle cx="214" cy="112" r="8" fill="#fff3c4"/><circle cx="214" cy="112" r="13" fill="#f2c94a" opacity=".3"/>`],
 ];
