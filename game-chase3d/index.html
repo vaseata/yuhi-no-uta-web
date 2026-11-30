@@ -107,7 +107,7 @@
 <button id="view"></button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130zs"></script>
+<script src="data.js?v=1130zu"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -350,6 +350,15 @@ function buildAlley() {
   const side = [];   // ほかの道の口（家を置かない）
   for (const [w, line] of C.roads) for (const q of line) side.push(q);
   const nearSide = (x, z) => side.some(q => Math.abs(q[0] - x) < 5 && Math.abs(q[1] - z) < 5 && Math.hypot(q[0] - x, q[1] - z) < 4.2 && !roadIn(q[0], q[1], .5));
+  // 三崎港のロータリーの中の島（交番とバス乗り場。11/30 矢貫「ロータリーになっている」）には家を置かず、植え込みと乗り場の屋根を置く
+  const LL = (la, lo) => [(lo - C.origin[1]) * 111320 * Math.cos(C.origin[0] * Math.PI / 180), -(la - C.origin[0]) * 110540];
+  const ISL = LL(35.14127, 139.61797), inIsland = (x, z) => Math.hypot(x - ISL[0], z - ISL[1]) < 21;
+  for (const [la, lo, k] of [[35.14118, 139.61800, 'g'], [35.14105, 139.61798, 'g'], [35.14135, 139.61790, 'g'], [35.14128, 139.61806, 'y']]) {
+    const [x, z] = LL(la, lo), y = groundAt(x, z);
+    if (roadIn(x, z, 1.2)) continue;
+    if (k === 'g') { b.cyl(x, y - .2, z, 2.2, .7, 10, COL.hai, 2.2); b.cyl(x, y + .4, z, 1.9, .9, 9, 0x4f6b3a, 1.4); }   // 丸い植え込み
+    else { for (const d of [-2.5, 2.5]) b.box(x, y, z + d, .12, 2.6, .12, 0, COL.hai); b.box(x, y + 2.6, z, 2.2, .14, 6.4, 0, 0x6b655d); b.box(x - .9, y + .2, z, .4, .45, 5, 0, COL.ai); }   // バス乗り場の屋根とベンチ
+  }
   const WALL = [COL.kinari, 0xdcd3c3, 0xe6dccb, COL.hai, 0xcfc4b0], ROOF = [0x3a3630, 0x4a4f57, COL.ai, 0x5a5048];
   let r = 7;
   const rand = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
@@ -366,7 +375,7 @@ function buildAlley() {
       const ux = p.fx * w / 2, uz = p.fz * w / 2, nx = -p.fz * sd, nz = p.fx * sd;   // 道に沿う向き・道から外へ向かう向き
       const fr = [[p.x + nx * off - ux, p.z + nz * off - uz], [p.x + nx * off + ux, p.z + nz * off + uz]];
       const corners = [...fr, [fr[0][0] + nx * d, fr[0][1] + nz * d], [fr[1][0] + nx * d, fr[1][1] + nz * d], [cx, cz]];
-      if (corners.some(([x, z]) => roadIn(x, z, .15)) || nearSide(p.x + nx * off, p.z + nz * off)) { s += 2; continue; }
+      if (corners.some(([x, z]) => roadIn(x, z, .15) || inIsland(x, z)) || nearSide(p.x + nx * off, p.z + nz * off)) { s += 2; continue; }
       const gy = Math.min(...corners.map(([x, z]) => groundAt(x, z))), y0 = Math.min(gy, p.y) - 1, wc = WALL[Math.floor(rand() * WALL.length)];
       b.box(cx, y0, cz, d, p.y - y0 + h, w - .25, ry, wc);
       b.box(cx - nx * .15, p.y + h, cz - nz * .15, d + .5, .35, w + .1, ry, ROOF[Math.floor(rand() * ROOF.length)]);   // 屋根（道の上に少し張りだす軒）
@@ -1169,15 +1178,20 @@ const SIG = [];
     head(at(s - 5), hw + .9, -1);   // 手前の左（こちらを向く）
     head(at(s + 9), -(hw + .9), -1);   // 向こうの右（こちらを向く）
     // 横断の停止線
-    { const q = at(s - 6), l = -hw / 2, x = q.x - q.fz * l, z = q.z + q.fx * l; b.box(x, q.y + .135, z, hw, .02, .35, Math.atan2(-q.fx, -q.fz), COL.kinari); }
+    if (0) { const q = at(s - 6), l = -hw / 2, x = q.x - q.fz * l, z = q.z + q.fx * l; b.box(x, q.y + .135, z, hw, .02, .35, Math.atan2(-q.fx, -q.fz), COL.kinari); }
     scene.add(b.mesh());
     const cars = [0, 1, 2, 3].map(k => { const c = makeTrafficCar(TCOL[(k * 3 + SIG.length) % TCOL.length]); return {m: c, on: false, d: 0, dir: 1, v: 0}; });
-    const perp = Math.abs(cx * p.fx + cz * p.fz) < .55;   // 交わる道がほぼ直角（57度より大きい）の時だけ、横から車を出す（斜めだと道に沿って走ってしまう）
-    SIG.push({s, x: p.x, z: p.z, y: p.y, cx, cz, hw, lamps, cars, perp, ph: Math.random() * 17, spawnT: 0, name: (m[4] || '').split('|')[0]});
+    const perp = Math.abs(cx * p.fx + cz * p.fz) < .55;
+    // こちらの停止線：横の車の通り道（中心から ±12m）が、道の上でいちばん手前に来る所より、さらに 3.4m 手前
+    let near0 = -2; for (let d = -12; d <= 12; d += 1) for (const dir of [-1, 1]) { const sx = cx * d * dir + (-cz) * dir * 1.7, sz = cz * d * dir + cx * dir * 1.7;
+      const al = sx * p.fx + sz * p.fz, ac = -sx * p.fz + sz * p.fx; if (Math.abs(ac) < hw + 1.2) near0 = Math.min(near0, al); }
+    const stopD = Math.min(-6, near0 - 3.4);   // 交わる道がほぼ直角（57度より大きい）の時だけ、横から車を出す（斜めだと道に沿って走ってしまう）
+    { const q = at(s + stopD - .5), l = -hw / 2, x = q.x - q.fz * l, z = q.z + q.fx * l; const sb = new B(); sb.box(x, q.y + .135, z, hw, .02, .35, Math.atan2(-q.fx, -q.fz), COL.kinari); scene.add(sb.mesh()); }   // 停止線
+    SIG.push({s, x: p.x, z: p.z, y: p.y, cx, cz, hw, lamps, cars, perp, stopD, ph: Math.random() * 17, spawnT: 0, name: (m[4] || '').split('|')[0]});
   } }
 const sigCol = (g) => { const t = g.ph % 17; return t < 7 ? 'g' : t < 9 ? 'y' : 'r'; };   // こちらの向きの色
 function sigStep(dt) {
-  let showB = false;
+  let showB = false; S.sigBrake = false;
   for (const g of SIG) {
     const near = S.mode === 'drive' && S.s > g.s - 220 && S.s < g.s + 30;
     // 近づいた時、ちょうど赤になる前後にならないよう、160m 手前で一度だけ「青の終わりごろ〜赤」から始める（遊ぶたびに変わる）
@@ -1186,14 +1200,14 @@ function sigStep(dt) {
     for (const L of g.lamps) L.forEach((mm, k) => { const on = (k === 0 && col === 'g') || (k === 1 && col === 'y') || (k === 2 && col === 'r');
       mm.material.color.setHex(on ? mm.userData.c : 0x2a2724); });
     // 横から来る車：赤になって 0.8 秒後から、左右かわりばんこに 1.8〜2.8 秒おき。こちらが青になる 1.5 秒前に出すのをやめる
-    const tt = g.ph % 17, crossGo = tt > 9.8 && tt < 15.5;
+    const tt = g.ph % 17, crossGo = tt > 9.8 && tt < 13.8;   // 横の道の青は 9.5〜14.5 秒。こちらが青になる前に 2.5 秒の全赤（交差点を空ける）
     g.spawnT -= dt;
     if (near && g.perp && crossGo && g.spawnT <= 0) { const c = g.cars.find(q => !q.on); if (c) { c.on = true; c.dir = (g.k = (g.k || 0) + 1) % 2 ? 1 : -1; c.d = -55; c.v = 9 + Math.random() * 3; c.m.visible = true; } g.spawnT = 1.8 + Math.random() * 1; }
     for (const c of g.cars) { if (!c.on) continue;
       // 交差点の中にこちらの車がいたら、横の車も止まる（よけきれない時は当たる）
       const ahead = c.d < -4 && c.d > -12 && Math.abs(S.s - g.s) < 6;
       // 横の道の信号が赤（こちらが青・黄）になったら、停止線（交差点の中心から 9m 手前）までに止まって待つ
-      const cg = tt > 9.5 && tt < 16, stopV = !cg && c.d < -8.5 ? Math.max(0, (-9 - c.d) * 1.1) : 99;
+      const cg = tt > 9.5 && tt < 14.5, stopV = !cg && c.d < -8.5 ? Math.max(0, (-9 - c.d) * 1.1) : 99;
       const vt = Math.min(ahead ? 0 : 10, stopV); c.v += (vt - c.v) * Math.min(1, dt * (vt < c.v ? 4 : .8)); c.d += c.v * dt;
       if (c.d > 55) { c.on = false; c.m.visible = false; continue; }
       const side = c.dir * 1.7, x = g.x + g.cx * c.d * c.dir + (-g.cz) * side, z = g.z + g.cz * c.d * c.dir + g.cx * side;   // 左側通行
@@ -1203,9 +1217,9 @@ function sigStep(dt) {
         const al = Math.abs(dx * p.fx + dz * p.fz), ac = Math.abs(dx * g.cx + dz * g.cz);
         if (Math.hypot(dx, dz) < 4.2 && al < 2.3 + .5 && ac < 2.2 + .4) return gameOver(`一般の車に接触してしまった（${g.name || '交差する道'}の交差点で、横から来た車）`); }
     }
-    if (near && S.s < g.s - 2 && S.s > g.s - 150 && col !== 'g') showB = true;
+    if (near && S.s < g.s + g.stopD + 3 && S.s > g.s - 150 && col !== 'g') showB = true;
     if (S.mode === 'drive' && col === 'r' && S.s > g.s - 60 && S.s < g.s - 8 && msgT < -1.5) { say('赤信号！ 横から車が来る'); msgT = 1.6; }
-    if (S.auto && col !== 'g' && S.s > g.s - 7 - S.v * S.v / 12 && S.s < g.s - 4.5) S.autoBrake = true;
+    if (S.auto && col !== 'g' && S.s > g.s + g.stopD - 2.5 - S.v * S.v / 12 && S.s < g.s + g.stopD + 1.5) S.sigBrake = true;
   }
   SIG.showB = showB;
 }
@@ -1307,6 +1321,7 @@ const BSTOP = [];
     b.cyl(x, p.y + 2.2, z, .32, .06, 12, 0x2a5a85); b.box(x, p.y + 1.55, z, .1, .6, .4, ry, 0xf6f1e6);
     const L = {x, y: p.y + 3.2, z, t: st.n + '（バス停）', far: 70}; L.el = document.createElement('div'); L.el.className = 'chip' + (L.cls ? ' ' + L.cls : ''); L.el.textContent = L.t; L.el.style.display = 'none'; labelBox.appendChild(L.el); LABELS.push(L); }
   scene.add(b.mesh()); }
+const BUSDIA = {t: 0, same: rnd(40, 120), onc: rnd(40, 120)};
 function spawnCar(dir, s, v, bus) { if (bus && !TBUS) TBUS = [makeBus(), makeBus(), makeBus()];
   const m = (bus ? TBUS : TPOOL).find(q => !TRAF.some(c => c.m === q)); if (!m || !isWide(s)) return null;
   if (TRAF.some(c => c.dir === dir && Math.abs(c.s - s) < 40)) return null;
@@ -1314,8 +1329,11 @@ function spawnCar(dir, s, v, bus) { if (bus && !TBUS) TBUS = [makeBus(), makeBus
 function oncomingNear(s0, s1) { return TRAF.some(c => c.dir < 0 && c.s > s0 && c.s < s1); }
 function trafficStep(dt) {
   tSame -= dt; tOnc -= dt;
-  if (tSame <= 0) { tSame = rnd(20, 34); const bus = Math.random() < .12 && !TRAF.some(c => c.bus); spawnCar(1, S.s + rnd(220, 320), bus ? 9 : clamp((S.vn || 14) * .62, 8, 12), bus); }
-  if (tOnc <= 0) { tOnc = rnd(6, 13); const bus = Math.random() < .12 && !TRAF.some(c => c.bus); spawnCar(-1, S.s + rnd(330, 420), bus ? 11 : 12, bus); }
+  // 京急バス（11/30 矢貫 2=A「実際の本数に」）：三崎港〜城ケ島は「三9」「東19」で昼間 片道1時間に2〜4本（京急バスの時刻表）。
+  //   約10分のプレイで行き・帰りそれぞれ1〜2台に出会うよう、片道ごとに 210〜330 秒おき（はじめは 40〜120 秒後）にだけ出す
+  BUSDIA.t += dt; const busDue = (k) => BUSDIA.t >= BUSDIA[k] && !TRAF.some(c => c.bus);
+  if (tSame <= 0) { tSame = rnd(20, 34); const bus = busDue('same'), c = spawnCar(1, S.s + rnd(220, 320), bus ? 9 : clamp((S.vn || 14) * .62, 8, 12), bus); if (bus && c) BUSDIA.same = BUSDIA.t + rnd(210, 330); }
+  if (tOnc <= 0) { tOnc = rnd(6, 13); const bus = busDue('onc'), c = spawnCar(-1, S.s + rnd(330, 420), bus ? 11 : 12, bus); if (bus && c) BUSDIA.onc = BUSDIA.t + rnd(210, 330); }
   S.capV = 99;
   for (let k = TRAF.length - 1; k >= 0; k--) {
     const c = TRAF[k];
@@ -1657,7 +1675,7 @@ function step(dt) {
         say(o.len ? '止めてあった軽トラにこすった！' : pole ? '電柱にこすった！' : `${o.kind}をはね飛ばした！`); msgT = 1.4; ST.scrape++; SFX.play(pole ? 'hit' : 'scrape'); BUZZ(pole ? 2 : 1); }
     }
     vmax = Math.min(vmax, S.capV ?? 99);   // ゆっくりの車のうしろでは引っかかる
-    S.braking = !!(keys.ArrowDown || keys[' '] || S.brakeBtn || S.autoBrake); if (S.braking) vmax = 0;   // 止まる（ボタン・↓キー）
+    S.braking = !!(keys.ArrowDown || keys[' '] || S.brakeBtn || S.autoBrake || (S.auto && S.sigBrake)); if (S.braking) vmax = 0;   // 止まる（ボタン・↓キー）
     // 11/30 矢貫「操作せず一般車両の後ろにいれば、黒いセダンは何もやってこない」→ 引っかかっていると、セダンが横に並んで迫り、
     //   9秒たっても抜け出せないと「追いつめられた」。右から追い越せば逃げられる
     const stuckNow = (S.capV ?? 99) < (S.vn || 14) * .85;
