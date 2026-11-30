@@ -106,7 +106,7 @@
 <button id="view"></button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130zi"></script>
+<script src="data.js?v=1130zj"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1074,7 +1074,15 @@ function sedanStep(dt, zone, hw) {
   if (sed.st !== 'wait') { sed.rv = toward(sed.rv, rvT, (sed.evade ? 5 : sed.st === 'tell' ? 1.5 : 2.5) * dt); sed.gap += sed.rv * dt; }
   else sed.gap += S.v * dt;
   sed.gap = Math.min(sed.gap, 60); if ((sed.st === 'follow' || sed.st === 'cool') && sed.gap < 5.6 && sed.lat - S.lat < 1.9) { sed.gap = 5.6; sed.rv = Math.max(sed.rv, 0); }   // うしろからはぶつけない
+  const plat = sed.lat;
   sed.lat = toward(sed.lat, latT, (sed.evade ? 2.6 : sed.st === 'tell' ? 1.2 : sed.st === 'block' ? 2.5 : 1.6) * dt);
+  // 11/30 矢貫「セダンや一般車両の当たり判定が甘い。こちらがスレスレで一般車の前に入ると、セダンも同じラインで入って重なる」
+  //   セダンは一般車と重ならない：一般車が横にいる時は車線を移れず（その車線にとどまる）、うしろにいる時は一般車のうしろまで下がる
+  for (const c of TRAF) { const ss = S.s - sed.gap, L = 2.3 + c.half + .4, cl = c.lat ?? (c.dir > 0 ? -2 : 2);
+    if (Math.abs(ss - c.s) >= L || Math.abs(sed.lat - cl) >= 2.05) continue;
+    if (Math.abs(plat - cl) >= 2.05 && Math.abs(ss - c.s) > 1) { sed.lat = plat; continue; }           // 横に車がいる：車線を移らない
+    if (c.dir > 0 && ss < c.s) { sed.gap = S.s - (c.s - L); sed.rv = Math.max(sed.rv, 0); }           // うしろ：一般車のうしろまで下がる
+    else sed.lat = cl + Math.sign(sed.lat - cl || 1) * 2.05; }                                         // 前・対向：横へよける
   // こちらから当ててしまった（横に並んでいる時に右へ寄りすぎた）
   if ((sed.st === 'along' || sed.st === 'tell' || (sed.st === 'cool' && sed.lat - S.lat > 1.5)) && Math.abs(sed.gap) < 5 && sed.lat - S.lat > .6 && sed.lat - S.lat < 1.9 && S.steer > .05) return gameOver('こちらから黒いセダンに接触してしまった');
   if (sed.st !== 'wait') ST.closest = Math.min(ST.closest, Math.max(0, sed.gap));
@@ -1131,13 +1139,16 @@ const AMB = [];
   const lines = C.roads.filter(([w]) => w === 8).map(([, l]) => l.map(q => [q[0], q[1], q[2]]));
   const chains = [];
   const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 3;
+  const smooth = (p, q, r) => { const ax = q[0] - p[0], az = q[1] - p[1], bx = r[0] - q[0], bz = r[1] - q[1]; return (ax * bx + az * bz) / ((Math.hypot(ax, az) * Math.hypot(bx, bz)) || 1) > -.2; };   // つなぎ目で折り返さない（U字につなぐと、車どうしが重なって見える）
+  const join = (a, b) => a.length < 2 || b.length < 2 || smooth(a[a.length - 2], a[a.length - 1], b[1]);
   while (lines.length) {
     let ch = lines.shift(), grew = true;
     while (grew) { grew = false;
-      for (let k = 0; k < lines.length; k++) { const l = lines[k];
-        if (near(ch[ch.length - 1], l[0])) ch = ch.concat(l.slice(1)); else if (near(ch[ch.length - 1], l[l.length - 1])) ch = ch.concat(l.slice().reverse().slice(1));
-        else if (near(ch[0], l[l.length - 1])) ch = l.concat(ch.slice(1)); else if (near(ch[0], l[0])) ch = l.slice().reverse().concat(ch.slice(1)); else continue;
+      for (let k = 0; k < lines.length; k++) { const l = lines[k], lr = l.slice().reverse();
+        if (near(ch[ch.length - 1], l[0]) && join(ch, l)) ch = ch.concat(l.slice(1)); else if (near(ch[ch.length - 1], l[l.length - 1]) && join(ch, lr)) ch = ch.concat(lr.slice(1));
+        else if (near(ch[0], l[l.length - 1]) && join(l, ch)) ch = l.concat(ch.slice(1)); else if (near(ch[0], l[0]) && join(lr, ch)) ch = lr.concat(ch.slice(1)); else continue;
         lines.splice(k, 1); grew = true; break; } }
+    for (let it = 0; it < 3; it++) { const q = [ch[0]]; for (let i = 0; i < ch.length - 1; i++) { const a = ch[i], b = ch[i + 1]; q.push(a.map((v, j) => v * .75 + b[j] * .25), a.map((v, j) => v * .25 + b[j] * .75)); } q.push(ch[ch.length - 1]); ch = q; }   // 角を丸める
     const cs = [0]; for (let i = 1; i < ch.length; i++) cs.push(cs[i - 1] + Math.hypot(ch[i][0] - ch[i - 1][0], ch[i][1] - ch[i - 1][1]));
     if (cs[cs.length - 1] > 120) chains.push({p: ch, cs, L: cs[cs.length - 1]});
   }
@@ -1147,7 +1158,7 @@ const AMB = [];
   for (const [k, ch] of chains.entries()) {
     const nc = Math.max(2, Math.round(ch.L / 90)), nb = Math.max(1, Math.round(ch.L / 1200));
     for (let i = 0; i < nc + nb; i++) { const bus = i < nb, m = bus ? makeBus() : makeTrafficCar(CC[(k * 7 + i) % CC.length]);
-      AMB.push({m, ch, d: rand() * ch.L, dir: rand() < .5 ? 1 : -1, v: 0, vmax: bus ? 8.5 : 9 + rand() * 4, bus, half: bus ? 5.4 : 2.3}); }
+      AMB.push({m, ch, d: (i + rand() * .6) / (nc + nb) * ch.L, dir: i % 2 ? 1 : -1, v: 0, vmax: bus ? 8.5 : 9 + rand() * 4, bus, half: bus ? 5.4 : 2.3}); }
   }
   // 三崎港のバス停に止まっている京急バス
   const st = C.marks.find(m => m[4] === '三崎港バス停');
@@ -1168,10 +1179,13 @@ function ambStep(dt) {
       const mx = c.m.position.x, mz = c.m.position.z;
       for (const o of [car, sedan]) { const dx = o.position.x - mx, dz = o.position.z - mz, ahead = dx * hx + dz * hz, side = Math.abs(-dx * hz + dz * hx);
         if (ahead > -2 && ahead < c.half + 9 && side < 5.5) { block = true; break; } }       // こちらとセダンには道をゆずる（横切る時も）
-      if (!block) for (const o of AMB) { if (o === c || o.park || !o.m.visible || o.dir !== c.dir) continue; const dx = o.m.position.x - mx, dz = o.m.position.z - mz, ahead = dx * hx + dz * hz, side = Math.abs(-dx * hz + dz * hx);
-        if (ahead > 0 && ahead < c.half + o.half + 3 && side < 2) { block = true; break; } }
-      c.v += clamp((block ? 0 : c.vmax) - c.v, -8 * dt, 2 * dt); c.d += c.v * c.dir * dt;
-      if (c.d > c.ch.L) c.d = 0; if (c.d < 0) c.d = c.ch.L;
+      let vT = block ? 0 : c.vmax;
+      for (const o of AMB) { if (o === c || o.park || o.out || o.ch !== c.ch || o.dir !== c.dir) continue; const ahead = (o.d - c.d) * c.dir, need = c.half + o.half + 2.5;   // 車間は道に沿って測る（曲がり角でも重ならない）
+        if (ahead > .05 && ahead < need + 30) vT = Math.min(vT, Math.max(0, o.v + (ahead - need) * .8));   // 前の車に合わせて、車間をあけて減速
+        else if (ahead <= .05 && ahead > -(c.half + o.half) && AMB.indexOf(c) > AMB.indexOf(o)) vT = 0; }   // 重なっていたら、片方が待つ
+      c.v += clamp(vT - c.v, -9 * dt, 2 * dt); c.d += c.v * c.dir * dt;
+      if (c.d > c.ch.L || c.d < 0 || c.out) { const nd = c.dir > 0 ? 0 : c.ch.L;   // 道の端まで来たら反対の端から出なおす（そこに車がいる間は、隠して待つ）
+        if (!AMB.some(o => o !== c && !o.out && o.ch === c.ch && o.dir === c.dir && Math.abs(o.d - nd) < 16)) { c.d = nd; c.out = false; } else { c.out = true; c.m.visible = false; continue; } }
     }
     const q = ambAt(c, c.d), hx = q.fx * c.dir, hz = q.fz * c.dir, lat = c.park ? 4.6 : c.bus ? 2.0 : 1.9;   // 左側通行（止まっているバスはバス停の脇）
     const x = q.x + hz * lat, z = q.z - hx * lat, far = Math.hypot(x - cx, z - cz) > 700;
@@ -1212,7 +1226,9 @@ function trafficStep(dt) {
     // 同じ向きの車：前の車にはつかえる。こちらの車線（左）を走る
     if (c.dir < 0) {   // 対向車は、自分の車線に黒いセダン（やこちら）がいると、ブレーキをかける
       const ss = S.s - sed.gap, blockS = (sed.lat > S.lat + 1 && c.s - ss > 0 && c.s - ss < 45) || (S.lat > 0 && c.s - S.s > 0 && c.s - S.s < 25);
-      c.cur = toward(c.cur ?? c.v, blockS ? 0 : c.v, (blockS ? 9 : 3) * dt);
+      let tgo = blockS ? 0 : c.v;   // 前（こちらへ向かう向きで先）の対向車に追突しない
+      for (const o of TRAF) if (o !== c && o.dir < 0) { const g = c.s - o.s - c.half - o.half; if (g > -1 && g < 40) tgo = Math.min(tgo, Math.max(0, (o.cur ?? o.v) + (g - 3) * .6)); }
+      c.cur = toward(c.cur ?? c.v, tgo, (tgo < (c.cur ?? c.v) ? 9 : 3) * dt);
     } else {   // 同じ向きの車：前（こちら・セダン・ほかの車）が近いと、速さを合わせて車間をあける（追突しない）
       let tgt = c.v; const mine = c.lat ?? -1;
       const ahead = [[S.s, S.v, S.lat, 2.45], [S.s - sed.gap, S.v + (sed.rv || 0), sed.lat, 2.45], ...TRAF.filter(o => o !== c && o.dir > 0).map(o => [o.s, o.cur ?? o.v, o.lat ?? -1, o.half])];
@@ -1264,6 +1280,9 @@ function autopilot(hw) {   // 確認用（?auto）：カーブは内側、トラ
   const ob = ALLEY.find(o => o.s - S.s > -1 - (o.len || 0) && o.s - S.s < (mid ? 10 : 16) && !o.hit); if (ob) t = clamp(ob.lat > 0 ? ob.lat - 1.45 - ob.r : ob.lat + 1.45 + ob.r, -hw + 1.1, hw - 1.1);   // 細い道：はみ出した物をよける
   S.latT = t;
   S.autoBrake = !!(CW.cross && S.s > CW.s - 7 - S.v * S.v / 12 && S.s < CW.s - 4.2);
+  // 右の車線から戻る時：左の車線のすぐ前に遅い車がいれば、まだ戻らずに減速して、うしろに入れる車間ができてから戻る
+  if (S.lat > .3 && t < 0) { const blk = TRAF.find(c => c.dir > 0 && c.s - S.s > -6 && c.s - S.s < (c.half || 2.3) + 4 + Math.max(0, S.v - (c.cur ?? c.v)) * 1.4);
+    if (blk) { t = Math.max(S.lat, .3); S.latT = t; S.autoBrake = true; } }
   const sl = TRAF.find(c => c.dir > 0 && c.s - S.s > 0 && c.s - S.s < 30 + (c.half || 2.3) + S.v && S.v - (c.cur ?? c.v) > 3 && Math.abs(t - (c.lat ?? -1)) < 2);   // 前のゆっくりの車（バス）の車線へ入る時は、先に速さを落とす
   if (sl) S.autoBrake = true;   // 横断歩道：人が渡っていたら止まって待つ
 }
