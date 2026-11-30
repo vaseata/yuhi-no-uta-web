@@ -106,7 +106,7 @@
 <button id="view"></button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130zn"></script>
+<script src="data.js?v=1130zq"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -427,6 +427,15 @@ function buildAlley() {
       b.box(fx - nx * .05, p.y + 3.8, fz - nz * .05, .1, .08, .08, ry, 0x6b655d);
       b.box(fx - nx * .45, p.y + .1, fz - nz * .45, .5, .9, .06, ry + .3, COL.kin);                 // 足もとの置き看板
     } }
+  // 11/30 矢貫「冒頭の商店街の道で、車や障害物に当たり判定がない」：冒頭の商店街は、あとの路地（下町）と同じ道を逆向きに走る。
+  //   路地に置いた電柱・植木鉢・自転車・軽トラは商店街でも見えるので、商店街の道の上の位置（s と左右）にも当たりを足す
+  { const zi = C.zones.findIndex(z => z[1] === 'shotengai'), i0 = C.zones[zi][0], i1 = C.zones[zi + 1][0];
+    for (const o of ALLEY.slice()) { const p = at(o.s), x = p.x - p.fz * o.lat, z = p.z + p.fx * o.lat;
+      let bi = -1, bd = 1e9; for (let i = i0; i < i1 - 1; i++) { const d = (R[i][0] - x) ** 2 + (R[i][1] - z) ** 2; if (d < bd) { bd = d; bi = i; } }
+      if (bi < 0) continue; const dx = R[bi + 1][0] - R[bi][0], dz = R[bi + 1][1] - R[bi][1], L = Math.hypot(dx, dz) || 1, fx = dx / L, fz = dz / L;
+      const along = (x - R[bi][0]) * fx + (z - R[bi][1]) * fz, lat = -(x - R[bi][0]) * fz + (z - R[bi][1]) * fx;   // 右が＋
+      if (Math.abs(lat) > HW(bi) + .4 || along < -1 || along > L + 1) continue;
+      ALLEY.push({...o, s: RS[bi] + along, lat, hit: 0, mirror: 1}); } }
   ALLEY.sort((a, c) => a.s - c.s);
   return b.mesh();
 }
@@ -456,9 +465,9 @@ function buildMarks() {
     } else if (kind === 'urari') {
       b.box(x, y, z, 40, 9, 18, 0.25, COL.kinari, COL.hai); b.box(x, y + 6, z, 40.4, 1.6, 18.4, 0.25, COL.ai);
       LABELS.push({x, y: y + 14, z, t: label, far: 1500});
-    } else if (kind === 'moor') {   // 北条湾に停泊する漁船（11/30 矢貫「b17あたりの湾には漁船がたくさん」）。舳先を岸に向けて並ぶ（まとめて1つの形）
+    } else if (kind === 'moor') {   // 北条湾に停泊する漁船（11/30 矢貫「せいぜい7、8艘。海岸線に横付け」）。岸と平行に、岸から3〜4mに置く（まとめて1つの形）
       const a = (hd || 0) * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a), ry = Math.atan2(ux, uz), k = Math.abs(Math.round(x * 7 + z * 3)), L = 8 + (k % 4);
-      const cx = x - ux * Math.max(0, L / 2 - 4), cz = z - uz * Math.max(0, L / 2 - 4), P = (f, sd) => [cx + ux * f - uz * sd, cz + uz * f + ux * sd];
+      const cx = x, cz = z, P = (f, sd) => [cx + ux * f - uz * sd, cz + uz * f + ux * sd];
       const hull = [COL.kinari, 0xf6f1e6, 0xdfe3e6, COL.kinari][k % 4], cab = [COL.kinari, 0xf6f1e6, COL.ai][k % 3];
       let q = P(0, 0); b.box(q[0], -.7, q[1], 2.8, 1.65, L, ry, hull, COL.hai);
       q = P(-L * .12, 0); b.box(q[0], .9, q[1], 2.0, 1.7, L * .28, ry, cab, COL.hai);
@@ -666,6 +675,23 @@ const PEDS = []; let PERSON = null;
   const catM = cat.mesh(), tail = new B(); tail.box(0, 0, .12, .04, .04, .26, 0, G1); tail.box(0, 0, .2, .045, .045, .04, 0, G2); const tailM = tail.mesh();
   tailM.position.set(0, .26, .22); catM.add(tailM); catM.scale.setScalar(1.3); scene.add(catM);
   let sk = s0; { const mk = C.marks.find(m => m[4] === 'くろば亭'); if (mk) { let best = 1e9; for (let s = s0; s < s1; s += 1) { const q = at(s), d = Math.hypot(q.x - mk[1], q.z - mk[2]); if (d < best) { best = d; sk = s; } } } }
+  // 店先の人だかり（11/30 矢貫「くろば亭の前は人だかり」「ミサキプレッソにも4、5人。店先のテラスにもお客」）：
+//   道の端に立って店を見ている（車が近づくと壁ぎわへ寄る）。ミサキプレッソは店先に小さなテーブル2つと、すわったお客
+  const shopAt = (name) => { const mk = C.marks.find(m => m[4] === name); if (!mk) return null; let best = 1e9, sb = s0;
+    for (let s = s0; s < s1; s += 1) { const q = at(s), d = Math.hypot(q.x - mk[1], q.z - mk[2]); if (d < best) { best = d; sb = s; } }
+    const q = at(sb), lat = -(mk[1] - q.x) * q.fz + (mk[2] - q.z) * q.fx; return {s: sb, sd: lat >= 0 ? 1 : -1}; };
+  const crowd = (name, n, spread, k0) => { const a = shopAt(name); if (!a) return null;
+    for (let k = 0; k < n; k++) { const m = person(k0 + k); scene.add(m);
+      PEDS.push({m, s: a.s + (k / Math.max(1, n - 1) - .5) * spread + (rand() - .5) * .8, sd: a.sd, dir: 1, v: 0, lat: 0, ph: rand() * 6, stay: true, off: .45 + rand() * .7, look: (rand() - .5) * 1.2}); }
+    return a; };
+  crowd('くろば亭', 11, 9, 30);
+  const pr = crowd('ミサキプレッソ', 5, 5, 50);
+  if (pr) { const tb = new B();
+    for (const [ds, k] of [[-3.2, 60], [3.4, 62]]) { const q = at(pr.s + ds), hw = HW(q.i), l = pr.sd * (hw + .1), x = q.x - q.fz * l, z = q.z + q.fx * l;
+      tb.cyl(x, q.y, z, .06, .72, 6, 0x6b655d); tb.cyl(x, q.y + .72, z, .38, .04, 10, COL.kinari);   // 丸いテーブル
+      for (const sg of [-1, 1]) { const qx = x + q.fx * sg * .6, qz = z + q.fz * sg * .6; tb.box(qx, q.y, qz, .38, .42, .38, 0, COL.ai);   // いす
+        const m = person(k + (sg > 0 ? 1 : 0)); m.position.set(qx, q.y + .02, qz); m.scale.set(1, .78, 1); m.rotation.y = Math.atan2(x - qx, z - qz); scene.add(m); } }
+    scene.add(tb.mesh()); }
   const lab = {x: 0, y: 0, z: 0, t: 'おにゃんどん', far: 28}; LABELS.push(lab);
   PEDS.push({m: catM, s: sk + 4, sd: -1, dir: 1, v: .45, lat: 0, ph: 0, s0: sk - 10, s1: sk + 14, cat: true, tail: tailM, lab});
 }
@@ -716,7 +742,7 @@ function cwStep(dt) {
   }
   if (CW.on && !onRoad && CW.t > 2) { CW.on = false; CW.done = true; }
   CW.cross = CW.on && onRoad;
-  const showB = S.mode === 'drive' && S.s > CW.s - 150 && S.s < CW.s + 4; if (showB !== CW.showB) { CW.showB = showB; $('brakeb').style.display = showB ? '' : 'none'; if (!showB) S.brakeBtn = false; }
+  const showB = (S.mode === 'drive' && S.s > CW.s - 150 && S.s < CW.s + 4) || !!SIG.showB; if (showB !== CW.showB) { CW.showB = showB; $('brakeb').style.display = showB ? '' : 'none'; if (!showB) S.brakeBtn = false; }
   for (const c of CW.crowd) c.m.position.y = c.y + Math.max(0, Math.sin(t * 1.3 + c.ph)) * .02;
   if (CW.cop) CW.cop.rotation.y = Math.atan2(car.position.x - CW.cop.position.x, car.position.z - CW.cop.position.z);
   // 判定：人が渡っているのに停止線（横断歩道の 3m 手前）を越えたら、おまわりさんに止められる
@@ -730,13 +756,15 @@ function pedStep(dt) {
   for (const P of PEDS) {
     const p = at(P.s), hw = HW(p.i), d = Math.min(Math.hypot(car.position.x - p.x, car.position.z - p.z), Math.hypot(sedan.position.x - p.x, sedan.position.z - p.z));
     const near = d < (P.cat ? 14 : 22) && S.mode === 'drive';
-    const latT = P.sd * (near ? hw + (P.cat ? -.05 : .05) : hw - (P.cat ? .6 : .8));   // 車が来たら壁ぎわ（家の軒下）へ
+    const latT = P.sd * (near ? hw + (P.cat ? -.05 : .05) : hw - (P.cat ? .6 : P.stay ? P.off : .8));   // 車が来たら壁ぎわ（家の軒下）へ
     P.lat += (latT - P.lat) * Math.min(1, dt * (near ? 5 : 1.5));
-    if (!near) { P.s += P.dir * P.v * dt; if (P.s > P.s1) P.dir = -1; if (P.s < P.s0) P.dir = 1; }
+    if (!near && !P.stay) { P.s += P.dir * P.v * dt; if (P.s > P.s1) P.dir = -1; if (P.s < P.s0) P.dir = 1; }
     const q = at(P.s), x = q.x - q.fz * P.lat, z = q.z + q.fx * P.lat;
-    const walk = !near ? Math.abs(Math.sin(t * (P.cat ? 9 : 7) + P.ph)) : 0;
+    const walk = !near && !P.stay ? Math.abs(Math.sin(t * (P.cat ? 9 : 7) + P.ph)) : 0;
     P.m.position.set(x, q.y + .12 + walk * (P.cat ? .015 : .04), z);
-    P.m.rotation.y = near ? Math.atan2(car.position.x - x, car.position.z - z) + (P.cat ? Math.PI : 0) : Math.atan2(-q.fx * P.dir, -q.fz * P.dir) + (P.cat ? 0 : Math.PI);
+    P.m.rotation.y = near ? Math.atan2(car.position.x - x, car.position.z - z) + (P.cat ? Math.PI : 0)
+      : P.stay ? Math.atan2(-q.fz * P.sd, q.fx * P.sd) + P.look + Math.sin(t * .4 + P.ph) * .15   // 店のほうを向いて立つ
+      : Math.atan2(-q.fx * P.dir, -q.fz * P.dir) + (P.cat ? 0 : Math.PI);
     if (P.cat) { P.tail.rotation.y = Math.sin(t * 2.5) * .5; P.tail.rotation.x = near ? -.6 : -.2; P.lab.x = x; P.lab.y = q.y + .9; P.lab.z = z; }
   }
 }
@@ -1116,6 +1144,66 @@ function makeTrafficCar(c) {   // 小さめの乗用車（横から見た形を�
   g.visible = false; scene.add(g); return g;
 }
 const TPOOL = TCOL.concat(TCOL.slice(0, 3)).map(makeTrafficCar);
+// ── 信号と、交差する太い道から来る車（11/30 矢貫「信号の位置も再現」「交差する国道などの道からは車が走行するので、注意するゲーム性」）──
+//   信号は OSM の位置（data.js の 'signal'）。こちらの向きは 青7秒→黄2秒→赤8秒。赤のあいだ、交差する道を左右から車が横切る。
+//   赤で交差点に入ると、横から来た車に当たれば「一般の車に接触」。止まるボタン（押したまま）は、信号の手前でも出る
+const SIG = [];
+{ const inLeg = (s) => LEGS.some(L => s > L[0] + 25 && s < L[1] - 10);
+  for (const m of C.marks) { if (m[0] !== 'signal' || !inLeg(m[6])) continue;
+    const s = m[6], ch = m[5] * Math.PI / 180, cx = Math.sin(ch), cz = Math.cos(ch), p = at(s), hw = HW(p.i), b = new B(), ry = Math.atan2(-p.fx, -p.fz);
+    const lamps = [];
+    const head = (q, l, face) => { const x = q.x - q.fz * l, z = q.z + q.fx * l, Y = q.y;   // 柱と、道に張り出す腕と、灯り3つ（左から 青・黄・赤）
+      b.cyl(x, Y - .3, z, .12, 5.6, 8, 0x8e877c, .12);
+      const ax = x + q.fz * Math.sign(l) * 1.6, az = z - q.fx * Math.sign(l) * 1.6; b.box((x + ax) / 2, Y + 5, (z + az) / 2, .1, .1, 1.7, ry + Math.PI / 2, 0x8e877c);
+      b.box(ax, Y + 4.7, az, 2.2, .78, .3, ry + Math.PI / 2, 0x3a3632);
+      const g = [];
+      for (const [k, c] of [[-1, 0x3fb36a], [0, COL.kin], [1, 0xd8302a]]) { const mm = new THREE.Mesh(new THREE.CircleGeometry(.3, 14), new THREE.MeshBasicMaterial({color: c}));
+        mm.position.set(ax + q.fz * Math.sign(l) * k * .68 * face, Y + 4.7, az - q.fx * Math.sign(l) * k * .68 * face); mm.position.x -= q.fx * .17 * face; mm.position.z -= q.fz * .17 * face;
+        mm.rotation.y = Math.atan2(-q.fx * face, -q.fz * face); mm.userData.c = c; scene.add(mm); g.push(mm); }
+      lamps.push(g); };
+    head(at(s - 5), hw + .9, -1);   // 手前の左（こちらを向く）
+    head(at(s + 9), -(hw + .9), -1);   // 向こうの右（こちらを向く）
+    // 横断の停止線
+    { const q = at(s - 6), l = -hw / 2, x = q.x - q.fz * l, z = q.z + q.fx * l; b.box(x, q.y + .135, z, hw, .02, .35, Math.atan2(-q.fx, -q.fz), COL.kinari); }
+    scene.add(b.mesh());
+    const cars = [0, 1, 2, 3].map(k => { const c = makeTrafficCar(TCOL[(k * 3 + SIG.length) % TCOL.length]); return {m: c, on: false, d: 0, dir: 1, v: 0}; });
+    const perp = Math.abs(cx * p.fx + cz * p.fz) < .55;   // 交わる道がほぼ直角（57度より大きい）の時だけ、横から車を出す（斜めだと道に沿って走ってしまう）
+    SIG.push({s, x: p.x, z: p.z, y: p.y, cx, cz, hw, lamps, cars, perp, ph: Math.random() * 17, spawnT: 0, name: (m[4] || '').split('|')[0]});
+  } }
+const sigCol = (g) => { const t = g.ph % 17; return t < 7 ? 'g' : t < 9 ? 'y' : 'r'; };   // こちらの向きの色
+function sigStep(dt) {
+  let showB = false;
+  for (const g of SIG) {
+    const near = S.mode === 'drive' && S.s > g.s - 220 && S.s < g.s + 30;
+    // 近づいた時、ちょうど赤になる前後にならないよう、160m 手前で一度だけ「青の終わりごろ〜赤」から始める（遊ぶたびに変わる）
+    if (S.mode === 'drive' && !g.armed && S.s > g.s - 170) { g.armed = 1; g.ph = 3 + Math.random() * 8; }
+    g.ph += dt; const col = sigCol(g);
+    for (const L of g.lamps) L.forEach((mm, k) => { const on = (k === 0 && col === 'g') || (k === 1 && col === 'y') || (k === 2 && col === 'r');
+      mm.material.color.setHex(on ? mm.userData.c : 0x2a2724); });
+    // 横から来る車：赤になって 0.8 秒後から、左右かわりばんこに 1.8〜2.8 秒おき。こちらが青になる 1.5 秒前に出すのをやめる
+    const tt = g.ph % 17, crossGo = tt > 9.8 && tt < 15.5;
+    g.spawnT -= dt;
+    if (near && g.perp && crossGo && g.spawnT <= 0) { const c = g.cars.find(q => !q.on); if (c) { c.on = true; c.dir = (g.k = (g.k || 0) + 1) % 2 ? 1 : -1; c.d = -55; c.v = 9 + Math.random() * 3; c.m.visible = true; } g.spawnT = 1.8 + Math.random() * 1; }
+    for (const c of g.cars) { if (!c.on) continue;
+      // 交差点の中にこちらの車がいたら、横の車も止まる（よけきれない時は当たる）
+      const ahead = c.d < -4 && c.d > -12 && Math.abs(S.s - g.s) < 6;
+      // 横の道の信号が赤（こちらが青・黄）になったら、停止線（交差点の中心から 9m 手前）までに止まって待つ
+      const cg = tt > 9.5 && tt < 16, stopV = !cg && c.d < -8.5 ? Math.max(0, (-9 - c.d) * 1.1) : 99;
+      const vt = Math.min(ahead ? 0 : 10, stopV); c.v += (vt - c.v) * Math.min(1, dt * (vt < c.v ? 4 : .8)); c.d += c.v * dt;
+      if (c.d > 55) { c.on = false; c.m.visible = false; continue; }
+      const side = c.dir * 1.7, x = g.x + g.cx * c.d * c.dir + (-g.cz) * side, z = g.z + g.cz * c.d * c.dir + g.cx * side;   // 左側通行
+      c.m.position.set(x, groundAt(x, z) > -5 ? Math.max(groundAt(x, z), g.y - 1) + .12 : g.y + .12, z); c.m.rotation.y = Math.atan2(-g.cx * c.dir, -g.cz * c.dir);
+      setBrake(c.m, ahead || stopV < 99);
+      if (S.mode === 'drive' && Math.abs(c.d) < 7) { const p = at(S.s), dx = car.position.x - x, dz = car.position.z - z;
+        const al = Math.abs(dx * p.fx + dz * p.fz), ac = Math.abs(dx * g.cx + dz * g.cz);
+        if (Math.hypot(dx, dz) < 4.2 && al < 2.3 + .5 && ac < 2.2 + .4) return gameOver(`一般の車に接触してしまった（${g.name || '交差する道'}の交差点で、横から来た車）`); }
+    }
+    if (near && S.s < g.s - 2 && S.s > g.s - 150 && col !== 'g') showB = true;
+    if (S.mode === 'drive' && col === 'r' && S.s > g.s - 60 && S.s < g.s - 8 && msgT < -1.5) { say('赤信号！ 横から車が来る'); msgT = 1.6; }
+    if (S.auto && col !== 'g' && S.s > g.s - 7 - S.v * S.v / 12 && S.s < g.s - 4.5) S.autoBrake = true;
+  }
+  SIG.showB = showB;
+}
 // 国道（横須賀三崎線）を行き来する車と京急バス（11/30 矢貫「国道沿いは交通量が増える。京急バスがよく通る」）
 //   京急バスの路線車の色：銀色の車体、窓の下に赤い帯、下に水色の帯（ja.wikipedia「京浜急行バス」カラーリング）。社名の文字は入れない
 function makeBus() {
@@ -1294,7 +1382,7 @@ S.time = 0;
 // 生きた背景（漁船のゆれ・かもめ）と、まれな不思議
 function life(dt, p) {
   const t = performance.now() / 1000;
-  pedStep(dt); ambStep(dt); cwStep(dt);
+  pedStep(dt); ambStep(dt); sigStep(dt); cwStep(dt);
   { const dtt = Math.max(dt, 1e-3), br = (c, v) => { c.bdec = (c.bdec || 0) * .8 + (((c.bpv ?? v) - v) / dtt) * .2; c.bpv = v; return c.bdec > .8 || v < .5; };
     setBrake(car, S.mode === 'drive' && !!S.brakeOn);
     setBrake(sedan, S.mode === 'drive' && sed.st !== 'wait' && br(sed, S.v + (sed.rv || 0)));
@@ -1350,6 +1438,31 @@ function endShow(dt) {
 // ── 終わり：漁船で港を出て、相模湾の夕日（11/30 矢貫「最後、船で逃げた後の美しい夕日を描いて完了に」）──
 //   ①暗転「白石漁港の漁船に飛び乗った」②船のうしろから、遠ざかる岸壁と立ちつくす黒ずくめの4人・白い航跡（本文 p.99 の2行）
 //   ③ゆっくり前を向くと、相模湾に沈む大きな夕日・海に金と朱の光の道・右に富士山・左に伊豆の山なみ ④記録
+// 埋立て地は土の道（11/30 矢貫「未舗装の道なので、砂埃をあげて段差をガクガクと上下しながら走行」）：
+//   1.1〜1.8m ごとの小さな段差で車がガクッと上下・左右にかしぎ、うしろのタイヤから砂ぼこりが舞い上がって広がり消える
+const DUST = [];
+{ for (let k = 0; k < 40; k++) { const m = new THREE.Mesh(new THREE.CircleGeometry(.5, 9), new THREE.MeshBasicMaterial({color: 0xc9b48e, transparent: true, opacity: 0, depthWrite: false}));
+    m.visible = false; m.userData = {age: 9, life: 1}; scene.add(m); DUST.push(m); } }
+let dustK = 0, dustT = 0;
+const bumpAt = (s) => { const n = Math.floor(s / 1.45), f = s / 1.45 - n, h = (q) => { const v = Math.sin(q * 127.1 + 311.7) * 43758.5; return v - Math.floor(v); };
+  const a = h(n - 1), b = h(n), e = Math.min(1, f / .18); return a + (b - a) * e; };   // 段ごとの高さ（段の頭で 0.26m のあいだにガクッと変わる）
+function roughStep(dt, p) {
+  const dirt = ZONE[p.i] === 'umetate' && ['drive', 'end'].includes(S.mode), sp = Math.min(1, S.v / 10);
+  if (dirt) {
+    const h1 = bumpAt(S.s + 1.4), h2 = bumpAt(S.s - 1.4), hl = bumpAt(S.s * 1.07 + 7), amp = .13 * sp + .02;
+    car.position.y += ((h1 + h2) / 2) * amp * 1.6; car.rotation.x += (h1 - h2) * amp * .35; car.rotation.z = (hl - .5) * amp * .5;
+    if (S.mode === 'drive') S.shake = Math.max(S.shake, Math.abs(h1 - bumpAt(S.s + 1.3)) > .3 ? .12 * sp : 0);   // 段にのった瞬間、画面もガクッと
+    const q = at(S.s - sed.gap), g1 = bumpAt(S.s - sed.gap + 1.4), g2 = bumpAt(S.s - sed.gap - 1.4);
+    sedan.position.y += ((g1 + g2) / 2) * amp * 1.6; sedan.rotation.x += (g1 - g2) * amp * .35;
+    dustT += dt * (4 + S.v * 1.6);   // 速いほど多く
+    while (dustT > 1 && S.v > 1.5) { dustT--; const m = DUST[dustK++ % DUST.length], sd = (dustK % 2) ? .8 : -.8, rx = -p.fz, rz = p.fx;
+      m.position.set(car.position.x - p.fx * 2.6 + rx * sd + (Math.random() - .5) * .5, car.position.y + .3, car.position.z - p.fz * 2.6 + rz * sd + (Math.random() - .5) * .5);
+      m.userData = {age: 0, life: 1.1 + Math.random() * .9, vx: -p.fx * S.v * .15 + rx * sd * .8, vz: -p.fz * S.v * .15 + rz * sd * .8, vy: .7 + Math.random() * .6, s0: .8 + Math.random() * .5}; m.visible = true; }
+  } else { car.rotation.z = 0; dustT = 0; }
+  for (const m of DUST) { const u = m.userData; if (u.age >= u.life) { if (m.visible) m.visible = false; continue; }
+    u.age += dt; const w = u.age / u.life; m.position.x += u.vx * dt; m.position.z += u.vz * dt; m.position.y += u.vy * dt; u.vx *= .96; u.vz *= .96; u.vy *= .97;
+    const sc = u.s0 * (1 + w * 3.4); m.scale.set(sc, sc * .75, 1); m.quaternion.copy(camera.quaternion); m.material.opacity = .5 * (1 - w) * Math.min(1, w * 6); }
+}
 const BT = {grp: null, wake: [], B0: new THREE.Vector3(), H: new THREE.Vector3(), quay: new THREE.Vector3(), sun: null};
 function startBoat() {
   if (S.mode === 'bfade' || S.mode === 'boat') return;
@@ -1578,6 +1691,7 @@ function step(dt) {
   sedan.position.set(q.x - q.fz * sed.lat, q.y + .12, q.z + q.fx * sed.lat);
   sedan.rotation.order = 'YXZ'; sedan.rotation.y = Math.atan2(-q.fx, -q.fz) + (sed.st === 'shove' ? .12 : 0); sedan.rotation.x = Math.atan2(at(S.s - sed.gap + 2.5).y - at(S.s - sed.gap - 2.5).y, 5);
   // カメラ
+  roughStep(dt, p);
   const sh = S.shake > 0 ? S.shake * .25 : 0, jx = (Math.random() - .5) * sh, jy = (Math.random() - .5) * sh;
   if (S.mode === 'boat') boatCam(dt);
   else if (S.mode === 'bfade') {}
