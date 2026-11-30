@@ -106,7 +106,7 @@
 <button id="view"></button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130zj"></script>
+<script src="data.js?v=1130zk"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -788,7 +788,10 @@ const NARROW = (z) => z === 'shotengai' || z === 'shitamachi';
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // 本港の冷凍マグロのトラック（48m ごとに左右交互）と、埋立て地の行き止まりの柵
 const TRUCKS = [];
-{ const a = ZST.find(z => z[1] === 'port')[0], b = ZST.find(z => z[1] === 'umetate')[0]; let k = 0; for (let s = a + 110; s < b - 40; s += 48, k++) TRUCKS.push({s, lat: k % 2 ? 2.5 : -2.5, hitT: 0}); }
+// 11/30 矢貫「このルートでトラックに衝突して左折」→ 曲がり角（前後16mで向きが18度より変わる所と、その前後20m）には置かない。角の前後は先へずらす
+{ const a = ZST.find(z => z[1] === 'port')[0], b = ZST.find(z => z[1] === 'umetate')[0];
+  const bend = (s) => { const p = at(s - 16), q = at(s + 16); return Math.abs(Math.atan2(p.fx * q.fz - p.fz * q.fx, p.fx * q.fx + p.fz * q.fz)); };
+  let k = 0; for (let s = a + 110; s < b - 40; ) { if ([-20, -10, 0, 10, 20].some(d => bend(s + d) > .31)) { s += 4; continue; } TRUCKS.push({s, lat: k % 2 ? 2.5 : -2.5, hitT: 0}); k++; s += 48; } }
 const END = LEGS[LEGS.length - 1][1];
 {
   const b = new B();
@@ -1269,9 +1272,9 @@ const scurv = (s) => { const a = at(s - 5), b = at(s + 5); return (a.fx * b.fz -
 function autopilot(hw) {   // 確認用（?auto）：カーブは内側、トラックはよける。?auto=mid はふつうの腕前（内側は半分ほど・ときどきふらつく）
   const mid = Q.get('auto') === 'mid', cs = scurv(S.s + 12);
   let t = -hw / 2 + Math.sign(cs) * Math.min(1, Math.abs(cs) * 35) * (hw - 1.4 + hw / 2) * (mid ? .5 : 1); t = clamp(t, -hw + 1.4, hw - 1.4);
-  for (const k of TRUCKS) if (k.s - S.s > -3 && k.s - S.s < 30 && Math.abs(k.lat - t) < 2.4) t = k.lat > 0 ? -hw + 1.3 : hw - 1.3;
   if (mid) { S.wob = (S.wob || 0) + (Math.random() - .5) * .3; S.wob *= .98; t += S.wob * 2; }
   t = Math.min(t, -.4);   // ふだんは左の車線
+  for (const k of TRUCKS) if (k.s - S.s > -3 && k.s - S.s < 30 && Math.abs(k.lat - t) < 2.4) t = k.lat > 0 ? -hw + 1.3 : hw - 1.3;   // 左の車線に寄せたあとでよける（先によけると、左へ戻されて当たっていた）
   const slow = TRAF.find(c => c.dir > 0 && c.s - S.s > -6 && c.s - S.s < 40), onc = oncomingNear(S.s - 10, S.s + 230);
   if (slow && !onc && !['along', 'tell'].includes(sed.st)) t = hw / 2;   // 対向車がいなければ右から追い抜く
   if (['along', 'tell'].includes(sed.st) && Math.abs(sed.gap) < 6) t = Math.min(t, sed.lat - 2.6, hw - 1.4);   // 横にいる時は寄らない
