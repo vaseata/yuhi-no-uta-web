@@ -56,6 +56,9 @@
   #helpb{right:12px} #snd{right:48px;width:auto;border-radius:15px;padding:0 10px;font-size:12px}
   #brakeb{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 215px);width:84px;height:84px;border-radius:50%;border:0;background:#ED6D46;color:#efe8da;font:inherit;font-size:17px;font-weight:bold;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
   #brakeb small{display:block;font-size:10px;font-weight:normal;opacity:.85} #brakeb.on{background:#a33a20;transform:scale(.95)}
+  #start{max-height:calc(100% - 170px);overflow-y:auto}
+  .secs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0;font-size:12px} .secs span{width:100%;opacity:.7} .secs button{border:1px solid rgba(0,0,0,.25);background:transparent;border-radius:14px;padding:5px 10px;font:inherit;font-size:12px;color:inherit;pointer-events:auto}
+  #skipb{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 96px);border:0;border-radius:18px;padding:8px 16px;background:rgba(14,13,12,.7);color:#efe8da;font:inherit;font-size:14px;pointer-events:auto}
   #pauseb{left:12px;font-size:13px} #quitb{left:46px;width:auto;border-radius:15px;padding:0 10px;font-size:12px}
   #pausep{position:absolute;inset:0;background:rgba(8,10,16,.7);display:flex;align-items:center;justify-content:center}
   #pausep .card{position:relative;width:min(300px,84vw);padding:18px;text-align:center} #pausep b{font-size:20px;display:block;margin-bottom:12px}
@@ -94,8 +97,12 @@
 <div id="jump" style="display:none"><p class="ok" id="jumpok"></p><p id="jumpt"></p><small>（とばして先へ）</small></div>
 <div class="card" id="start"><div class="kn">三崎・商店街から　<span id="tenki"></span></div><b>黒いセダンを、振り切れ</b>
   <p class="hon">店の戸締まりをして急いでベントレーに乗り込むと商店街の入り口付近に停まっていた黒いセダンも動き始めた。<span>本文 p.96</span></p>
-  <ul><li>あなたはベントレー（丸いライトが左右に2つずつ）。うしろから黒いセダンがぴったり追ってくる（ぶつけてはこない）</li><li>左右になぞって、車線の中を動く。カーブの手前で内側に寄っておくと、ブレーキを踏まずに曲がれて、黒いセダンを離せる</li><li>前のゆっくりの車は、対向車がいない時に右の車線から追い抜く。引っかかったままだと黒いセダンに追いつめられる。一般の車に当たると、つかまる</li><li>黒いセダンが横に並んで寄せてきたら、当てず、壁へ逃げすぎず、車線を守る。対向車が来れば、セダンは下がる</li><li>三崎港の交番の前の横断歩道は、人が渡っていたら「止まる」を押したまま待つ。止まらないと、おまわりさんに止められる</li></ul>
-  <div class="go">押して出発</div><div class="kn">ゴールは二町谷（ふたまちや）の埋立て地。通しで約8分</div></div>
+
+
+  <div class="go">押して出発</div><div class="kn">ゴールは二町谷（ふたまちや）の埋立て地。通しで約8分</div>
+  <div class="secs"><span>または、区間をえらんで出発</span><button data-z="kado">県道215号</button><button data-z="bridge">城ヶ島大橋</button><button data-z="nada">城ヶ島</button><button data-z="ikesu">活け簀の堤防</button><button data-z="bridge2">もう一度 大橋</button><button data-z="shitamachi">三崎の路地</button><button data-z="port">本港</button><button data-z="umetate">埋立て地</button></div>
+  <ul><li>あなたはベントレー（丸いライトが左右に2つずつ）。うしろから黒いセダンがぴったり追ってくる（ぶつけてはこない）</li><li>左右になぞって、車線の中を動く。カーブの手前で内側に寄っておくと、ブレーキを踏まずに曲がれて、黒いセダンを離せる</li><li>前のゆっくりの車は、対向車がいない時に右の車線から追い抜く。引っかかったままだと黒いセダンに追いつめられる。一般の車に当たると、つかまる</li><li>黒いセダンが横に並んで寄せてきたら、当てず、壁へ逃げすぎず、車線を守る。追い越されて前をふさがれると、つかまる。対向車が来れば、セダンは下がる</li><li>三崎港の交番の前の横断歩道は、人が渡っていたら「止まる」を押したまま待つ。止まらないと、おまわりさんに止められる</li></ul>
+</div>
 <div class="panel" id="over" style="display:none"><b>つかまった</b><p id="overwhy"></p><p>……物語の三人は、ここを抜けた。</p><button id="again1">この区間から</button><button id="again0">最初から</button></div>
 <div class="panel" id="endp" style="display:none"><div class="win">逃げきった！</div><b id="rtitle"></b><table id="rrows"></table><p class="best" id="rbest"></p><p class="sm" id="rnote"></p>
   <p class="hon">漁船は白波をあげてフルスロットルで港を離れた。<br>追って来た黒いセダンの男たちは堤防に立っていた。</p><p class="sm">つづきは本で（本文 p.99〜）。</p><button id="look">夕日をながめる</button><button id="again2">もう一回</button></div>
@@ -104,10 +111,10 @@
 <div id="pausep" style="display:none"><div class="card"><b id="pauset">一時停止中</b><p id="pausem" style="font-size:13px;margin:0 0 8px"></p>
   <button id="p_go">つづける</button><button id="p_zone">この区間の頭から</button><button class="q" id="p_quit">ゲームをやめる</button></div></div>
 <div id="help" style="display:none"><div class="card" id="hcard"></div></div>
-<button id="view"></button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
+<button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1201b"></script>
+<script src="data.js?v=1201g"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -334,6 +341,7 @@ function buildBuildings() {
 
 // ---------- 日の出→三崎港の細い一本道（11/30 矢貫「人家がたくさんあり道が非常に狭い。この狭い通りをカーチェイスするのが醍醐味」）----------
 //   道の両側に、軒を寄せあう2階建ての家を道ぎわまで並べる。電柱と植木鉢が道にはみ出していて、よけながら走る
+let PRESSO = null;   // ミサキプレッソの店先（冒頭の場面で使う）
 const ALLEY = [];   // 道にはみ出した物 {s, lat(右が+), r(半径), kind}
 function buildAlley() {
   const b = new B(), cell = 12, grid = new Map(), key = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
@@ -359,7 +367,7 @@ function buildAlley() {
     if (k === 'g') { b.cyl(x, y - .2, z, 2.2, .7, 10, COL.hai, 2.2); b.cyl(x, y + .4, z, 1.9, .9, 9, 0x4f6b3a, 1.4); }   // 丸い植え込み
     else { for (const d of [-2.5, 2.5]) b.box(x, y, z + d, .12, 2.6, .12, 0, COL.hai); b.box(x, y + 2.6, z, 2.2, .14, 6.4, 0, 0x6b655d); b.box(x - .9, y + .2, z, .4, .45, 5, 0, COL.ai); }   // バス乗り場の屋根とベンチ
   }
-  const WALL = [COL.kinari, 0xdcd3c3, 0xe6dccb, COL.hai, 0xcfc4b0], ROOF = [0x3a3630, 0x4a4f57, COL.ai, 0x5a5048];
+  const WALL = [0xd6cdbb, 0xc9bfac, 0xbdb3a0, COL.hai, 0xb0a794, 0xd1c7b3], ROOF = [0x3a3630, 0x4a4f57, COL.ai, 0x5a5048];
   let r = 7;
   const rand = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
   const narrowAt = (s) => { const i = at(s).i; return NARROW_Z[ZONE[i]] && !DECK(i) && !HIGH(i); };
@@ -380,10 +388,17 @@ function buildAlley() {
       b.box(cx, y0, cz, d, p.y - y0 + h, w - .25, ry, wc);
       b.box(cx - nx * .15, p.y + h, cz - nz * .15, d + .5, .35, w + .1, ry, ROOF[Math.floor(rand() * ROOF.length)]);   // 屋根（道の上に少し張りだす軒）
       const fx = p.x + nx * (off - .03), fz = p.z + nz * (off - .03);   // 道に向いた面：1階の戸と2階の窓
-      const shop = rand() < .3;
-      b.box(fx, p.y + .1, fz, .06, 2.1, w * .55, ry, shop ? 0x2a2622 : COL.sumi);
-      if (shop) b.box(fx - nx * .35, p.y + 2.2, fz - nz * .35, .8, .12, w * .7, ry, rand() < .5 ? COL.shu : COL.ai);   // 店のひさし
-      else b.box(fx - nx * .02, p.y + .3, fz - nz * .02, .05, 1.7, w * .52, ry, rand() < .5 ? COL.ai : 0x6b655d);   // 戸
+      // 12/1 矢貫「三崎の商店街は昭和から時代が止まったような、レトロで寂れた雰囲気」：半分ほどは閉じたシャッター（さびた灰・横すじ）、
+      //   開いている店は色あせたひさし。ときどき古いほうろう看板（文字なし）と、さびた縦どい
+      const kind = rand(), shut = kind < .48, shop = !shut && kind < .72;
+      if (shut) { const sc = [0x8c8e8a, 0x7f7c74, 0x9a978e][Math.floor(rand() * 3)];
+        b.box(fx - nx * .02, p.y, fz - nz * .02, .06, 2.4, w * .82, ry, sc); for (let y = .3; y < 2.4; y += .3) b.box(fx - nx * .05, p.y + y, fz - nz * .05, .02, .03, w * .82, ry, 0x6a6862);   // シャッター
+        b.box(fx - nx * .1, p.y + 2.4, fz - nz * .1, .25, .3, w * .86, ry, 0x6a665e); }   // シャッターの箱
+      else { b.box(fx, p.y + .1, fz, .06, 2.1, w * .55, ry, shop ? 0x2a2622 : COL.sumi);
+        if (shop) b.box(fx - nx * .35, p.y + 2.2, fz - nz * .35, .8, .12, w * .7, ry, [0xb5735a, 0x5d6b78, 0xc9b27a, 0x7d8a6a][Math.floor(rand() * 4)]);   // 色あせたひさし
+        else b.box(fx - nx * .02, p.y + .3, fz - nz * .02, .05, 1.7, w * .52, ry, rand() < .5 ? 0x4d5866 : 0x6b655d); }   // 戸
+      if (rand() < .18) { const u = (rand() - .5) * w * .6; b.box(fx - nx * .03 + p.fx * u, p.y + 1.5, fz - nz * .03 + p.fz * u, .04, .8, .45, ry, rand() < .5 ? 0x2a4f86 : 0xb0302a); b.box(fx - nx * .04 + p.fx * u, p.y + 1.62, fz - nz * .04 + p.fz * u, .04, .55, .33, ry, 0xe9e4d6); }   // 古いほうろう看板（文字なし）
+      if (rand() < .35) b.box(fx - nx * .08 + p.fx * w * .47, p.y, fz - nz * .08 + p.fz * w * .47, .08, h, .08, 0, 0x7a5a3a);   // さびた縦どい
       b.box(fx, p.y + h - 2.4, fz, .06, 1.1, w * .6, ry, 0x2c3a4a);   // 2階の窓
       b.box(fx - nx * .2, p.y + h - 2.5, fz - nz * .2, .45, .1, w * .64, ry, 0x8e877c);   // 窓の手すり
       s += w;
@@ -431,11 +446,23 @@ function buildAlley() {
     if (mk) { let best = 1e9, bs = 0; for (let s = s0; s < s0 + 600 && s < RS[N - 1]; s += 1) { const q = at(s), d = Math.hypot(q.x - mk[1], q.z - mk[2]); if (d < best) { best = d; bs = s; } }
       const p = at(bs), hw = HW(p.i), lat0 = -(mk[1] - p.x) * p.fz + (mk[2] - p.z) * p.fx, sd = lat0 >= 0 ? 1 : -1, ry = Math.atan2(-p.fx, -p.fz), nx = -p.fz * sd, nz = p.fx * sd;
       const fx = p.x + nx * (hw + .22), fz = p.z + nz * (hw + .22);
-      b.box(fx, p.y + 2.35, fz, .1, .85, 2.6, ry, COL.kin);                                         // 壁の横長の看板
-      b.box(fx - nx * .02, p.y + 2.3, fz - nz * .02, .1, .06, 2.4, ry, 0x8a6a1a);
-      b.box(fx - nx * .5, p.y + 3.1, fz - nz * .5, .9, 1.5, .12, ry, COL.kin);                       // 道に張りだす袖看板
-      b.box(fx - nx * .05, p.y + 3.8, fz - nz * .05, .1, .08, .08, ry, 0x6b655d);
-      b.box(fx - nx * .45, p.y + .1, fz - nz * .45, .5, .9, .06, ry + .3, COL.kin);                 // 足もとの置き看板
+      // 12/1 矢貫「ミサキプレッソの写真を参考に」（＝小説の黄色いテントの喫茶店）：道へ張りだす黄色いテント（すそが波形）、
+      //   こげ茶の木枠の窓・水色がかった灰の引き戸（上はガラス）・窓の下の白い波板・右の端のれんがの柱、店先に赤い格子のテーブルと白いいす・黒板。店の名前は描かない
+      const ax = p.fx, az = p.fz, Y = p.y, Kc = 0xf0a81c, at2 = (u, o, y) => [fx + ax * u - nx * o, fz + az * u - nz * o];   // u＝道に沿う・o＝壁から道へ
+      let q;
+      for (let k = 0; k < 5; k++) { q = at2(0, .18 + k * .26, 0); b.box(q[0], Y + 3.55 - k * .17, q[1], .3, .1, 6.2, ry, Kc); }   // テントの屋根（道へ下がる）
+      q = at2(0, 1.42, 0); b.box(q[0], Y + 2.62, q[1], .06, .5, 6.2, ry, Kc);                                           // テントの前の垂れ
+      for (let u = -2.95; u <= 3; u += .5) { q = at2(u, 1.43, 0); b.box(q[0], Y + 2.32, q[1], .05, .12, .3, ry, Kc); }   // すその波形
+      for (const sg of [-1, 1]) { q = at2(sg * 3.08, .72, 0); b.box(q[0], Y + 2.65, q[1], 1.3, .9, .06, ry, Kc); }        // テントの横
+      q = at2(-1.6, .05, 0); b.box(q[0], Y + .95, q[1], .1, 1.35, 1.9, ry, 0x5a3a22); q = at2(-1.6, .07, 0); b.box(q[0], Y + 1.05, q[1], .1, 1.15, 1.7, ry, 0x8fa9b3);   // 木枠の窓
+      q = at2(-1.6, .06, 0); b.box(q[0], Y + .12, q[1], .1, .8, 1.9, ry, 0xeeeeea);                                     // 窓の下の白い波板
+      q = at2(.55, .05, 0); b.box(q[0], Y + .12, q[1], .1, 2.25, 2.3, ry, 0xa9b9c4); q = at2(.55, .07, 0); b.box(q[0], Y + 1.15, q[1], .1, .85, 2.1, ry, 0x9cc0cf);   // 引き戸（上はガラス）
+      q = at2(.55, .08, 0); b.box(q[0], Y + .12, q[1], .1, 2.25, .05, ry, 0x6b655d);
+      q = at2(2.2, .05, 0); b.box(q[0], Y + .12, q[1], .1, 2.2, .7, ry, 0xeeeeea); q = at2(2.2, .07, 0); b.box(q[0], Y + 1.4, q[1], .1, .45, .5, ry, 0x9cc0cf);
+      q = at2(2.85, .02, 0); b.box(q[0], Y - .2, q[1], .5, 2.6, .5, ry, 0x9a4a3a);                                      // れんがの柱
+      q = at2(-2.6, .4, 0); b.box(q[0], Y + .2, q[1], .6, 1.4, .08, ry, 0xf4f2ee);                                       // 白い置き看板
+      q = at2(2.2, .55, 0); b.box(q[0], Y + .4, q[1], .1, .55, .75, ry + .15, 0x2a2a2a); b.box(q[0], Y, q[1], .5, .45, .5, ry, 0x6b4a2e);   // 黒板と木の台
+      PRESSO = {x: fx, z: fz, y: Y, nx, nz, ax, az};
     } }
   // 11/30 矢貫「冒頭の商店街の道で、車や障害物に当たり判定がない」：冒頭の商店街は、あとの路地（下町）と同じ道を逆向きに走る。
   //   路地に置いた電柱・植木鉢・自転車・軽トラは商店街でも見えるので、商店街の道の上の位置（s と左右）にも当たりを足す
@@ -726,11 +753,13 @@ const PEDS = []; let PERSON = null;
     return a; };
   crowd('くろば亭', 11, 9, 30);
   const pr = crowd('ミサキプレッソ', 5, 5, 50);
-  if (pr) { const tb = new B();
-    for (const [ds, k] of [[-3.2, 60], [3.4, 62]]) { const q = at(pr.s + ds), hw = HW(q.i), l = pr.sd * (hw + .1), x = q.x - q.fz * l, z = q.z + q.fx * l;
-      tb.cyl(x, q.y, z, .06, .72, 6, 0x6b655d); tb.cyl(x, q.y + .72, z, .38, .04, 10, COL.kinari);   // 丸いテーブル
-      for (const sg of [-1, 1]) { const qx = x + q.fx * sg * .6, qz = z + q.fz * sg * .6; tb.box(qx, q.y, qz, .38, .42, .38, 0, COL.ai);   // いす
-        const m = person(k + (sg > 0 ? 1 : 0)); m.position.set(qx, q.y + .02, qz); m.scale.set(1, .78, 1); m.rotation.y = Math.atan2(x - qx, z - qz); scene.add(m); } }
+  if (pr) { const tb = new B();   // 店先：赤い格子のテーブル（ベンチの形）と白いいす。すわったお客（写真のとおり）
+    { const q = at(pr.s - 2.6), hw = HW(q.i), l = pr.sd * (hw - .15), x = q.x - q.fz * l, z = q.z + q.fx * l, r2 = Math.atan2(-q.fx, -q.fz);
+      for (const d of [-.55, .55]) tb.box(x + q.fx * d, q.y, z + q.fz * d, .45, .45, .1, r2, 0x5a4a3a);
+      for (let k = 0; k < 6; k++) for (let j = 0; j < 2; j++) tb.box(x + q.fx * (-.62 + k * .25) - q.fz * (j - .5) * .25, q.y + .46, z + q.fz * (-.62 + k * .25) + q.fx * (j - .5) * .25, .25, .05, .25, r2, (k + j) % 2 ? 0xd8302a : 0xf4f2ee);   // 赤と白の格子
+      for (const [d, sit, k] of [[-1.25, 1, 60], [1.2, 1, 61], [-1.9, 0, 0]]) { const cx2 = x + q.fx * d, cz2 = z + q.fz * d;
+        tb.box(cx2, q.y, cz2, .45, .45, .45, r2, 0xefeee8); tb.box(cx2 + q.fx * Math.sign(d) * .22, q.y + .45, cz2 + q.fz * Math.sign(d) * .22, .45, .45, .06, r2, 0xefeee8);   // 白いいす
+        if (sit) { const m = person(k); m.position.set(cx2, q.y + .02, cz2); m.scale.set(1, .78, 1); m.rotation.y = Math.atan2(x - cx2, z - cz2); scene.add(m); } } }
     scene.add(tb.mesh()); }
   const lab = {x: 0, y: 0, z: 0, t: 'おにゃんどん', far: 28}; LABELS.push(lab);
   PEDS.push({m: catM, s: sk + 4, sd: -1, dir: 1, v: .45, lat: 0, ph: 0, s0: sk - 10, s1: sk + 14, cat: true, tail: tailM, lab});
@@ -1085,7 +1114,15 @@ let caps = [], capT = 0;
 function caption(lines) { caps = lines.slice(); capT = 0; showCap(); }
 function showCap() { const c = $('cap'); if (!caps.length) { c.style.display = 'none'; return; } c.textContent = caps[0]; if (caps[0].includes('大谷さん') && S.view === 'seat') S.glance = 3.2; c.style.display = ''; capT = 2.2 + caps[0].length * .09; }
 function say(m) { msg = m; msgT = 1.6; }
-function go() { SFX.init(); SFX.play('start'); S.mode = 'drive'; $('start').style.display = 'none'; setTimeout(() => $('hint').style.display = 'none', 6000); S.zk = zoneIdx(S.s); caption(CAP[ZST[S.zk][1]] || []); }
+// 12/1 矢貫「冒頭で、喫茶店で会長にコーヒー → 大谷さん「怪しげなのが」→ 戸締まりして乗りこむ → 商店街の入り口の黒いセダンが動き出す、を描いてから（スキップ可）ゲーム開始」
+// 冒頭の場面では、車は店の前に止めてある
+function go() { SFX.init(); $('start').style.display = 'none'; if (S.auto || Q.has('nointro')) return beginDrive(); S.mode = 'intro'; S.t = 0; INTRO.cap = 0; { let bs = S.s, bd = 1e9; for (let s = 0; s < 200; s += .5) { const q = at(s), d = Math.hypot(q.x - INTRO.door.x, q.z - INTRO.door.z); if (d < bd) { bd = d; bs = s; } } S.s = bs - 1.5; } $('skipb').style.display = ''; $('hint').style.display = 'none'; }
+function beginDrive() { $('skipb').style.display = 'none'; TWO.forEach(m => m.visible = false); sedHaz(false); setView(S.view); SFX.play('start'); S.mode = 'drive'; S.t = 0;
+  setTimeout(() => $('hint').style.display = 'none', 6000); S.zk = zoneIdx(S.s); caption(CAP[ZST[S.zk][1]] || []); }
+// 12/1 矢貫「全ルートは長いので、区間を選択できるように」：始めのカードの「区間をえらぶ」から、その区間の頭で出発（冒頭の場面はとばす）
+document.querySelectorAll('.secs button').forEach(bt => bt.onclick = (e) => { e.stopPropagation(); SFX.init(); const k = ZST.findIndex(z => z[1] === bt.dataset.z); if (k < 0) return;
+  $('start').style.display = 'none'; startLeg(k, true); beginDrive(); });
+$('skipb').onclick = (e) => { e.stopPropagation(); if (S.mode === 'intro') beginDrive(); };
 function startLeg(k, fresh) {
   for (const o of ALLEY) o.hit = 0;
   CW.on = false; CW.done = false; CW.t = 0; CW.cross = false; if (CW.place) CW.place(); S.brakeBtn = false; S.autoBrake = false;
@@ -1122,7 +1159,7 @@ function sedanStep(dt, zone, hw) {
     sed.tail = sed.st === 'follow' && sed.gap < 9 ? (sed.tail || 0) + dt : 0;
     if (sed.tail > rnd(9, 12)) { Object.assign(sed, {st: 'cool', t: 0, cool: rnd(5, 8)}); sed.tail = 0; }
     if (WIDE[zone] && sed.st === 'follow' && (S.stuckAll || 0) > 4 && !oncomingNear(S.s - sed.gap, S.s - sed.gap + 220)) { Object.assign(sed, {st: 'along', t: 0}); }   // 引っかかっているあいだに横へ
-    if (WIDE[zone] && sed.st === 'follow' && chase && sed.gap < 8 && sed.n < 2 && Math.random() < dt * .25) { Object.assign(sed, {st: 'along', t: 0}); sed.n++; }
+    if (WIDE[zone] && sed.st === 'follow' && chase && sed.gap < 8 && sed.n < 3 && Math.random() < dt * .25) { Object.assign(sed, {st: 'along', t: 0}); sed.n++; }
   } else {   // 横に並ぶ → 寄せてくる（ぶつけない）→ 下がる
     sed.t += dt; rvT = clamp((-2.5 - sed.gap) * .5, -2.2, 2.2);
     if (sed.st === 'along') { latT = Math.min(S.lat + 2.7, hw - .95);
@@ -1136,7 +1173,7 @@ function sedanStep(dt, zone, hw) {
       if (sed.gap < -5.2) { sed.st = 'block'; sed.t = 0; }                     // 前に出られた → 前をふさぐ
       else if (sed.t > 7) { Object.assign(sed, {st: 'cool', t: 0, cool: rnd(7, 10)}); say('寄せに負けなかった'); ST.keep++; } }   // 対向車が来るまで（来なければ7秒で）
     else {   // block：前に割りこんで、ふさぐ
-      rvT = -1.5; latT = S.lat; if (sed.t > .9) return gameOver('幅寄せに負けて、前をふさがれた'); }
+      rvT = -1.5; latT = S.lat; if (sed.t > .9) return gameOver('黒いセダンに追い越されて、前をふさがれた'); }   // 12/1 矢貫「黒いセダンに追い越されて、進行方向を塞がれたら「捕まった」」
   }
   sed.passing = Math.max(0, (sed.passing || 0) - dt); if (sed.passing > 0 && (sed.st === 'follow' || sed.st === 'cool')) latT = hw / 2;   // ゆっくりの車を右から抜く
   sedanTraffic(hw); if (S.mode !== 'drive') return;
@@ -1674,18 +1711,56 @@ function result() {
   const nb = !best || score <= best.score; if (nb) try { localStorage.setItem('yuhi-chase3d-best3', JSON.stringify({score, catches: S.catches, hit: ST.truck + ST.scrape, time: Math.round(S.time)})); } catch (e) {}
   const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
   $('rtitle').textContent = '二町谷の埋立て地まで、たどりついた';   // 12/1 矢貫「「一度も捕まらずに」とあるが、埋立地までで捕まるケースは今までない」→ つかまった回数は表だけに
-  $('rrows').innerHTML = [['つかまった（少ないほどよい）', S.catches + '回'], ['└ こちらから接触', ST.contact + '回'], ['└ 前をふさがれた', ST.blocked + '回'], ['└ 一般の車に接触', ST.traffic + '回'], ['壁をこすった（少ないほどよい）', ST.scrape + '回'], ['トラックにぶつかった（少ないほどよい）', ST.truck + '回'], ['ブレーキを踏んでいた時間（短いほどよい）', Math.round(ST.brakeT || 0) + '秒'],
+  $('rrows').innerHTML = [['つかまった（少ないほどよい）', S.catches + '回'], ['└ こちらから接触', ST.contact + '回'], ['└ 追い越されて前をふさがれた', ST.blocked + '回'], ['└ 一般の車に接触', ST.traffic + '回'], ['壁をこすった（少ないほどよい）', ST.scrape + '回'], ['トラックにぶつかった（少ないほどよい）', ST.truck + '回'], ['ブレーキを踏んでいた時間（短いほどよい）', Math.round(ST.brakeT || 0) + '秒'],
     ['通った小説の舞台', `${SEICHI.filter(q => q.seen).length}／${SEICHI.length}か所`], ['横からの寄せに負けなかった', ST.keep + '回'], ['いちばん近づかれた', ST.closest < 99 ? ST.closest.toFixed(1) + 'm' : '―'], ['走った時間', mm(S.time)]]
     .map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
   $('rbest').textContent = nb ? 'これまででいちばん、うまく逃げた！' : `これまでのいちばん：つかまった ${best.catches}回・こすり／ぶつかり ${best.hit}回（今回より少ない）`;
   $('rnote').textContent = `今日の三崎：${WEA.name}` + (orb.st === 'done' || orb.st === 'rise' ? '　海から昇る光る球を見た（まれ）' : '');
   $('endp').style.display = '';
 }
+// ── 冒頭の場面（喫茶店 → 乗りこむ → 黒いセダンが動き出す）──
+//   黄色いテントの喫茶店は、出発の位置の左の家（店の名前は看板に出さない）。ベントレーは店の前に止めてある
+const INTRO = {cap: 0};
+{ const P0 = PRESSO;   // 冒頭の喫茶店＝ミサキプレッソ（黄色いテント）。戸口は引き戸の前
+  INTRO.door = new THREE.Vector3(P0.x + P0.ax * .55 - P0.nx * .7, P0.y + .12, P0.z + P0.az * .55 - P0.nz * .7); INTRO.n = [P0.nx, P0.nz]; }
+// 黒いセダンのハザード（点滅）
+const HAZ = []; for (const [x, z] of [[-.86, -2.42], [.86, -2.42], [-.86, 2.45], [.86, 2.45]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.16, .1, .06), new THREE.MeshBasicMaterial({color: 0xffa630})); m.position.set(x, .78, z); m.visible = false; sedan.add(m); HAZ.push(m); }
+const sedHaz = (on) => HAZ.forEach(m => m.visible = on);
+function introStep(dt) {
+  const t = S.t, p = at(S.s), rx = -p.fz, rz = p.fx, door = INTRO.door, [nx, nz] = INTRO.n;
+  interior.visible = false; otani.visible = false; car.userData.cabin.visible = true; S.v = 0;
+  const carSide = new THREE.Vector3(car.position.x + nx * 1.3, door.y, car.position.z + nz * 1.3);   // 車の左のドアの前
+  // 大谷さん（TWO[1]）は表に立っている。7秒から 3人が店から出て、車へ
+  TWO.forEach((m, k) => {
+    const out = k === 1 ? new THREE.Vector3(door.x + p.fx * 2.6 - nx * .4, door.y, door.z + p.fz * 2.6 - nz * .4) : door.clone().addScaledVector(new THREE.Vector3(p.fx, 0, p.fz), k ? .6 : -.4);
+    const t0 = 7 + k * .35, w = clamp((t - t0) / 1.4, 0, 1);
+    m.visible = (k === 1 || t > t0) && w < 1;
+    m.position.lerpVectors(out, carSide.clone().addScaledVector(new THREE.Vector3(p.fx, 0, p.fz), (k - 1) * 1.1), w); m.position.y = door.y + (w > 0 && w < 1 ? Math.abs(Math.sin(t * 12 + k)) * .1 : 0);
+    const look = w > 0 ? carSide : (t > 4.5 && k === 1 ? door : new THREE.Vector3(car.position.x, door.y, car.position.z)); tmp2.set(look.x, m.position.y, look.z);
+    if (tmp2.distanceToSquared(m.position) > .01) { m.lookAt(tmp2); m.rotateY(Math.PI); } });
+  // 黒いセダン：商店街の入り口付近にハザードを点けて止まっている → 10.5秒から動き出す
+  sedHaz((t * 1.6) % 1 < .5 && t < 11.5); if (t > 10.5) sed.gap = Math.max(30, sed.gap - dt * 4);
+  if (t > .05 && INTRO.cap === 0) { INTRO.cap = 1; caption(['いつもの商店街の、黄色いテントの喫茶店。', '会長にコーヒーを淹れて飲んでいただいた。']); }
+  if (t > 4.5 && INTRO.cap === 1) { INTRO.cap = 2; caption(['「会長、怪しげなのがいますので、そろそろ行きましょう」', '店の戸締まりをして、急いでベントレーに乗り込んだ。']); }
+  if (t > 9.3 && INTRO.cap === 2) { INTRO.cap = 3; caption(['商店街の入り口付近に停まっていた黒いセダンも動き始めた。']); SFX.play('horn'); }
+  if (t > 13.2) beginDrive();
+}
+function introCam() {
+  const t = S.t, p = at(S.s), door = INTRO.door, [nx, nz] = INTRO.n;
+  if (t < 4.5) {   // 店の前（通りの先・少し高い所）から、黄色いテントと止めてあるベントレー
+    const P0 = PRESSO, k = 6.5 - t * .5; camera.position.set(door.x - nx * 3.2 + P0.ax * k, door.y + 2.4, door.z - nz * 3.2 + P0.az * k); camera.lookAt(door.x - P0.ax * .6, door.y + 1.5, door.z - P0.az * .6);
+  } else if (t < 9.3) {   // 大谷さんと店の戸口（向かいの軒下の高さから）
+    const P0 = PRESSO; camera.position.set(door.x - nx * 3.4 - P0.ax * 3.5, door.y + 1.6, door.z - nz * 3.4 - P0.az * 3.5); camera.lookAt(door.x + P0.ax * .8, door.y + 1.2, door.z + P0.az * .8);
+  } else {         // ベントレーのうしろ上から、商店街の入り口の黒いセダン（ハザードの点滅）
+    const q = at(S.s + 3); camera.position.set(q.x, q.y + 4.2, q.z); camera.lookAt(sedan.position.x, sedan.position.y + 1, sedan.position.z);
+  }
+}
 function step(dt) {
   S.t += dt; S.shake = Math.max(0, S.shake - dt); S.flash = Math.max(0, S.flash - dt * 1.5); msgT -= dt;
   if (caps.length) { capT -= dt; if (capT <= 0) { caps.shift(); showCap(); } }
   let p = at(S.s); const hw = HW(p.i), zone = ZONE[p.i];
   if (S.mode === 'ready' && S.auto) go();
+  if (S.mode === 'intro') introStep(dt);
   if (S.mode === 'drive') {
     S.time += dt; ST.maxOshi = Math.max(ST.maxOshi, oshi);
     if (keys.ArrowLeft) S.latT -= 5 * dt; if (keys.ArrowRight) S.latT += 5 * dt;
@@ -1753,7 +1828,8 @@ function step(dt) {
   // カメラ
   roughStep(dt, p);
   const sh = S.shake > 0 ? S.shake * .25 : 0, jx = (Math.random() - .5) * sh, jy = (Math.random() - .5) * sh;
-  if (S.mode === 'boat') boatCam(dt);
+  if (S.mode === 'intro') introCam();
+  else if (S.mode === 'boat') boatCam(dt);
   else if (S.mode === 'bfade') {}
   else if (S.mode === 'end' && S.t > 1) {   // 行き止まり：車のまわりをゆっくり回って見せる
     const a = (S.t - 1) * .35 + Math.atan2(-p.fx, -p.fz) + Math.PI * .85, r = 16;
@@ -1869,7 +1945,7 @@ function hud(p) {
     if (tmp2.z < 1) carsOnScreen.push([(tmp2.x + 1) / 2 * innerWidth, (1 - tmp2.y) / 2 * innerHeight, Math.hypot(o.position.x - camera.position.x, o.position.z - camera.position.z)]); }
   for (const L of LABELS) {
     const d = Math.hypot(L.x - camera.position.x, L.z - camera.position.z);
-    if (d > L.far || (L.offRoute && DECK(p.i)) || S.mode === 'boat') { if (L.on) { L.el.style.display = 'none'; L.on = 0; } continue; }
+    if (d > L.far || (L.offRoute && DECK(p.i)) || S.mode === 'boat' || S.mode === 'intro') { if (L.on) { L.el.style.display = 'none'; L.on = 0; } continue; }
     tmp2.set(L.x, L.y, L.z).project(camera);
     if (tmp2.z > 1 || Math.abs(tmp2.x) > 1.1 || Math.abs(tmp2.y) > 1.1) { if (L.on) { L.el.style.display = 'none'; L.on = 0; } continue; }
     const lx = (tmp2.x + 1) / 2 * innerWidth, ly = (1 - tmp2.y) / 2 * innerHeight;
