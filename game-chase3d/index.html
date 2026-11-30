@@ -107,7 +107,7 @@
 <button id="view"></button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1201a"></script>
+<script src="data.js?v=1201b"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1673,7 +1673,7 @@ function result() {
   let best = null; try { best = JSON.parse(localStorage.getItem('yuhi-chase3d-best3') || 'null'); } catch (e) {}
   const nb = !best || score <= best.score; if (nb) try { localStorage.setItem('yuhi-chase3d-best3', JSON.stringify({score, catches: S.catches, hit: ST.truck + ST.scrape, time: Math.round(S.time)})); } catch (e) {}
   const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
-  $('rtitle').textContent = S.catches ? '二町谷の埋立て地まで、たどりついた' : '一度もつかまらずに、埋立て地までたどりついた';
+  $('rtitle').textContent = '二町谷の埋立て地まで、たどりついた';   // 12/1 矢貫「「一度も捕まらずに」とあるが、埋立地までで捕まるケースは今までない」→ つかまった回数は表だけに
   $('rrows').innerHTML = [['つかまった（少ないほどよい）', S.catches + '回'], ['└ こちらから接触', ST.contact + '回'], ['└ 前をふさがれた', ST.blocked + '回'], ['└ 一般の車に接触', ST.traffic + '回'], ['壁をこすった（少ないほどよい）', ST.scrape + '回'], ['トラックにぶつかった（少ないほどよい）', ST.truck + '回'], ['ブレーキを踏んでいた時間（短いほどよい）', Math.round(ST.brakeT || 0) + '秒'],
     ['通った小説の舞台', `${SEICHI.filter(q => q.seen).length}／${SEICHI.length}か所`], ['横からの寄せに負けなかった', ST.keep + '回'], ['いちばん近づかれた', ST.closest < 99 ? ST.closest.toFixed(1) + 'm' : '―'], ['走った時間', mm(S.time)]]
     .map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
