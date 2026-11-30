@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /kiku/
+Disallow: /kanso/
+
+Sitemap: https://kajimachiyon.com/sitemap.xml

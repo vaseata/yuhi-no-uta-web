@@ -2,13 +2,14 @@
 <html lang="ja"><head><meta charset="UTF-8"/>
 <script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>夕日の歌 — 梶町よん</title>
-<meta name="description" content="「あの頃、こんなに寂れちまうなんて誰も思いもしなかったんだよ」駄目なところが、愛おしい。
-あなたにとっての宝物とは…"/>
+<title>夕日の歌 — 梶町よん｜小説・公式販売サイト</title>
+<meta name="description" content="小説『夕日の歌』（梶町よん）の公式販売サイト。発売中・2,530円（税込）、送料440円。このページから Square で安全にご購入いただけます。斜陽の港町・三崎を舞台にした長編と短編3作。ご購入のかたは全編の朗読（全10話）も聴けます。"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="夕日の歌 — 梶町よん"/>
 <meta property="og:description" content="斜陽の港町に世界で一番きれいな夕日が沈む。"/>
-<meta property="og:image" content="https://vaseata.github.io/yuhi-no-uta-web/lp-shop-jacket/assets/cover.jpg"/><meta property="og:url" content="https://vaseata.github.io/yuhi-no-uta-web/lp-shop-jacket/"/>
+<meta property="og:image" content="https://kajimachiyon.com/assets/ogp.jpg"/>
+<meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:url" content="https://kajimachiyon.com/"/>
+<meta property="og:site_name" content="夕日の歌"/><meta property="og:locale" content="ja_JP"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="shortcut icon" href="favicon.ico"/>
 <link rel="icon" type="image/svg+xml" href="assets/fav_yk.svg"/>
@@ -283,6 +284,7 @@ body.cta-on .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .cqa b{display:block;margin-bottom:.35em;font-size:11px;letter-spacing:.28em}
 .cqa .q{margin-right:9%;background:#26262a;border-bottom-left-radius:3px}.cqa .q b{color:var(--mag)}
 .cqa .a{margin-left:9%;background:var(--paper);color:#161617;border-bottom-right-radius:3px}.cqa .a b{color:var(--magd)}
+.cqa .qby{display:block;margin-top:.6em;font-size:11px;letter-spacing:.12em;text-align:right;opacity:.65}   /* 相談した人のペンネーム（任意） */
 .cmsg{background:#0b0b0c}
 .cmsg h2{font-size:clamp(20px,4.6vw,30px)}
 .mbody{max-width:34em;margin-top:1.8em}.mbody p{margin:0 0 1.1em;font-size:16px;line-height:2.15}
@@ -292,6 +294,7 @@ body.cta-on .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .tokusho summary{cursor:pointer;padding:.6em 0;letter-spacing:.1em;text-decoration:underline;text-underline-offset:.3em}
 .tokusho dl{margin:.6em 0 0;border-top:1px solid var(--line)}
 .tokusho dl>div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:1em;padding:.7em 0;border-bottom:1px solid var(--line)}
+.pvlink{max-width:440px;margin:.4em auto 0;text-align:left;font-size:13px}.pvlink a{color:#cfcfcf;letter-spacing:.1em;text-underline-offset:.3em;display:inline-block;padding:.6em 0}
 .tokusho dt{color:var(--mute)}.tokusho dd{margin:0;line-height:1.8}.tokusho .tbd{color:var(--yel)}
 @media(max-width:899px){.tokusho dl>div{grid-template-columns:1fr;gap:.2em}}
 .cfinal .lede{margin-bottom:1.6em}.cfinal .cdate{margin:.4em 0 1.8em}
@@ -312,8 +315,8 @@ main>section.ckanso{justify-content:flex-start;padding-top:96px;padding-bottom:1
 .kform{display:flex;flex-direction:column;gap:8px;margin-top:1.6em;text-align:left}
 .kform label,.kform legend{font-size:14px;font-weight:700;letter-spacing:.08em;margin-top:.9em}
 .kform fieldset{margin:0;padding:0;border:0}.kform legend{padding:0;margin-bottom:.6em}
-.kform textarea,.kform input[type=text]{width:100%;box-sizing:border-box;padding:.8em 1em;font:inherit;font-size:16px;line-height:1.8;color:var(--fg);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:6px;resize:vertical}
-.kform textarea:focus,.kform input[type=text]:focus{outline:none;border-color:var(--glow)}
+.kform textarea,.kform input[type=text],.kform input[type=email]{width:100%;box-sizing:border-box;padding:.8em 1em;font:inherit;font-size:16px;line-height:1.8;color:var(--fg);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:6px;resize:vertical}
+.kform textarea:focus,.kform input[type=text]:focus,.kform input[type=email]:focus{outline:none;border-color:var(--glow)}
 /* 感想は短い欄から（書くと伸びる）。見本はおにゃんどんの文を薄い字で */
 .kform textarea{min-height:3.9em;overflow:hidden}
 .kform textarea::placeholder{color:#8b8b8b;opacity:1}
@@ -357,7 +360,7 @@ main>section.ckanso{justify-content:flex-start;padding-top:96px;padding-bottom:1
 .cta:hover::after{transform:translate(4px,2px) rotate(4deg)}
 .cta:active{transform:translateY(1px);box-shadow:0 1px 5px rgba(0,0,0,.4)}
 .cta:disabled{opacity:.6;cursor:default;transform:none}
-.hero{--ctaw:max-content}.hero .cta{width:auto}.hero .cdate{width:var(--tw,auto)}
+.hero{--ctaw:max-content}.hero .cta{width:auto;min-width:var(--tw,0)}.hero .cdate{width:var(--tw,max-content);white-space:nowrap}
 /* 画面下の追従バー: 小さな券（見出しは省き、半券は「11.1」だけ） */
 .cta.sm{--stub:36px;font-size:13px;letter-spacing:.2em;padding:.6em calc(var(--stub) + 1.1em) .6em 1.2em}
 .cta.sm::before{content:""}.cta.sm::after{content:"11.1"}
@@ -457,14 +460,85 @@ main>section.csoudan{padding:64px 0}
  -webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .vrow{list-style:none;display:flex;gap:16px;width:max-content;margin:0;padding:0;animation:vmq var(--vd,60s) linear infinite}
 .vrow.rev{animation-direction:reverse}
-.vmq:hover .vrow,.vmq:focus-within .vrow,.vmq.hold .vrow{animation-play-state:paused}
+/* 帯はスクリプト（VOICES_JS）で流す: 押さえると止まり、ドラッグでついてきて、はじくと勢いで回る。マウスを乗せただけでは止めない
+   （オーナー 2026-11-08「マウスオーバーで止まるのは分かりにくい」）。スクリプトが動かないときは CSS のアニメーションのまま流れる */
+.vmq.js .vrow{animation:none;will-change:transform}
+.vmq.js{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.vmq.js.dragging{cursor:grabbing}
+.vmq img{-webkit-user-drag:none;pointer-events:none}
 @keyframes vmq{to{transform:translateX(calc(-50% - 8px))}}
-.vc{position:relative;flex:none;width:min(72vw,300px);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:.8em;
+.vc{position:relative;flex:none;width:min(var(--cw,300px),78vw);transform:rotate(var(--tilt,0deg));box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:.8em;
  padding:18px 20px 14px;background:rgba(248,243,230,.06);border:1px solid var(--line)}
-.vc p{margin:0;font-size:14.5px;line-height:1.9;text-align:left}
+.vc p{margin:0;font-size:14.5px;line-height:1.9;text-align:left;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.vc .vf{display:flex;align-items:baseline;justify-content:flex-end;gap:1em}
+.vc .vmo{display:none;margin-right:auto;padding:0;background:none;border:0;color:#ED6D46;font:inherit;font-size:12px;letter-spacing:.1em;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vc.clip .vmo{display:inline}
+/* 集めた札: 行は高さをそろえず中央で並べる（傾きの分だけ上下に余白） */
+.cvoices .vrow{align-items:center;padding:10px 0}
+.vc.v-instagram,.vc.v-kanso{color:#2b2622;border:0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.vc.v-instagram cite,.vc.v-kanso cite{color:#6d645a}
+.vc.v-instagram{padding:10px 10px 12px;gap:.55em;background:#f4f0e7}
+.vc.v-instagram img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.vc.v-instagram p{font-size:13.5px;line-height:1.8;-webkit-line-clamp:4;padding:0 4px}
+.vc.v-instagram .vf{padding:0 4px}
+.vc.v-instagram a{align-self:flex-end;padding:0 4px;font-size:11px;letter-spacing:.08em;color:#b4472c;text-decoration:none}
+.vc.v-kanso{padding:22px 22px 14px;background:#efe7d4 repeating-linear-gradient(180deg,transparent 0 calc(1.9em - 1px),rgba(196,82,47,.22) calc(1.9em - 1px) 1.9em);background-origin:content-box;background-clip:padding-box}
+.vc.v-kanso{background-color:#efe7d4;font-size:14.5px}   /* 罫の間隔（1.9em）を本文の行の高さに合わせる */
+.vlab{position:absolute;top:6px;left:22px;font-size:10px;letter-spacing:.2em;color:#b4472c}
+.vc.v-memo{color:#2b2622;border:0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.vc.v-memo cite{color:#6d645a}
+.vc.v-memo p{-webkit-line-clamp:8}   /* 幅をそろえて狭くなった分、行を足す（短い感想は切らずに全文） */
+/* わら半紙（粗い繊維の点々・少し黄ばんだ灰色）に、黄ばんだセロハンテープで留めたメモ */
+.vc.p-wara{padding:26px 22px 14px}
+.vc.p-wara,.vdlg.p-wara{background:#e3d8bc;
+ background-image:radial-gradient(rgba(90,70,40,.13) .7px,transparent 1.2px),radial-gradient(rgba(90,70,40,.09) .6px,transparent 1.1px),linear-gradient(170deg,rgba(255,255,255,.18),rgba(120,95,50,.08));
+ background-size:7px 9px,11px 5px,100% 100%;background-position:0 0,3px 2px,0 0}
+.vc.p-wara:before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:24px;transform:translateX(-50%) rotate(-4deg);
+ background:rgba(232,214,150,.72);box-shadow:0 1px 2px rgba(0,0,0,.18);
+ -webkit-mask:linear-gradient(90deg,transparent 0 2px,#000 2px calc(100% - 2px),transparent 0);mask:linear-gradient(90deg,transparent 0 2px,#000 2px calc(100% - 2px),transparent 0)}
+/* 郵便はがき（昭和の官製はがき: 左上に切手の枠、上に「郵便はがき」、右上に朱の郵便番号の枠 3＋2） */
+.vc.p-hagaki{padding:60px 22px 14px}
+.vc.p-hagaki,.vdlg.p-hagaki{background:#f3ecdb linear-gradient(175deg,rgba(255,255,255,.25),rgba(150,120,70,.07))}
+.vdlg.p-hagaki .vstamp,.vc.p-hagaki .vstamp{position:absolute;top:12px;left:14px;width:30px;height:38px;border:1px dashed rgba(200,67,42,.7)}
+.vdlg.p-hagaki .vhg,.vc.p-hagaki .vhg{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.45em;color:#c8432a;white-space:nowrap}
+.vdlg.p-hagaki .vzip,.vc.p-hagaki .vzip{position:absolute;top:14px;right:14px;display:flex;gap:3px}
+.vdlg.p-hagaki .vzip i,.vc.p-hagaki .vzip i{width:13px;height:18px;border:1.2px solid #c8432a;box-sizing:border-box}
+.vdlg.p-hagaki .vzip b,.vc.p-hagaki .vzip b{width:5px;align-self:center;height:1.2px;background:#c8432a}
+.vdlg{max-width:min(560px,88vw);padding:26px 26px 18px;background:#1b1a18;color:inherit;border:1px solid var(--line)}
+.vdlg::backdrop{background:rgba(0,0,0,.7)}
+.vdlg p{margin:0 0 1em;font-size:15px;line-height:2}
+.vdlg cite{display:block;font-style:normal;font-size:12px;letter-spacing:.1em;color:var(--mute);text-align:right}
+.vdlg cite:before{content:"── "}
+.vdlg .vdx{display:block;margin:1.2em auto 0;padding:.4em 1.4em;background:none;border:1px solid var(--line);color:inherit;font:inherit;font-size:13px;letter-spacing:.2em;cursor:pointer}
+/* 全文のポップアップも、開いた札と同じ昭和の紙に（オーナー 2026-11-10。長い感想が入る予定） */
+.vdlg{position:fixed;max-height:calc(86 * var(--vh));overflow:auto;font-size:15px}
+.vdlg.v-memo,.vdlg.v-kanso,.vdlg.v-instagram{color:#2b2622;border:0;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.vdlg.v-memo cite,.vdlg.v-kanso cite,.vdlg.v-instagram cite{color:#6d645a}
+.vdlg.v-memo .vdx,.vdlg.v-kanso .vdx,.vdlg.v-instagram .vdx{border-color:rgba(43,38,34,.35);color:#2b2622}
+.vdlg.v-instagram{background:#f4f0e7}
+.vdlg.v-kanso{padding-top:36px;background:#efe7d4 repeating-linear-gradient(180deg,transparent 0 calc(2em - 1px),rgba(196,82,47,.22) calc(2em - 1px) 2em);background-origin:content-box;background-clip:padding-box}
+.vdlg.v-kanso .vlab{top:12px;left:26px}
+.vdlg.p-wara{padding-top:40px}
+.vdlg.p-wara:before{content:"";position:absolute;top:0;left:50%;width:110px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(232,214,150,.72);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.vdlg.p-hagaki{padding-top:70px}
+/* お礼のひとこと（札の下に添える。細い罫で区切り、だれからかを朱の小さな字で。札では3行まで・全文はポップアップ） */
+.vre{margin:0;padding-top:.7em;border-top:1px dashed rgba(180,71,44,.45);font-size:13px;line-height:1.8;text-align:left}
+.vre b{display:block;font-size:10px;font-weight:500;letter-spacing:.2em;color:#b4472c}
+.vc .vre span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.vc.v-kanso .vre{background:#efe7d4}   /* 便箋の罫の上に、無地の紙をのせる */
+.vdlg .vre{margin:0 0 1em;font-size:14px;line-height:1.9}
+.vdlg .vre[hidden]{display:none}
+.vc cite:empty:before,.vdlg cite:empty:before{content:none}
 .vc p b{color:#ED6D46;font-weight:700}
 .vc cite{font-style:normal;font-size:12px;letter-spacing:.1em;color:var(--mute);text-align:right}
 .vc cite:before{content:"── "}
+/* 朱の名札（2026-11-11 B 案）。名前は上、下は梶町よんのお礼。全文のポップアップにも同じ札 */
+.vc cite,.vdlg cite{display:none}
+.vnm{position:absolute;top:-13px;left:14px;z-index:3;background:#c8432a;color:#fff;font-size:14px;font-weight:700;letter-spacing:.08em;line-height:1.25;padding:4px 12px;transform:rotate(-2deg);box-shadow:0 2px 4px rgba(0,0,0,.35);max-width:calc(100% - 28px);box-sizing:border-box}
+.vnm small{display:block;font-size:10px;font-weight:400;letter-spacing:.04em;opacity:.92}
+.vc .vnm~.vlab{left:auto;right:18px}
+.vdlg .vnm{position:relative;top:auto;left:auto;display:inline-block;margin:0 0 14px}
+.cvoices .vrow{padding:20px 0 10px}
 .vc.smp{padding-top:30px}
 .vsmp{position:absolute;top:8px;right:8px;padding:.1em .5em;border:1px solid #c4522f;color:#ED6D46;font-size:10px;letter-spacing:.2em}
 .cvoices .vmore{margin:1.2em 0 0}
@@ -673,6 +747,22 @@ main>section:not(#cast)>.wrap,.hero .herow{width:min(100% - 2 * var(--gut),var(-
 .fbcurl{position:absolute;left:0;bottom:0;width:34px;height:34px;z-index:4;pointer-events:none;background:linear-gradient(45deg,#2a2725 0,#2a2725 48%,#d9d4c8 50%,#f4f1ea 70%,#e6e1d6 100%);box-shadow:3px -3px 6px rgba(0,0,0,.25);transition:width .25s,height .25s}
 .fbst:hover .fbcurl{width:46px;height:46px}
 .fbook.end .fbcurl{display:none}
+/* 試し読みの終わり: 誌面の下の一行と小さなチケット、拡大表示の最後の1枚（2026-10-29） */
+.fbbuy{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:16px 0 0;padding:12px 0 0;border-top:1px solid rgba(239,230,210,.18)}
+.fbbuy p{margin:0;font-size:13px;line-height:1.8;letter-spacing:.08em;color:#d9cfbd}
+.fbbuy .fbe{display:none;color:#f3b9a4}.fbook.end .fbbuy .fbe{display:inline}
+.fbbuy .cta.sm{flex:none}
+.fbbuy .nw,.lbe2 .nw{white-space:nowrap}
+.lb figure[hidden]{display:none}
+.lbend{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px}
+.lbend[hidden]{display:none}
+.lbcard{width:100%;max-width:420px;padding:40px 28px 30px;background:#f4ecdc;color:#2a211c;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.lbe1{margin:0 0 14px;font-size:20px;letter-spacing:.14em;font-weight:600}
+.lbe2{margin:0 0 24px;font-size:14px;line-height:1.9;letter-spacing:.06em;color:#4a3f37}
+.lbcard .cta.sm{display:inline-flex}
+.lbe3{display:flex;justify-content:center;gap:10px;margin:22px 0 0}
+.lb .lbe3 button{position:static;padding:.45em 1.1em;border:1px solid rgba(42,33,28,.35);background:transparent;color:#2a211c;font-size:12px;letter-spacing:.16em}
+.lb .lbe3 button:hover{background:rgba(42,33,28,.06)}
 .fbzoom{position:absolute;right:8px;bottom:8px;z-index:5;padding:.3em .8em;border:0;border-radius:0;background:rgba(20,17,16,.8);color:#f2e6c9;font:inherit;font-size:11px;letter-spacing:.2em;cursor:zoom-in}
 .fbzoom:hover,.fbzoom:focus-visible{background:#c4522f}
 .fbnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0}
@@ -694,6 +784,7 @@ main>section:not(#cast)>.wrap,.hero .herow{width:min(100% - 2 * var(--gut),var(-
 /* 購入ボタンのそばの安心の一言（値段・支払い） */
 .ctanote{margin:.9em 0 0;font-size:11.5px;letter-spacing:.08em;line-height:1.7;color:var(--mute);text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .ctanote.cnx{margin:.9em 0 0;text-align:center}
+.ctanote.cpre{margin:0 0 .8em;text-align:center}
 .cta .ctl{white-space:nowrap}
 @media(max-width:520px){.sticky .cta.sm{letter-spacing:.06em;padding-left:.9em;padding-right:calc(var(--stub) + .7em)}.sticky>span{min-width:0;font-size:12px;line-height:1.5}}
 .hero .ctanote{width:100%}
@@ -766,8 +857,37 @@ button.cta i.pm:before{font-size:6px}
 .kform button.cta:hover{background:rgba(243,154,120,.12)}
 /* おにゃんどんの吹き出しは改行を入れず、語の途中で折れないように（オーナー指示 2026-10-15） */
 .nekosay p{word-break:auto-phrase;text-wrap:pretty}.nekosay .nw{white-space:nowrap}
+/* お知らせの欄: 感想の章と続くので上の余白を詰める。ボタンの〒は✉に（案 2026-11-07） */
+main>section.coshirase{padding-top:40px;min-height:0}
+#of button.cta::before{content:"✉"}
 /* おにゃんどんにそうだんするボタンは、〒の代わりに肉球（オーナー指示 2026-10-15） */
-#sf2 button.cta::before{content:"";width:15px;height:15px;background:#f39a78;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.6'/%3E%3Cellipse cx='5' cy='10.6' rx='2.2' ry='2.7' transform='rotate(-18 5 10.6)'/%3E%3Cellipse cx='9.3' cy='6.2' rx='2.2' ry='2.8' transform='rotate(-6 9.3 6.2)'/%3E%3Cellipse cx='14.7' cy='6.2' rx='2.2' ry='2.8' transform='rotate(6 14.7 6.2)'/%3E%3Cellipse cx='19' cy='10.6' rx='2.2' ry='2.7' transform='rotate(18 19 10.6)'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.6'/%3E%3Cellipse cx='5' cy='10.6' rx='2.2' ry='2.7' transform='rotate(-18 5 10.6)'/%3E%3Cellipse cx='9.3' cy='6.2' rx='2.2' ry='2.8' transform='rotate(-6 9.3 6.2)'/%3E%3Cellipse cx='14.7' cy='6.2' rx='2.2' ry='2.8' transform='rotate(6 14.7 6.2)'/%3E%3Cellipse cx='19' cy='10.6' rx='2.2' ry='2.7' transform='rotate(18 19 10.6)'/%3E%3C/svg%3E") center/contain no-repeat}
+#sf2 button.cta::before,.sfopen::before{content:"";width:15px;height:15px;background:#f39a78;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.6'/%3E%3Cellipse cx='5' cy='10.6' rx='2.2' ry='2.7' transform='rotate(-18 5 10.6)'/%3E%3Cellipse cx='9.3' cy='6.2' rx='2.2' ry='2.8' transform='rotate(-6 9.3 6.2)'/%3E%3Cellipse cx='14.7' cy='6.2' rx='2.2' ry='2.8' transform='rotate(6 14.7 6.2)'/%3E%3Cellipse cx='19' cy='10.6' rx='2.2' ry='2.7' transform='rotate(18 19 10.6)'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.6'/%3E%3Cellipse cx='5' cy='10.6' rx='2.2' ry='2.7' transform='rotate(-18 5 10.6)'/%3E%3Cellipse cx='9.3' cy='6.2' rx='2.2' ry='2.8' transform='rotate(-6 9.3 6.2)'/%3E%3Cellipse cx='14.7' cy='6.2' rx='2.2' ry='2.8' transform='rotate(6 14.7 6.2)'/%3E%3Cellipse cx='19' cy='10.6' rx='2.2' ry='2.7' transform='rotate(18 19 10.6)'/%3E%3C/svg%3E") center/contain no-repeat}
+/* 相談の Q&A は横にめくる1列に（相談が増えても章が伸びない。オーナー指示 2026-11-07）。スマホは画面の端まで流し、次の組の端を見せる */
+.csoudan .sqrail{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;overflow-anchor:none;
+ margin:clamp(20px,calc(3.5 * var(--svh)),36px) 0 0;padding:2px 0 6px;text-align:left}
+.csoudan .sqrail::-webkit-scrollbar{display:none}
+#sqalive{display:contents}
+.csoudan .sqrail .cqa{flex:0 0 min(86%,440px);max-width:none;margin:0;gap:10px;align-content:start;scroll-snap-align:start}
+.cqa .at{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
+.cqa.open .at{display:block;-webkit-line-clamp:unset;overflow:visible}
+.sqmore{display:block;margin:.6em 0 0 auto;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--magd);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sqnav{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0 0}
+.sqnav[hidden]{display:none}
+.sqnav button{width:44px;height:44px;padding:0;border:1px solid rgba(243,154,120,.6);border-radius:0;background:transparent;color:#f39a78;font:inherit;font-size:16px;cursor:pointer;transition:background .2s,opacity .2s}
+.sqnav button:hover:not(:disabled){background:rgba(243,154,120,.12)}
+.sqnav button:disabled{opacity:.28;cursor:default}
+.sqn{min-width:4.5em;font-size:13px;letter-spacing:.14em;color:var(--mute);text-align:center}.sqn b{font-weight:600;color:var(--fg)}.sqn i{font-style:normal}
+@media(max-width:899px){.csoudan .sqrail{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));padding-left:var(--gut);padding-right:var(--gut);scroll-padding-left:var(--gut)}
+ .csoudan .sqrail .cqa{flex-basis:84%}}
+/* そうだんを送る欄は、細い枠のボタンの下にたたむ（押すと開く） */
+.sfold,.sfold:last-of-type{margin:2.4em 0 0;padding:0;border:0}.sfopen::after{content:none!important}
+.sfopen{list-style:none;display:flex;align-items:center;justify-content:center;gap:.7em;min-height:44px;font-weight:600;width:fit-content;max-width:100%;margin:0 auto;padding:11px 18px;box-sizing:border-box;
+ border:1px solid rgba(243,154,120,.6);color:var(--fg);font-size:13px;letter-spacing:.12em;cursor:pointer;transition:background .2s}
+.sfopen::-webkit-details-marker{display:none}
+.sfopen::before{display:inline-block;flex:none}
+.sfopen:hover{background:rgba(243,154,120,.12)}
+.sfopen i{font-style:normal;color:#f39a78;transition:transform .2s}.sfold[open] .sfopen i{transform:rotate(45deg)}
+.csoudan .sfold .sform{max-width:640px;margin:1.6em auto 0;padding-top:0;border-top:0;text-align:left}.sfold .sfh{display:none}
 /* 藤沢さんのメッセージは本文と別の、さりげない手紙に: 中央寄せ・少し小さく・手書きの書体（オーナー指示 2026-10-15） */
 .cmsg .wrap{text-align:center}
 .cmsg h2,.cmsg .mbody,.cmsg .msign{font-family:"Klee One",var(--font,serif)}
@@ -787,7 +907,7 @@ button.cta i.pm:before{font-size:6px}
 .tk-g .sticky a.cta.sm{color:#fbe9df}
 /* 角丸をやめて、昭和の印刷物の四角い角に（ボタンが映画の入場券になったのに合わせて。オーナー指示 2026-10-15）。
    地図のピンと番号・おにゃんどんの丸い絵・ランプやリールなど「丸い物」は丸のまま。吹き出しだけ、ほんの少し丸める */
-.player,.tab.pl,.plth,.ovwrap,.vbox,.qimg,.qv,.mapbox,.mosaic figure,.place figure,.gallery img,.kform input[type=text],.kform textarea,.tokusho,.cbook{border-radius:0!important}
+.player,.tab.pl,.plth,.ovwrap,.vbox,.qimg,.qv,.mapbox,.mosaic figure,.place figure,.gallery img,.kform input[type=text],.kform input[type=email],.kform textarea,.tokusho,.cbook{border-radius:0!important}
 .fsbtn,.share a,.share button,.qnav button,.kopt span,.kari,.ghost,.mchip,.mchips button{border-radius:0!important}
 .cqa p,.nekosay p{border-radius:3px!important}
 .totop,.fpnav button span{border-radius:0!important}
@@ -938,15 +1058,94 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 .pin.on span{box-shadow:0 0 0 2px rgba(14,14,15,.8),0 0 0 8px rgba(237,109,70,.28)}   /* 選んだピンの輪も朱に */
 /* yk マーク */
 .ykm{display:inline-block;width:auto;vertical-align:middle}
-.jfoot{text-align:center}.yk-f{display:block;height:34px;margin:0 auto 14px;opacity:.9}
+.jfoot{text-align:center}.yk-f{display:block;height:46px;margin:0 auto 18px}
+.jcr{margin:0 0 1.4em!important;font-size:12.5px;letter-spacing:.12em;line-height:1.9}.jcr span{display:block;font-size:11px;letter-spacing:.14em;opacity:.75}
+.jbyk{display:flex;align-items:center;gap:.7em}.jbt .jbyk{justify-content:center}.yk-h,.yk-b{height:1.6em;letter-spacing:0}
 .jst{display:inline-flex;align-items:center;gap:10px}.yk-s{height:22px}
+.jpv{margin:0 0 1.4em!important;font-size:13px;letter-spacing:.12em}.jpv a{color:inherit;text-underline-offset:.3em;display:inline-block;padding:.4em 0}
+/* 公開前の点検（2026-10-25）: 年配の読者向けに、買うかどうかを決める字（値段・送料・発売日）を大きく／購入ボタンの字を白に（コントラスト）／
+   章へ飛んだ直後に1秒ほど真っ黒に見えたので、浮かび上がる動きを短く */
+.ctanote{font-size:14px;letter-spacing:.06em}
+.cfinal .cdate{font-size:16px}
+/* ヒーローの発売日も 14px に（10/27 の残タスク）。購入ボタンと広い方の幅にそろえるので、大きくしても折れない（lp_shop_std の fit）。2026-10-28
+   券面の値段・送料（.tnote）は 14px にすると購入欄が煩雑に見えたので、元の .6em のまま（オーナー 2026-10-28。値段は購入欄の下の本の情報にもある） */
+.hero .cdate{font-size:14px}
+@media(max-width:899px){.ctanote{font-size:14px}.hero .cdate{font-size:14px}}
+.tk-g a.cta,.tk-g .sticky a.cta.sm{color:#fff}
+html.js .fpr{transition-duration:.45s}
+html.js .in .fpr:nth-child(2){transition-delay:.05s}html.js .in .fpr:nth-child(3){transition-delay:.1s}html.js .in .fpr:nth-child(4){transition-delay:.15s}html.js .in .fpr:nth-child(n+5){transition-delay:.2s}
+/* 最初の画面のご感想の一句（lp_shop.hero_voice。2026-11-21）: 購入ボタンの下に、朱の細い線と明朝の一句。押すと「ご感想」の章へ */
+.hvoice{display:block;max-width:30em;margin-top:1.6em;padding:.15em 0 .15em 1em;border-left:2px solid var(--shu,#ED6D46);color:#f3f2f0;text-decoration:none}
+.hvq{display:block;font-size:15px;line-height:1.75;letter-spacing:.04em;word-break:auto-phrase;text-wrap:pretty}
+.hvn{display:block;margin-top:.35em;font-size:12.5px;letter-spacing:.08em;color:#bdb8b2}
+.hvoice:hover .hvn,.hvoice:focus-visible .hvn{color:var(--shu,#ED6D46)}
+/* 丸いシール（ヒーローの本の肩に貼る。buy.seal） */
+.jseal{position:absolute;z-index:3;top:calc(var(--w)*-.16);right:calc(var(--w)*-.24);width:calc(var(--w)*.52);height:calc(var(--w)*.52);min-width:58px;min-height:58px;color:#fff6ea;display:grid;place-items:center;transform:rotate(12deg);pointer-events:none}
+/* 増刷中の一文: マスキングテープで仮に貼った見え方（オーナー指示 2026-11-10。両端はちぎった跡） */
+.ctanote.jtape{position:relative;z-index:0;display:block;width:fit-content;max-width:100%;margin-top:.9em;padding:.42em 1.15em .38em;color:#33271f;font-size:13.5px;font-weight:600;letter-spacing:.03em;line-height:1.5;opacity:1;transform:rotate(-1.4deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.ctanote.jtape::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%,rgba(90,60,20,.07)),#e6d7b2;opacity:.93;clip-path:polygon(0 0.00%,4px 16.67%,0 33.33%,4px 50.00%,0 66.67%,4px 83.33%,0 100.00%,100% 100.00%,calc(100% - 4px) 83.33%,100% 66.67%,calc(100% - 4px) 50.00%,100% 33.33%,calc(100% - 4px) 16.67%,100% 0.00%)}
+.ctanote.cnx.jtape{transform:rotate(1.1deg)}
+@media(max-width:899px){.ctanote.jtape{font-size:min(12.5px,3.45vw);white-space:nowrap;padding:.42em .8em .38em;letter-spacing:0}}
+.jseal .jsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.jseal.jtop{display:none}
+@media(max-width:899px){.book3d .jseal{display:none}.jseal.jtop{display:grid;--w:215px;top:26px;right:20px}}
+/* 12月の提案（2026-12-01）: 第2刷の添え書き・季節の一行・粉雪・店舗の案内・見本の帯 */
+/* 惹句の上の札: 昭和のクリスマスシール（目打ちのある生成りの紙・左に灯台の小窓・朱の字）。少し傾けて貼った見え方 */
+.jeb{display:inline-flex;align-items:center;gap:.75em;margin:0 0 .8em 4px;padding:.38em .9em .38em .38em;background:#efe8da;color:#a8301f;transform:rotate(-2deg);
+  font-family:"Shippori Mincho",serif;font-size:13.5px;font-weight:700;letter-spacing:.18em;line-height:1.35;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));position:relative;z-index:0}
+.jeb::before{content:"";position:absolute;inset:-3px;z-index:-1;background:radial-gradient(circle,transparent 2.2px,#efe8da 2.7px) center/7px 7px round}
+.jebi{display:block;width:30px;height:36px;flex:none;outline:1px solid rgba(168,48,31,.35);outline-offset:2px}
+.jebw{display:flex;flex-direction:column;gap:.15em}
+.jebx{font-family:"Shippori Mincho",Georgia,serif;font-size:max(10px,.72em);font-weight:700;letter-spacing:.14em;color:#a8301f}
+@media(max-width:899px){.jeb{font-size:12px;letter-spacing:.12em;padding:.32em .75em .32em .32em}}
+.jxmas{position:relative}
+/* 購入ボタンに積もった雪（チケットの上の縁の内側。切り欠きは残る） */
+.jsnowy.tk-g a.cta::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border:0;padding:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 26' preserveAspectRatio='none'%3E%3Cpath d='M0 0H200V12C192 16 184 11 176 14C170 17 168 23 164 23C160 23 161 16 154 15C144 14 138 19 128 18C118 17 112 10 100 12C92 13 88 18 80 18C72 18 66 12 56 14C50 15 49 22 46 22C43 22 43 15 38 14C26 12 14 18 0 12Z' fill='%23000' fill-opacity='.28' transform='translate(0 2.6)'/%3E%3Cpath d='M0 0H200V12C192 16 184 11 176 14C170 17 168 23 164 23C160 23 161 16 154 15C144 14 138 19 128 18C118 17 112 10 100 12C92 13 88 18 80 18C72 18 66 12 56 14C50 15 49 22 46 22C43 22 43 15 38 14C26 12 14 18 0 12Z' fill='%23d9d1c4' transform='translate(0 1.3)'/%3E%3Cpath d='M0 0H200V12C192 16 184 11 176 14C170 17 168 23 164 23C160 23 161 16 154 15C144 14 138 19 128 18C118 17 112 10 100 12C92 13 88 18 80 18C72 18 66 12 56 14C50 15 49 22 46 22C43 22 43 15 38 14C26 12 14 18 0 12Z' fill='%23f4f1ea'/%3E%3Cpath d='M0 3H200V6C170 8 140 4 100 6C60 8 30 4 0 6Z' fill='%23fff'/%3E%3C/svg%3E") 0 0/200px 10px repeat-x;pointer-events:none;z-index:2}
+.jsnowy.tk-g a.cta.xl::before{height:13px;background-size:240px 13px}
+.jsnowy.tk-g a.cta.sm::before{content:none}
+/* 雪の分だけ、ボタンの字を少し下げる */
+.jsnowy.tk-g a.cta.xl{padding-top:16px}
+/* 店舗の案内の札の上にも、うっすら */
+.jsnowy .hstores{position:relative}.jsnowy .hstores::before{content:"";position:absolute;left:-1px;right:-1px;top:-6px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 26' preserveAspectRatio='none'%3E%3Cpath d='M0 0H200V12C192 16 184 11 176 14C170 17 168 23 164 23C160 23 161 16 154 15C144 14 138 19 128 18C118 17 112 10 100 12C92 13 88 18 80 18C72 18 66 12 56 14C50 15 49 22 46 22C43 22 43 15 38 14C26 12 14 18 0 12Z' fill='%23000' fill-opacity='.28' transform='translate(0 2.6)'/%3E%3Cpath d='M0 0H200V12C192 16 184 11 176 14C170 17 168 23 164 23C160 23 161 16 154 15C144 14 138 19 128 18C118 17 112 10 100 12C92 13 88 18 80 18C72 18 66 12 56 14C50 15 49 22 46 22C43 22 43 15 38 14C26 12 14 18 0 12Z' fill='%23d9d1c4' transform='translate(0 1.3)'/%3E%3Cpath d='M0 0H200V12C192 16 184 11 176 14C170 17 168 23 164 23C160 23 161 16 154 15C144 14 138 19 128 18C118 17 112 10 100 12C92 13 88 18 80 18C72 18 66 12 56 14C50 15 49 22 46 22C43 22 43 15 38 14C26 12 14 18 0 12Z' fill='%23f4f1ea'/%3E%3Cpath d='M0 3H200V6C170 8 140 4 100 6C60 8 30 4 0 6Z' fill='%23fff'/%3E%3C/svg%3E") 0 0/170px 14px repeat-x;pointer-events:none}
+/* 降る雪の canvas（文字より下の層） */
+.jsnowc{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
+/* 購入欄・フッター: 背景の上・中身の下に（isolation で重なりを閉じ、canvas を -1 に） */
+[data-snow]{position:relative;isolation:isolate}[data-snow]>.jsnowc{z-index:-1}
+/* 窓ガラスのスノースプレー（右上の角・うすく・動かさない）。文字より下の層 */
+.jspray{position:absolute;top:76px;right:56px;width:330px;height:auto;z-index:1;pointer-events:none;opacity:.17}
+.mihonbar~* .jspray{top:98px}
+@media(max-width:899px){.jspray{width:190px;top:58px;right:-14px;opacity:.15}.mihonbar~* .jspray{top:80px}}
+.jgar{position:absolute;left:0;right:0;top:0;width:100%;height:72px;z-index:3;pointer-events:none;overflow:hidden}
+/* 点滅球: 2つの組を、間をずらして「パッ・パッ」と切り替える（なめらかには変えない） */
+.jfa,.jfb{animation:none}
+@keyframes jfl{0%{opacity:1}55%{opacity:.18}}
+@media(prefers-reduced-motion:reduce){.jfa,.jfb{animation:none}}
+.mihonbar~* .jgar-h{top:22px}
+/* 電球は PC だけ・点灯したまま・少し暗く（スマホは最初の画面を詰めるため出さない。2026-12-01 討議） */
+.jgar{opacity:.85}@media(max-width:899px){.jgar{display:none}}
+/* 店舗の案内: デパートの「ご案内」の札のような破線の1行（ご感想を最初の画面から押し出さない高さに） */
+.hstores{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .8em;width:fit-content;max-width:100%;margin-top:1em;padding:.4em .85em;border:1px dashed rgba(239,230,210,.4);border-radius:2px;color:#f3f2f0;text-decoration:none}
+.hsl{font-size:13.5px;letter-spacing:.02em}
+.hsn{font-size:12.5px;letter-spacing:.06em;color:#d9cfc2}
+.hstores:hover,.hstores:focus-visible{border-color:var(--shu,#ED6D46)}.hstores:hover .hsn{color:var(--shu,#ED6D46)}
+/* 購入欄の贈りものの一言 */
+.jgift{margin:0 0 .9em;font-family:"Shippori Mincho",serif;font-size:16px;letter-spacing:.14em;color:#efe8da}
+.mihonbar{position:fixed;left:0;right:0;top:0;z-index:60;background:#3a3633;color:#fff;font-weight:700;text-align:center;font-size:12px;padding:4px 8px;letter-spacing:.06em}
+.hero .cdate:has(+ .jrn){margin-bottom:.35em}
+/* 第2刷: 昭和の新聞広告の「重版」のような、朱の細いハンコ */
+.jrn{margin:0 0 1em}
+.jrn span{display:inline-block;padding:.1em .5em;border:1px solid rgba(237,109,70,.6);border-radius:2px;color:#ED6D46;font-family:"Shippori Mincho",serif;font-weight:700;font-size:11px;letter-spacing:.2em;transform:rotate(-3deg)}
+/* PC では発売日の右に並べて、左の列を低く保つ（本を最初の画面に入れるため） */
+.hero .cdate:has(+ .jrn){margin-bottom:.9em}.hero .jrn{position:relative;height:0;margin:0}.hero .jrn span{position:absolute;left:calc(var(--tw,11em) + 1em);bottom:calc(.9em + 1px);white-space:nowrap}
+.jseal span{position:relative;font-family:"Shippori Mincho",serif;font-weight:700;font-size:max(11.5px,calc(var(--w)*.098));line-height:1.3;letter-spacing:.02em;text-align:center;white-space:nowrap;transform:translate(-2%,-4%)}
 </style>
-<meta name="robots" content="noindex,nofollow"/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&amp;text=0126LR%E2%80%A6%E3%80%81%E3%80%82%E3%80%85%E3%80%8C%E3%80%8D%E3%81%82%E3%81%84%E3%81%86%E3%81%88%E3%81%8B%E3%81%8C%E3%81%8D%E3%81%91%E3%81%92%E3%81%93%E3%81%95%E3%81%97%E3%81%98%E3%81%99%E3%81%9B%E3%81%9D%E3%81%9F%E3%81%A0%E3%81%A1%E3%81%A3%E3%81%A4%E3%81%A6%E3%81%A7%E3%81%A8%E3%81%A9%E3%81%AA%E3%81%AB%E3%81%AE%E3%81%AF%E3%81%B6%E3%81%B8%E3%81%B9%E3%81%BE%E3%81%BF%E3%82%80%E3%82%82%E3%82%83%E3%82%84%E3%82%88%E3%82%89%E3%82%8A%E3%82%8B%E3%82%8C%E3%82%8D%E3%82%92%E3%82%93%E3%82%A3%E3%82%A8%E3%82%AD%E3%82%AF%E3%82%B5%E3%82%B7%E3%82%BD%E3%83%83%E3%83%89%E3%83%94%E3%83%95%E3%83%97%E3%83%9D%E3%83%9F%E3%83%A7%E3%83%AA%E3%83%AC%E3%83%AD%E3%83%B3%E3%83%BC%E4%B8%80%E4%B8%89%E4%B8%8A%E4%B8%96%E4%BA%BA%E4%BB%8A%E4%BC%9A%E4%BD%95%E4%BD%9C%E5%83%8F%E5%85%89%E5%87%BA%E5%88%86%E5%88%A5%E5%8D%8A%E5%8D%97%E5%8D%98%E5%8E%9F%E5%8F%B0%E5%90%88%E5%90%8C%E5%90%8D%E5%90%91%E5%93%81%E5%96%AB%E5%96%B6%E5%9C%A8%E5%A0%B4%E5%A1%8A%E5%A4%95%E5%A4%9A%E5%AE%8F%E5%AE%9A%E5%AE%9F%E5%B0%8F%E5%B3%B6%E5%B4%8E%E5%B8%B8%E5%B9%B4%E5%BA%97%E5%BA%A6%E5%BF%83%E6%80%9D%E6%83%85%E6%84%9F%E6%85%8E%E6%89%80%E6%8A%98%E6%8A%BC%E6%8C%81%E6%8F%8F%E6%96%B9%E6%97%A5%E6%98%A0%E6%99%82%E6%99%AF%E6%9A%AE%E6%9B%B8%E6%9C%80%E6%9C%88%E6%9C%97%E6%9C%B4%E6%A2%B6%E6%A7%98%E6%AD%8C%E6%B0%97%E6%B2%88%E6%B2%A2%E6%B5%A6%E6%B5%AE%E6%B8%AF%E7%88%86%E7%89%A9%E7%94%BA%E7%95%8C%E7%95%AA%E7%99%BA%E7%99%BB%E7%9E%AC%E7%A4%BE%E7%A8%BF%E7%AB%AF%E7%AD%86%E7%B0%A1%E7%B1%8D%E7%B4%A0%E7%B6%B4%E7%BD%AE%E8%80%85%E8%87%AA%E8%88%9E%E8%8C%B6%E8%8D%92%E8%91%97%E8%97%A4%E8%A1%8C%E8%A6%8B%E8%A7%A6%E8%A8%AD%E8%A8%B3%E8%AA%9E%E8%AA%AC%E8%AA%AD%E8%B1%A1%E8%BA%AB%E8%BE%BC%E9%96%93%E9%A2%A8%EF%BC%8F%EF%BC%9A%EF%BC%9F&amp;display=swap"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&amp;text=0126LR%E2%80%A6%E3%80%81%E3%80%82%E3%80%85%E3%80%8C%E3%80%8D%E3%81%82%E3%81%84%E3%81%86%E3%81%88%E3%81%8B%E3%81%8C%E3%81%8D%E3%81%91%E3%81%92%E3%81%93%E3%81%95%E3%81%97%E3%81%98%E3%81%99%E3%81%9B%E3%81%9D%E3%81%9F%E3%81%A0%E3%81%A1%E3%81%A3%E3%81%A4%E3%81%A6%E3%81%A7%E3%81%A8%E3%81%A9%E3%81%AA%E3%81%AB%E3%81%AE%E3%81%AF%E3%81%B6%E3%81%B8%E3%81%B9%E3%81%BE%E3%81%BF%E3%82%80%E3%82%82%E3%82%83%E3%82%84%E3%82%88%E3%82%89%E3%82%8A%E3%82%8B%E3%82%8C%E3%82%8D%E3%82%92%E3%82%93%E3%82%A3%E3%82%A8%E3%82%AD%E3%82%AF%E3%82%B5%E3%82%B7%E3%82%BD%E3%83%83%E3%83%89%E3%83%94%E3%83%95%E3%83%97%E3%83%9D%E3%83%9F%E3%83%A7%E3%83%AA%E3%83%AC%E3%83%AD%E3%83%B3%E3%83%BC%E4%B8%80%E4%B8%89%E4%B8%8A%E4%B8%96%E4%BA%BA%E4%BB%8A%E4%BC%9A%E4%BD%95%E4%BD%9C%E5%83%8F%E5%85%89%E5%87%BA%E5%88%86%E5%88%8A%E5%88%A5%E5%8D%8A%E5%8D%97%E5%8D%98%E5%8E%9F%E5%8F%B0%E5%90%88%E5%90%8C%E5%90%8D%E5%90%91%E5%93%81%E5%96%AB%E5%96%B6%E5%9C%A8%E5%A0%B4%E5%A1%8A%E5%A4%95%E5%A4%9A%E5%AE%8F%E5%AE%9A%E5%AE%9F%E5%B0%8F%E5%B3%B6%E5%B4%8E%E5%B8%B8%E5%B9%B4%E5%BA%97%E5%BA%A6%E5%BF%83%E6%80%9D%E6%83%85%E6%84%9F%E6%85%8E%E6%89%80%E6%8A%98%E6%8A%BC%E6%8C%81%E6%8F%8F%E6%96%B9%E6%97%A5%E6%98%A0%E6%99%82%E6%99%AF%E6%9A%AE%E6%9B%B8%E6%9C%80%E6%9C%88%E6%9C%97%E6%9C%B4%E6%A2%B6%E6%A7%98%E6%AD%8C%E6%B0%97%E6%B2%88%E6%B2%A2%E6%B5%A6%E6%B5%AE%E6%B8%AF%E7%88%86%E7%89%A9%E7%94%BA%E7%95%8C%E7%95%AA%E7%99%BA%E7%99%BB%E7%9E%AC%E7%A4%BE%E7%A8%BF%E7%AB%AF%E7%AD%86%E7%B0%A1%E7%B1%8D%E7%B4%A0%E7%B6%B4%E7%BD%AE%E8%80%85%E8%87%AA%E8%88%9E%E8%8C%B6%E8%8D%92%E8%91%97%E8%97%A4%E8%A1%8C%E8%A6%8B%E8%A7%A6%E8%A8%AD%E8%A8%B3%E8%AA%9E%E8%AA%AC%E8%AA%AD%E8%B1%A1%E8%BA%AB%E8%BE%BC%E9%96%93%E9%A2%A8%EF%BC%8F%EF%BC%9A%EF%BC%9F&amp;display=swap"/>
+<link rel="canonical" href="https://kajimachiyon.com/"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Book", "name": "夕日の歌", "inLanguage": "ja", "alternateName": "A song for dusk", "author": {"@type": "Person", "name": "梶町よん"}, "isbn": "9784991496202", "numberOfPages": 234, "bookFormat": "https://schema.org/Paperback", "datePublished": "2026-11-01", "publisher": {"@type": "Organization", "name": "ミサキプレッソ合同会社"}, "description": "斜陽の港町に世界で一番きれいな夕日が沈む。駄目なところが、愛おしい。長編「夕日の歌」と短編3作を収録。", "url": "https://kajimachiyon.com/", "image": "https://kajimachiyon.com/assets/ogp.jpg", "offers": {"@type": "Offer", "price": "2530", "priceCurrency": "JPY", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "url": "https://square.link/u/3fxWmzzQ", "seller": {"@type": "Organization", "name": "ミサキプレッソ合同会社"}, "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "440", "currency": "JPY"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "JP"}}}}</script>
 <style>/*vhfix*/:root{--svh:1svh;--vh:1vh}</style><script>(function(){var r=document.documentElement,w=0;function m(){if(innerWidth===w)return;w=innerWidth;var h=innerHeight/100+"px";r.style.setProperty("--svh",h);r.style.setProperty("--vh",h)}m();addEventListener("resize",m);addEventListener("orientationchange",function(){w=0;setTimeout(m,250)})})();</script>
 </head>
-<body class="tk-g" data-deadline="" data-site="https://vaseata.github.io/yuhi-no-uta-web/lp-shop-jacket" data-share="「夕日の歌」梶町よん — 斜陽の港町に、世界で一番きれいな夕日が沈む。">
-<div class="dummybar">仮のページです — 確認用。購入先などは準備中です</div>
+<body class="tk-g" data-deadline="" data-site="https://kajimachiyon.com" data-share="「夕日の歌」梶町よん — 斜陽の港町に、世界で一番きれいな夕日が沈む。">
+
 <header class="hero jhero" id="top" data-label="トップ">
 <div class="herobg"><video id="herovid" class="herovid" src="assets/hero_3d930a73.mp4" poster="assets/hero_3d930a73.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>
 <div class="herow">
@@ -955,14 +1154,14 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
   <p class="catch" aria-label="斜陽の港町に世界で一番きれいな夕日が沈む。">斜陽の港町に<br/>世界で一番きれいな夕日が沈む。</p>
   <div class="tblock">
    <div><h1 class="ttl"><span class="vh">夕日の歌</span><img class="tyoko" src="assets/logo_title_yoko.svg" alt="" width="181" height="48"/><small>A song for dusk</small></h1>
-   <p class="by">梶町よん</p></div>
+   <p class="by jbyk"><img class="ykm yk-h" src="assets/logo_yk.svg" alt="" width="34" height="34"/>梶町よん</p></div>
    <button type="button" class="book3d hm" data-auto="1" aria-label="『夕日の歌』の本を回して見る"><span class="bshadow"></span><span class="bk"><span class="bf bfront"></span><span class="bf bback"><i class="nk nkear" aria-hidden="true"></i><i class="nk nkeye" aria-hidden="true"></i></span><span class="bf bspine"></span><span class="bf bpr"></span><span class="bf bpt"></span><span class="bf bpb"></span></span></button>
   </div>
   <p class="lead quote">「あの頃、こんなに寂れちまうなんて誰も思いもしなかったんだよ」<small>本文より</small></p>
   <p class="cdate">2026年11月1日　発売</p>
-  <a class="cta" href="#buy"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span></a>
+  <a class="cta" href="https://square.link/u/3fxWmzzQ" target="_blank" rel="noopener"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span></a>
   <a class="ghost" href="#reading">まずは試し読み</a>
-  <p class="ctanote">2,530円（税込）・送料別　お支払いは Square で安全に</p>
+  <p class="ctanote">2,530円（税込）・送料440円　お支払いは Square で安全に</p><a id="hvoice" class="hvoice" href="#voices"><span class="hvq">「読後、人生、どう生きたっていいよね、と肯定される心地よい感覚に包まれました。」</span><span class="hvn">タワーレコード 今村方哉さんのご感想 →</span></a>
  </div>
  <button type="button" class="book3d hb" data-auto="1" aria-label="『夕日の歌』の本を回して見る"><span class="bshadow"></span><span class="bk"><span class="bf bfront"></span><span class="bf bback"><i class="nk nkear" aria-hidden="true"></i><i class="nk nkeye" aria-hidden="true"></i></span><span class="bf bspine"></span><span class="bf bpr"></span><span class="bf bpt"></span><span class="bf bpb"></span></span></button>
 </div>
@@ -977,9 +1176,9 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 <section class="dark trailer" id="trailer" data-label="予告編"><div class="wrap tgrid tg2">
 <div class="th"><p class="eyebrow">予告編</p><h2>まるで、<br/>映画の予告編。</h2>
 <p class="lede sm">予告編は全4本。見たい一本を選んでください。<span class="snd-note">（音が出ます）</span></p></div>
-<div class="player" id="tplayer"><video id="tv" style="aspect-ratio:9/16" src="assets/v1_fc645db2.mp4" poster="assets/v1_fc645db2.jpg" playsinline preload="none" data-list="assets/v1_fc645db2.mp4~assets/v1_fc645db2.jpg~9/16|assets/v2_319f61e8.mp4~assets/v2_319f61e8.jpg~9/16|assets/v3_2bae0e15.mp4~assets/v3_2bae0e15.jpg~9/16|assets/v4_cc58f3df.mp4~assets/v4_cc58f3df.jpg~9/16"></video>
+<div class="player" id="tplayer"><video id="tv" style="aspect-ratio:9/16" src="assets/v1_fc645db2.mp4" poster="assets/v1_fc645db2.jpg" playsinline preload="none" data-list="assets/v1_fc645db2.mp4~assets/v1_fc645db2.jpg~9/16|assets/v2_319f61e8.mp4~assets/v2_319f61e8.jpg~9/16|assets/v3_8be5cd34.mp4~assets/v3_8be5cd34.jpg~9/16|assets/v4_cc58f3df.mp4~assets/v4_cc58f3df.jpg~9/16"></video>
 <button type="button" class="tpl" id="tpl" aria-label="再生する"></button><i class="tbar" aria-hidden="true"><b id="tbarb"></b></i></div>
-<div class="td"><ol class="pllist"><li><button type="button" class="tab pl on" data-i="0" aria-label="予告編「朗読ダイジェスト」を見る"><span class="plth"><img src="assets/v1_fc645db2.jpg" alt="" loading="lazy"/></span><span class="plt"><small>01</small><b>朗読ダイジェスト</b><em>朗読で、物語の名場面をたどる。</em></span><span class="pld">0:48<i class="st"></i></span></button></li><li><button type="button" class="tab pl" data-i="1" aria-label="予告編「しっとり編」を見る"><span class="plth"><img src="assets/v2_319f61e8.jpg" alt="" loading="lazy"/></span><span class="plt"><small>02</small><b>しっとり編</b><em>静かな昭和の空気で綴る、文章の予告編。</em></span><span class="pld">0:32<i class="st"></i></span></button></li><li><button type="button" class="tab pl" data-i="2" aria-label="予告編「ノスタルジー」を見る"><span class="plth"><img src="assets/v3_2bae0e15.jpg" alt="" loading="lazy"/></span><span class="plt"><small>03</small><b>ノスタルジー</b><em>レコードに針が落ちる、懐かしさの一篇。</em></span><span class="pld">0:30<i class="st"></i></span></button></li><li><button type="button" class="tab pl" data-i="3" aria-label="予告編「モノクローム編」を見る"><span class="plth"><img src="assets/v4_cc58f3df.jpg" alt="" loading="lazy"/></span><span class="plt"><small>04</small><b>モノクローム編</b><em>モノクロの挿絵に、朗読。最後は本を閉じ、表紙へ。</em></span><span class="pld">0:41<i class="st"></i></span></button></li></ol>
+<div class="td"><ol class="pllist"><li><button type="button" class="tab pl on" data-i="0" aria-label="予告編「朗読ダイジェスト」を見る"><span class="plth"><img src="assets/v1_fc645db2.jpg" alt="" loading="lazy"/></span><span class="plt"><small>01</small><b>朗読ダイジェスト</b><em>朗読で、物語の名場面をたどる。</em></span><span class="pld">0:48<i class="st"></i></span></button></li><li><button type="button" class="tab pl" data-i="1" aria-label="予告編「しっとり編」を見る"><span class="plth"><img src="assets/v2_319f61e8.jpg" alt="" loading="lazy"/></span><span class="plt"><small>02</small><b>しっとり編</b><em>静かな昭和の空気で綴る、文章の予告編。</em></span><span class="pld">0:32<i class="st"></i></span></button></li><li><button type="button" class="tab pl" data-i="2" aria-label="予告編「ノスタルジー」を見る"><span class="plth"><img src="assets/v3_8be5cd34.jpg" alt="" loading="lazy"/></span><span class="plt"><small>03</small><b>ノスタルジー</b><em>レコードに針が落ちる、懐かしさの一篇。</em></span><span class="pld">0:30<i class="st"></i></span></button></li><li><button type="button" class="tab pl" data-i="3" aria-label="予告編「モノクローム編」を見る"><span class="plth"><img src="assets/v4_cc58f3df.jpg" alt="" loading="lazy"/></span><span class="plt"><small>04</small><b>モノクローム編</b><em>モノクロの挿絵に、朗読。最後は本を閉じ、表紙へ。</em></span><span class="pld">0:41<i class="st"></i></span></button></li></ol>
 <button type="button" class="fsbtn" id="fsbtn">⛶ 全画面で見る</button><p class="fine">※映像の一部は AI で生成したイメージです。</p></div>
 </div></section>
 <section class="dark cvoices" id="voices" data-label="ご感想"><div class="wrap">
@@ -987,9 +1186,64 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 <h2>みなさまのご感想を、感謝を込めてご紹介します。<br/>まことにありがとうございます！</h2>
 
 </div>
-<div class="vmq" tabindex="0" aria-label="ご感想（触れると止まります）"><ul class="vrow" style="--vd:75s"><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li></ul><ul class="vrow rev" style="--vd:75s"><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li><li class="vc smp" aria-hidden="true"><p>（ここに、お寄せいただいた感想がのります）</p><cite>ご希望のお名前</cite><span class="vsmp">見本</span></li></ul></div>
+<div class="vmq" data-src="https://kajimachiyon.com/kanso/voices.json" data-by="梶町よんより" tabindex="0" aria-label="ご感想（押さえると止まり、左右に動かせます）"><ul class="vrow" style="--vd:75s"><li class="vc v-instagram" style="--cw:320px;--tilt:-1.2deg" data-i="0" data-q="三崎を舞台にした小説が出たので購入！ほんわりじんわりする小説です☺️"><span class="vnm">nisimaki さん</span><img src="assets/ph_nisimaki_src.jpg" alt="nisimaki さんの投稿の写真" loading="lazy" draggable="false"/><p>三崎を舞台にした小説が出たので<br/>購入！<br/>ほんわりじんわりする小説です☺️</p><div class="vre"><b>梶町よんより</b><span>「ほんわり、じんわり」うれしいです。<br/>料理でいうと「蒸し料理」ですかね。笑</span></div><div class="vf"><button type="button" class="vmo">つづきを読む</button><cite>nisimaki</cite></div><a href="https://www.instagram.com/p/DfOG3zkTczG/" target="_blank" rel="noopener">Instagram で見る ↗</a></li><li class="vc v-kanso" style="--cw:270px;--tilt:0.9deg" data-i="1" data-q="典子が新幹線でどこに帰っているのか職業は何か想像してみたがわからずミステリアスのままなのかひょっとして続編に続くのか。ニャン。"><span class="vnm">オレもノリコ さん</span><span class="vlab">感想の欄より</span><p>典子が新幹線でどこに帰っているのか職業は何か想像してみたがわからずミステリアスのままなのかひょっとして続編に続くのか。ニャン。</p><div class="vre"><b>梶町よんより</b><span>「ひょっとして、続編？」<br/>どうしてそれを・・・。</span></div><div class="vf"><button type="button" class="vmo">つづきを読む</button><cite>オレもノリコ</cite></div></li><li class="vc v-memo p-wara" style="--cw:320px;--tilt:-0.5deg" data-i="2" data-q="三崎の町をよく知っているので、よけいに楽しく読みました。あの路地、あの海岸、あの階段、あのお店、あの夕日と、ページをめくるたびに景色が浮かんできます。よんさんのシンプルでリズミカルな文章は、気づけば声に出して読みたくなるほどで、すっかりはまってしまいました。そして、最後まで書ききらないところ。語られなかったことを思って、読み終えてからも想像がふくらみ続けています。"><span class="vnm">とばりの裏 さん</span><p>三崎の町をよく知っているので、よけいに楽しく読みました。あの路地、あの海岸、あの階段、あのお店、あの夕日と、ページをめくるたびに景色が浮かんできます。よんさんのシンプルでリズミカルな文章は、気づけば声に出して読みたくなるほどで、すっかりはまってしまいました。そして、最後まで書ききらないところ。語られなかったことを思って、読み終えてからも想像がふくらみ続けています。</p><div class="vre"><b>梶町よんより</b><span>三崎の町をよくご存じとのことで、とてもうれしいです。<br/>「あの路地」はきっと「あの路地」です。「あの階段」も。<br/>初めての小説で文学作品ではありませんが、こころをこめて書きました。<br/>読んでくださってほんとうにありがとうございます。</span></div><div class="vf"><button type="button" class="vmo">つづきを読む</button><cite>とばりの裏</cite></div></li><li class="vc v-memo p-hagaki" style="--cw:320px;--tilt:1.3deg" data-i="3" data-q="読み聞かせの雰囲気が本当に素敵でした！！出てくるキャラクター、典子さんも義夫くんも、おにゃんどんも、みんな愛しかった。また三崎に、行きたくなりました。時間があるとき、作品の聖地を巡礼したいと思います。"><span class="vnm">電柱治 さん</span><span class="vstamp" aria-hidden="true"></span><span class="vhg">郵便はがき</span><span class="vzip" aria-hidden="true"><i></i><i></i><i></i><b></b><i></i><i></i></span><p>読み聞かせの雰囲気が本当に素敵でした！！出てくるキャラクター、典子さんも義夫くんも、おにゃんどんも、みんな愛しかった。<br/>また三崎に、行きたくなりました。時間があるとき、作品の聖地を巡礼したいと思います。</p><div class="vre"><b>梶町よんより</b><span>youtube の番組を観ました。<br/>冒頭でのご紹介をありがとうございました！<br/>朗読も聴いてくださってうれしいです。<br/>これからも YMO を後世に繋いでくださいね。</span></div><div class="vf"><button type="button" class="vmo">つづきを読む</button><cite>電柱治</cite></div></li><li class="vc v-kanso" style="--cw:560px;--tilt:-0.8deg" data-i="4" data-q="あの藤沢宏光さんが小説を書いた？！飛びつくようにして、届いて一気読み。ふわっとしてるようで、緻密な筆致で、藤沢さんが歩まれてきた人生が集約されている小説だなと。そして目まぐるしく登場する人々に魅了され、次々に示される新たな選択肢を全て受け入れながら、泳ぐように流れるように歩みをとめない生き方が刻まれている、そんな小説です。YMOのデビューは私が小3から小4あたりで、1969年生まれの私から見て、藤沢さんは丁度10歳違い。想像すると20歳あたりに下北沢での高橋幸宏さんとの出逢いからYMOを担当するマネージャーのひとりとなられ、90年代にはプロデューサーとして数々の名曲を世に出されました。2004年、いまから22年前に三崎に移住。それまでの体験、音楽人生と、三崎に住んでからのさまざまな出来事がギュッと詰まった、いわば中年いや実年青春小説。日常の細やかなことから人の機微、美しい風景と瞬間。淡々と受け入れながら前に進んでいく。人生、楽しむに如かずで。作家だけが持つ優れた眼に感動する一冊です。読後、人生、どう生きたっていいよね、と肯定される心地よい感覚に包まれました。登場人物より、気高い美しさが視えてくる典子、不思議な猫のおにゃんどん、御代川の旦那、栞ちゃん、などなど、自然に彼らの姿が浮かんできました。世界一、夕日が美しい町、三崎を舞台にした小説。読み終えたいま三崎を訪ねて、おにゃんどんを探しに行きたくなって、たまらなくなりました。"><span class="vnm">今村方哉 さん<small>タワーレコード株式会社</small></span><span class="vlab">感想の欄より</span><p>あの藤沢宏光さんが小説を書いた？！<br/>飛びつくようにして、届いて一気読み。<br/>ふわっとしてるようで、緻密な筆致で、藤沢さんが歩まれてきた人生が集約されている小説だなと。<br/>そして目まぐるしく登場する人々に魅了され、次々に示される新たな選択肢を全て受け入れながら、泳ぐように流れるように歩みをとめない生き方が刻まれている、そんな小説です。<br/>YMOのデビューは私が小3から小4あたりで、1969年生まれの私から見て、藤沢さんは丁度10歳違い。<br/>想像すると20歳あたりに下北沢での高橋幸宏さんとの出逢いからYMOを担当するマネージャーのひとりとなられ、90年代にはプロデューサーとして数々の名曲を世に出されました。<br/>2004年、いまから22年前に三崎に移住。それまでの体験、音楽人生と、三崎に住んでからのさまざまな出来事がギュッと詰まった、いわば中年いや実年青春小説。<br/>日常の細やかなことから人の機微、美しい風景と瞬間。淡々と受け入れながら前に進んでいく。<br/>人生、楽しむに如かずで。<br/>作家だけが持つ優れた眼に感動する一冊です。<br/>読後、人生、どう生きたっていいよね、と肯定される心地よい感覚に包まれました。<br/>登場人物より、気高い美しさが視えてくる典子、不思議な猫のおにゃんどん、御代川の旦那、栞ちゃん、などなど、自然に彼らの姿が浮かんできました。<br/>世界一、夕日が美しい町、三崎を舞台にした小説。<br/>読み終えたいま三崎を訪ねて、おにゃんどんを探しに行きたくなって、たまらなくなりました。</p><div class="vre"><b>梶町よんより</b><span>長年、音楽の世界にお世話になってきました。<br/>素晴らしい音楽家に囲まれて、ぼくは恵まれていました。<br/>そして、その音楽の分野の方々が読んでくださって・・・。<br/>三崎の黄色いテントのお店で会いましょう！</span></div><div class="vf"><button type="button" class="vmo">つづきを読む</button><cite>今村方哉（タワーレコード株式会社）</cite></div></li><li class="vc v-instagram" style="--cw:320px;--tilt:-1.2deg" aria-hidden="true"><span class="vnm">nisimaki さん</span><img src="assets/ph_nisimaki_src.jpg" alt="nisimaki さんの投稿の写真" loading="lazy" draggable="false"/><p>三崎を舞台にした小説が出たので<br/>購入！<br/>ほんわりじんわりする小説です☺️</p><div class="vre"><b>梶町よんより</b><span>「ほんわり、じんわり」うれしいです。<br/>料理でいうと「蒸し料理」ですかね。笑</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>nisimaki</cite></div><a href="https://www.instagram.com/p/DfOG3zkTczG/" target="_blank" rel="noopener" tabindex="-1">Instagram で見る ↗</a></li><li class="vc v-kanso" style="--cw:270px;--tilt:0.9deg" aria-hidden="true"><span class="vnm">オレもノリコ さん</span><span class="vlab">感想の欄より</span><p>典子が新幹線でどこに帰っているのか職業は何か想像してみたがわからずミステリアスのままなのかひょっとして続編に続くのか。ニャン。</p><div class="vre"><b>梶町よんより</b><span>「ひょっとして、続編？」<br/>どうしてそれを・・・。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>オレもノリコ</cite></div></li><li class="vc v-memo p-wara" style="--cw:320px;--tilt:-0.5deg" aria-hidden="true"><span class="vnm">とばりの裏 さん</span><p>三崎の町をよく知っているので、よけいに楽しく読みました。あの路地、あの海岸、あの階段、あのお店、あの夕日と、ページをめくるたびに景色が浮かんできます。よんさんのシンプルでリズミカルな文章は、気づけば声に出して読みたくなるほどで、すっかりはまってしまいました。そして、最後まで書ききらないところ。語られなかったことを思って、読み終えてからも想像がふくらみ続けています。</p><div class="vre"><b>梶町よんより</b><span>三崎の町をよくご存じとのことで、とてもうれしいです。<br/>「あの路地」はきっと「あの路地」です。「あの階段」も。<br/>初めての小説で文学作品ではありませんが、こころをこめて書きました。<br/>読んでくださってほんとうにありがとうございます。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>とばりの裏</cite></div></li><li class="vc v-memo p-hagaki" style="--cw:320px;--tilt:1.3deg" aria-hidden="true"><span class="vnm">電柱治 さん</span><span class="vstamp" aria-hidden="true"></span><span class="vhg">郵便はがき</span><span class="vzip" aria-hidden="true"><i></i><i></i><i></i><b></b><i></i><i></i></span><p>読み聞かせの雰囲気が本当に素敵でした！！出てくるキャラクター、典子さんも義夫くんも、おにゃんどんも、みんな愛しかった。<br/>また三崎に、行きたくなりました。時間があるとき、作品の聖地を巡礼したいと思います。</p><div class="vre"><b>梶町よんより</b><span>youtube の番組を観ました。<br/>冒頭でのご紹介をありがとうございました！<br/>朗読も聴いてくださってうれしいです。<br/>これからも YMO を後世に繋いでくださいね。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>電柱治</cite></div></li><li class="vc v-kanso" style="--cw:560px;--tilt:-0.8deg" aria-hidden="true"><span class="vnm">今村方哉 さん<small>タワーレコード株式会社</small></span><span class="vlab">感想の欄より</span><p>あの藤沢宏光さんが小説を書いた？！<br/>飛びつくようにして、届いて一気読み。<br/>ふわっとしてるようで、緻密な筆致で、藤沢さんが歩まれてきた人生が集約されている小説だなと。<br/>そして目まぐるしく登場する人々に魅了され、次々に示される新たな選択肢を全て受け入れながら、泳ぐように流れるように歩みをとめない生き方が刻まれている、そんな小説です。<br/>YMOのデビューは私が小3から小4あたりで、1969年生まれの私から見て、藤沢さんは丁度10歳違い。<br/>想像すると20歳あたりに下北沢での高橋幸宏さんとの出逢いからYMOを担当するマネージャーのひとりとなられ、90年代にはプロデューサーとして数々の名曲を世に出されました。<br/>2004年、いまから22年前に三崎に移住。それまでの体験、音楽人生と、三崎に住んでからのさまざまな出来事がギュッと詰まった、いわば中年いや実年青春小説。<br/>日常の細やかなことから人の機微、美しい風景と瞬間。淡々と受け入れながら前に進んでいく。<br/>人生、楽しむに如かずで。<br/>作家だけが持つ優れた眼に感動する一冊です。<br/>読後、人生、どう生きたっていいよね、と肯定される心地よい感覚に包まれました。<br/>登場人物より、気高い美しさが視えてくる典子、不思議な猫のおにゃんどん、御代川の旦那、栞ちゃん、などなど、自然に彼らの姿が浮かんできました。<br/>世界一、夕日が美しい町、三崎を舞台にした小説。<br/>読み終えたいま三崎を訪ねて、おにゃんどんを探しに行きたくなって、たまらなくなりました。</p><div class="vre"><b>梶町よんより</b><span>長年、音楽の世界にお世話になってきました。<br/>素晴らしい音楽家に囲まれて、ぼくは恵まれていました。<br/>そして、その音楽の分野の方々が読んでくださって・・・。<br/>三崎の黄色いテントのお店で会いましょう！</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>今村方哉（タワーレコード株式会社）</cite></div></li><li class="vc v-instagram" style="--cw:320px;--tilt:-1.2deg" aria-hidden="true"><span class="vnm">nisimaki さん</span><img src="assets/ph_nisimaki_src.jpg" alt="nisimaki さんの投稿の写真" loading="lazy" draggable="false"/><p>三崎を舞台にした小説が出たので<br/>購入！<br/>ほんわりじんわりする小説です☺️</p><div class="vre"><b>梶町よんより</b><span>「ほんわり、じんわり」うれしいです。<br/>料理でいうと「蒸し料理」ですかね。笑</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>nisimaki</cite></div><a href="https://www.instagram.com/p/DfOG3zkTczG/" target="_blank" rel="noopener" tabindex="-1">Instagram で見る ↗</a></li><li class="vc v-kanso" style="--cw:270px;--tilt:0.9deg" aria-hidden="true"><span class="vnm">オレもノリコ さん</span><span class="vlab">感想の欄より</span><p>典子が新幹線でどこに帰っているのか職業は何か想像してみたがわからずミステリアスのままなのかひょっとして続編に続くのか。ニャン。</p><div class="vre"><b>梶町よんより</b><span>「ひょっとして、続編？」<br/>どうしてそれを・・・。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>オレもノリコ</cite></div></li><li class="vc v-memo p-wara" style="--cw:320px;--tilt:-0.5deg" aria-hidden="true"><span class="vnm">とばりの裏 さん</span><p>三崎の町をよく知っているので、よけいに楽しく読みました。あの路地、あの海岸、あの階段、あのお店、あの夕日と、ページをめくるたびに景色が浮かんできます。よんさんのシンプルでリズミカルな文章は、気づけば声に出して読みたくなるほどで、すっかりはまってしまいました。そして、最後まで書ききらないところ。語られなかったことを思って、読み終えてからも想像がふくらみ続けています。</p><div class="vre"><b>梶町よんより</b><span>三崎の町をよくご存じとのことで、とてもうれしいです。<br/>「あの路地」はきっと「あの路地」です。「あの階段」も。<br/>初めての小説で文学作品ではありませんが、こころをこめて書きました。<br/>読んでくださってほんとうにありがとうございます。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>とばりの裏</cite></div></li><li class="vc v-memo p-hagaki" style="--cw:320px;--tilt:1.3deg" aria-hidden="true"><span class="vnm">電柱治 さん</span><span class="vstamp" aria-hidden="true"></span><span class="vhg">郵便はがき</span><span class="vzip" aria-hidden="true"><i></i><i></i><i></i><b></b><i></i><i></i></span><p>読み聞かせの雰囲気が本当に素敵でした！！出てくるキャラクター、典子さんも義夫くんも、おにゃんどんも、みんな愛しかった。<br/>また三崎に、行きたくなりました。時間があるとき、作品の聖地を巡礼したいと思います。</p><div class="vre"><b>梶町よんより</b><span>youtube の番組を観ました。<br/>冒頭でのご紹介をありがとうございました！<br/>朗読も聴いてくださってうれしいです。<br/>これからも YMO を後世に繋いでくださいね。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>電柱治</cite></div></li><li class="vc v-kanso" style="--cw:560px;--tilt:-0.8deg" aria-hidden="true"><span class="vnm">今村方哉 さん<small>タワーレコード株式会社</small></span><span class="vlab">感想の欄より</span><p>あの藤沢宏光さんが小説を書いた？！<br/>飛びつくようにして、届いて一気読み。<br/>ふわっとしてるようで、緻密な筆致で、藤沢さんが歩まれてきた人生が集約されている小説だなと。<br/>そして目まぐるしく登場する人々に魅了され、次々に示される新たな選択肢を全て受け入れながら、泳ぐように流れるように歩みをとめない生き方が刻まれている、そんな小説です。<br/>YMOのデビューは私が小3から小4あたりで、1969年生まれの私から見て、藤沢さんは丁度10歳違い。<br/>想像すると20歳あたりに下北沢での高橋幸宏さんとの出逢いからYMOを担当するマネージャーのひとりとなられ、90年代にはプロデューサーとして数々の名曲を世に出されました。<br/>2004年、いまから22年前に三崎に移住。それまでの体験、音楽人生と、三崎に住んでからのさまざまな出来事がギュッと詰まった、いわば中年いや実年青春小説。<br/>日常の細やかなことから人の機微、美しい風景と瞬間。淡々と受け入れながら前に進んでいく。<br/>人生、楽しむに如かずで。<br/>作家だけが持つ優れた眼に感動する一冊です。<br/>読後、人生、どう生きたっていいよね、と肯定される心地よい感覚に包まれました。<br/>登場人物より、気高い美しさが視えてくる典子、不思議な猫のおにゃんどん、御代川の旦那、栞ちゃん、などなど、自然に彼らの姿が浮かんできました。<br/>世界一、夕日が美しい町、三崎を舞台にした小説。<br/>読み終えたいま三崎を訪ねて、おにゃんどんを探しに行きたくなって、たまらなくなりました。</p><div class="vre"><b>梶町よんより</b><span>長年、音楽の世界にお世話になってきました。<br/>素晴らしい音楽家に囲まれて、ぼくは恵まれていました。<br/>そして、その音楽の分野の方々が読んでくださって・・・。<br/>三崎の黄色いテントのお店で会いましょう！</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>今村方哉（タワーレコード株式会社）</cite></div></li><li class="vc v-instagram" style="--cw:320px;--tilt:-1.2deg" aria-hidden="true"><span class="vnm">nisimaki さん</span><img src="assets/ph_nisimaki_src.jpg" alt="nisimaki さんの投稿の写真" loading="lazy" draggable="false"/><p>三崎を舞台にした小説が出たので<br/>購入！<br/>ほんわりじんわりする小説です☺️</p><div class="vre"><b>梶町よんより</b><span>「ほんわり、じんわり」うれしいです。<br/>料理でいうと「蒸し料理」ですかね。笑</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>nisimaki</cite></div><a href="https://www.instagram.com/p/DfOG3zkTczG/" target="_blank" rel="noopener" tabindex="-1">Instagram で見る ↗</a></li><li class="vc v-kanso" style="--cw:270px;--tilt:0.9deg" aria-hidden="true"><span class="vnm">オレもノリコ さん</span><span class="vlab">感想の欄より</span><p>典子が新幹線でどこに帰っているのか職業は何か想像してみたがわからずミステリアスのままなのかひょっとして続編に続くのか。ニャン。</p><div class="vre"><b>梶町よんより</b><span>「ひょっとして、続編？」<br/>どうしてそれを・・・。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>オレもノリコ</cite></div></li><li class="vc v-memo p-wara" style="--cw:320px;--tilt:-0.5deg" aria-hidden="true"><span class="vnm">とばりの裏 さん</span><p>三崎の町をよく知っているので、よけいに楽しく読みました。あの路地、あの海岸、あの階段、あのお店、あの夕日と、ページをめくるたびに景色が浮かんできます。よんさんのシンプルでリズミカルな文章は、気づけば声に出して読みたくなるほどで、すっかりはまってしまいました。そして、最後まで書ききらないところ。語られなかったことを思って、読み終えてからも想像がふくらみ続けています。</p><div class="vre"><b>梶町よんより</b><span>三崎の町をよくご存じとのことで、とてもうれしいです。<br/>「あの路地」はきっと「あの路地」です。「あの階段」も。<br/>初めての小説で文学作品ではありませんが、こころをこめて書きました。<br/>読んでくださってほんとうにありがとうございます。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>とばりの裏</cite></div></li><li class="vc v-memo p-hagaki" style="--cw:320px;--tilt:1.3deg" aria-hidden="true"><span class="vnm">電柱治 さん</span><span class="vstamp" aria-hidden="true"></span><span class="vhg">郵便はがき</span><span class="vzip" aria-hidden="true"><i></i><i></i><i></i><b></b><i></i><i></i></span><p>読み聞かせの雰囲気が本当に素敵でした！！出てくるキャラクター、典子さんも義夫くんも、おにゃんどんも、みんな愛しかった。<br/>また三崎に、行きたくなりました。時間があるとき、作品の聖地を巡礼したいと思います。</p><div class="vre"><b>梶町よんより</b><span>youtube の番組を観ました。<br/>冒頭でのご紹介をありがとうございました！<br/>朗読も聴いてくださってうれしいです。<br/>これからも YMO を後世に繋いでくださいね。</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>電柱治</cite></div></li><li class="vc v-kanso" style="--cw:560px;--tilt:-0.8deg" aria-hidden="true"><span class="vnm">今村方哉 さん<small>タワーレコード株式会社</small></span><span class="vlab">感想の欄より</span><p>あの藤沢宏光さんが小説を書いた？！<br/>飛びつくようにして、届いて一気読み。<br/>ふわっとしてるようで、緻密な筆致で、藤沢さんが歩まれてきた人生が集約されている小説だなと。<br/>そして目まぐるしく登場する人々に魅了され、次々に示される新たな選択肢を全て受け入れながら、泳ぐように流れるように歩みをとめない生き方が刻まれている、そんな小説です。<br/>YMOのデビューは私が小3から小4あたりで、1969年生まれの私から見て、藤沢さんは丁度10歳違い。<br/>想像すると20歳あたりに下北沢での高橋幸宏さんとの出逢いからYMOを担当するマネージャーのひとりとなられ、90年代にはプロデューサーとして数々の名曲を世に出されました。<br/>2004年、いまから22年前に三崎に移住。それまでの体験、音楽人生と、三崎に住んでからのさまざまな出来事がギュッと詰まった、いわば中年いや実年青春小説。<br/>日常の細やかなことから人の機微、美しい風景と瞬間。淡々と受け入れながら前に進んでいく。<br/>人生、楽しむに如かずで。<br/>作家だけが持つ優れた眼に感動する一冊です。<br/>読後、人生、どう生きたっていいよね、と肯定される心地よい感覚に包まれました。<br/>登場人物より、気高い美しさが視えてくる典子、不思議な猫のおにゃんどん、御代川の旦那、栞ちゃん、などなど、自然に彼らの姿が浮かんできました。<br/>世界一、夕日が美しい町、三崎を舞台にした小説。<br/>読み終えたいま三崎を訪ねて、おにゃんどんを探しに行きたくなって、たまらなくなりました。</p><div class="vre"><b>梶町よんより</b><span>長年、音楽の世界にお世話になってきました。<br/>素晴らしい音楽家に囲まれて、ぼくは恵まれていました。<br/>そして、その音楽の分野の方々が読んでくださって・・・。<br/>三崎の黄色いテントのお店で会いましょう！</span></div><div class="vf"><button type="button" class="vmo" tabindex="-1">つづきを読む</button><cite>今村方哉（タワーレコード株式会社）</cite></div></li></ul></div>
 <div class="wrap"><p class="fine vmore"><a href="#kanso">感想をお寄せください →</a></p></div>
-</section>
+<dialog class="vdlg" id="vdlg" aria-label="ご感想の全文"><span id="vdk"></span><p id="vdt"></p><div class="vre" id="vdr" hidden></div><cite id="vdn"></cite><button type="button" class="vdx" aria-label="閉じる">閉じる</button></dialog>
+</section><script>(function(){var q=document.querySelector('#voices .vmq'),d=document.getElementById('vdlg');if(!q)return;
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var rows=[].slice.call(q.querySelectorAll('.vrow'));if(!rows.length)return;q.classList.add('js');
+var S;function mk(){S=rows.map(function(r){return {r:r,x:0,v:0,dir:r.classList.contains('rev')?1:-1,vd:parseFloat(getComputedStyle(r).getPropertyValue('--vd'))||60,w:0,base:0}})}
+function meas(){S.forEach(function(s){s.w=(s.r.scrollWidth+16)/2;s.base=s.w/s.vd;if(!s.v)s.v=s.dir*s.base})}
+mk();meas();addEventListener('resize',meas);if(document.fonts)document.fonts.ready.then(meas);
+q.addEventListener('vload',function(){rows=[].slice.call(q.querySelectorAll('.vrow'));drag=null;mk();meas()});
+var drag=null,supp=false,seen=true,last=performance.now();
+if('IntersectionObserver'in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting}).observe(q);
+function tick(t){var dt=Math.min(.05,(t-last)/1000);last=t;
+ if(seen){var hold=(d&&d.open)||q.matches(':focus-visible');
+ S.forEach(function(s){if(!(drag&&drag.s===s)){var to=hold?0:s.dir*s.base;s.v+=(to-s.v)*Math.min(1,dt*1.6);s.x+=s.v*dt}
+  if(s.w>0)s.x=((s.x%s.w)-s.w)%s.w;s.r.style.transform='translate3d('+s.x.toFixed(1)+'px,0,0)'})}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+q.addEventListener('pointerdown',function(e){if(e.button>0)return;var row=e.target.closest('.vrow');if(!row)return;var s=S[rows.indexOf(row)];
+ s.v=0;drag={s:s,id:e.pointerId,x0:e.clientX,y0:e.clientY,last:e.clientX,lt:e.timeStamp,moved:false,v:0}});
+q.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.moved){var ax=Math.abs(e.clientX-drag.x0),ay=Math.abs(e.clientY-drag.y0);
+  if(e.pointerType!=='mouse'&&ay>8&&ay>ax){drag=null;return}
+  if(ax<6)return;drag.moved=true;try{q.setPointerCapture(e.pointerId)}catch(_){}q.classList.add('dragging')}
+ var dx=e.clientX-drag.last,dt=Math.max(8,e.timeStamp-drag.lt)/1000;drag.v=drag.v*.5+(dx/dt)*.5;drag.s.x+=dx;drag.last=e.clientX;drag.lt=e.timeStamp});
+function up(e){if(!drag||e.pointerId!==drag.id)return;
+ if(drag.moved){var v=Math.max(-5000,Math.min(5000,drag.v));if(e.timeStamp-drag.lt>90)v*=.15;drag.s.v=v;supp=true;setTimeout(function(){supp=false},60)}
+ drag=null;q.classList.remove('dragging')}
+q.addEventListener('pointerup',up);q.addEventListener('pointercancel',up);
+q.addEventListener('click',function(e){if(supp){e.preventDefault();e.stopPropagation()}},true);
+q.addEventListener('keydown',function(e){var k={ArrowLeft:120,ArrowRight:-120}[e.key];if(k){S.forEach(function(s){s.x+=k});e.preventDefault()}});
+})();
+function chk(){q.querySelectorAll('.vc').forEach(function(c){var p=c.querySelector('p'),r=c.querySelector('.vre span');c.classList.toggle('clip',p.scrollHeight>p.clientHeight+2||!!(r&&r.scrollHeight>r.clientHeight+2))})}
+chk();addEventListener('resize',chk);if(document.fonts)document.fonts.ready.then(chk);q.addEventListener('vload',chk);
+q.addEventListener('click',function(e){var b=e.target.closest('.vmo');if(!b||!d||!d.showModal)return;var c=b.closest('.vc');
+d.className='vdlg '+[].filter.call(c.classList,function(k){return /^(v|p)-/.test(k)}).join(' ');document.getElementById('vdk').innerHTML=[].map.call(c.querySelectorAll('.vnm,.vlab,.vstamp,.vhg,.vzip'),function(x){return x.outerHTML}).join('');document.getElementById('vdt').innerHTML=c.querySelector('p').innerHTML;var vr=c.querySelector('.vre'),dr=document.getElementById('vdr');if(dr){dr.innerHTML=vr?vr.innerHTML:'';dr.hidden=!vr}document.getElementById('vdn').textContent=c.querySelector('cite').textContent;var cp=c.querySelector('p'),fr=cp.scrollHeight>0?cp.clientHeight/cp.scrollHeight:0;d.showModal();/* 開いたとき「閉じる」に焦点が合って文末まで送られるので、札で切れたあたり（つづき）へ戻す。手前の2行ほどを残す */var vt=document.getElementById('vdt'),go=function(){var y=vt.offsetTop+vt.offsetHeight*fr-parseFloat(getComputedStyle(vt).lineHeight)*2.5;d.scrollTop=fr<1&&y>0?y:0};go();requestAnimationFrame(go)});
+if(d){d.querySelector('.vdx').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d)d.close()})}})()</script><script>(function(){var q=document.querySelector('#voices .vmq');if(!q||!window.fetch)return;var src=q.getAttribute('data-src');if(!src)return;
+fetch(src+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).then(function(a){
+if(!a||!a.length)return;var by=q.getAttribute('data-by')||'';
+var esc=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var nf=function(n){n=String(n||'').trim();if(!n)return'';var m=n.match(/^(.*?)[（(](.+)[）)]$/),w=m?m[1].trim():n,t=m?m[2].trim():'';return'<span class="vnm">'+esc(w)+(/(さん|様|さま)$/.test(w)?'':' さん')+(t?'<small>'+esc(t)+'</small>':'')+'</span>'};
+var br=function(s){return esc(s).replace(/\n/g,'<br/>')},norm=function(s){return String(s||'').replace(/\s+/g,'')},seen={},live=[];
+a.forEach(function(x){if(!x||!x.text)return;seen[norm(x.text)]=1;var n=String(x.text).replace(/\n/g,'').length,li=document.createElement('li');
+ li.className='vc v-kanso';li.style.setProperty('--cw',Math.max(270,Math.min(560,Math.round(n/5*14.5)+44))+'px');
+ li.innerHTML=nf(x.name)+'<span class="vlab">感想の欄より</span><p>'+br(x.text)+'</p>'+(x.r?'<div class="vre"><b>'+esc(by)+'</b><span>'+br(x.r)+'</span></div>':'')
+  +'<div class="vf"><button type="button" class="vmo">つづきを読む</button><cite>'+esc(x.name)+'</cite></div>';live.push(li)});
+if(!live.length)return;
+var orig=[].slice.call(q.querySelectorAll('.vc[data-i]')).sort(function(x,y){return x.getAttribute('data-i')-y.getAttribute('data-i')})
+ .filter(function(el){return !seen[el.getAttribute('data-q')]});
+var all=live.concat(orig),T=[-1.2,.9,-.5,1.3,-.8,.6];all.forEach(function(el,i){el.style.setProperty('--tilt',T[i%T.length]+'deg')});
+var rows=all.length>=6?[all.filter(function(_,i){return i%2===0}),all.filter(function(_,i){return i%2===1})]:[all];
+while(q.firstChild)q.removeChild(q.firstChild);
+rows.forEach(function(row,r){var ul=document.createElement('ul');ul.className='vrow'+(r?' rev':'');var reps=Math.max(1,Math.ceil(8/row.length));
+ ul.style.setProperty('--vd',Math.round(row.length*reps*7.5)+'s');
+ for(var k=0;k<reps*2;k++)row.forEach(function(el){if(!k){ul.appendChild(el);return}var c=el.cloneNode(true);c.removeAttribute('data-i');c.removeAttribute('data-q');
+  c.setAttribute('aria-hidden','true');[].forEach.call(c.querySelectorAll('a,button'),function(b){b.tabIndex=-1});ul.appendChild(c)});
+ q.appendChild(ul)});
+q.dispatchEvent(new Event('vload'))}).catch(function(){})})();</script>
 <section class="dark synopsis qsec" id="story" data-label="物語のかけら"><div class="wrap">
 <div class="qhead"><div><p class="eyebrow">物語のかけら</p><h2>本文より</h2></div>
 <p class="qnav"><span class="qcount"><b id="qno">01</b> / 15</span><button type="button" id="qprev" aria-label="前の一節へ">←</button><button type="button" id="qnext" aria-label="次の一節へ">→</button></p></div>
@@ -1024,17 +1278,17 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 <input type="range" class="kseek" id="kseek" min="0" max="1000" step="1" value="0" aria-label="再生する位置（戻す・進める）"/>
 </div>
 <audio id="kaud" preload="none" src="assets/sample_68c881b0.m4a"></audio>
-</div></div><div class="rpx"><p class="dnote">ご購入のかたは、朗読版（全10話・4時間11分30秒）をスマホやPCでお聴きいただけます。</p></div></div><div class="rcol rbook"><p class="rlab">誌面をめくる<small>PAGES</small></p><div class="rpc dark"><div class="fbook" id="fbook" data-pages='[{"m": "assets/sp_mid_1.jpg", "f": "assets/sp_full_1.jpg"}, {"m": "assets/sp_mid_2.jpg", "f": "assets/sp_full_2.jpg"}, {"m": "assets/sp_mid_3.jpg", "f": "assets/sp_full_3.jpg"}, {"m": "assets/sp_mid_4.jpg", "f": "assets/sp_full_4.jpg"}, {"m": "assets/sp_mid_5.jpg", "f": "assets/sp_full_5.jpg"}]' aria-label="誌面の見本（実際の本・5見開き）"><div class="fbst" id="fbst"><div class="fbh fbl" style="background-image:url(assets/sp_mid_1.jpg)"></div><div class="fbh fbr" style="background-image:url(assets/sp_mid_1.jpg)"></div><div class="fbleaf" id="fbleaf" hidden><div class="fbf"></div><div class="fbb"></div></div><span class="fbspine" aria-hidden="true"></span><span class="fbcurl" aria-hidden="true"></span><button type="button" class="fbzoom" id="fbzoom">拡大して読む</button></div><div class="fbnav"><button type="button" class="fbgo" id="fbnext" aria-label="次の見開きへめくる">← めくる</button><span class="fbcnt" id="fbcnt">1 ／ 5</span><button type="button" class="fbgo" id="fbprev" aria-label="前の見開きへもどる" disabled>もどる →</button></div></div></div><div class="rpx"><p class="fine">実際の本の誌面です。左のページを押すとめくれます。「拡大して読む」で大きく開けます。</p></div></div></div>
-<dialog class="lb" id="lb" aria-label="誌面を読む"><figure><img id="lbimg" alt=""/><figcaption id="lbcap"></figcaption></figure><button type="button" class="lbx" id="lbx" aria-label="閉じる">閉じる ×</button><button type="button" class="lbp" id="lbp" aria-label="次の見開き（縦書きの本は左へ進む）">←</button><button type="button" class="lbn" id="lbn" aria-label="前の見開き">→</button></dialog></div></section>
+</div></div><div class="rpx"><p class="dnote">ご購入のかたは、朗読版（全10話・約4時間10分）をスマホやPCでお聴きいただけます。</p></div></div><div class="rcol rbook"><p class="rlab">誌面をめくる<small>PAGES</small></p><div class="rpc dark"><div class="fbook" id="fbook" data-pages='[{"m": "assets/sp_mid_1.jpg", "f": "assets/sp_full_1.jpg"}, {"m": "assets/sp_mid_2.jpg", "f": "assets/sp_full_2.jpg"}, {"m": "assets/sp_mid_3.jpg", "f": "assets/sp_full_3.jpg"}, {"m": "assets/sp_mid_4.jpg", "f": "assets/sp_full_4.jpg"}, {"m": "assets/sp_mid_5.jpg", "f": "assets/sp_full_5.jpg"}]' aria-label="誌面の見本（実際の本・5見開き）"><div class="fbst" id="fbst"><div class="fbh fbl" style="background-image:url(assets/sp_mid_1.jpg)"></div><div class="fbh fbr" style="background-image:url(assets/sp_mid_1.jpg)"></div><div class="fbleaf" id="fbleaf" hidden><div class="fbf"></div><div class="fbb"></div></div><span class="fbspine" aria-hidden="true"></span><span class="fbcurl" aria-hidden="true"></span><button type="button" class="fbzoom" id="fbzoom">拡大して読む</button></div><div class="fbnav"><button type="button" class="fbgo" id="fbnext" aria-label="次の見開きへめくる">← めくる</button><span class="fbcnt" id="fbcnt">1 ／ 5</span><button type="button" class="fbgo" id="fbprev" aria-label="前の見開きへもどる" disabled>もどる →</button></div><div class="fbbuy"><p><span class="fbe">ここまでが試し読みです。</span>つづきは本で。全編の朗読<span class="nw">（約4時間10分）</span>つき。</p><a class="cta sm" href="https://square.link/u/3fxWmzzQ" target="_blank" rel="noopener"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span></a></div></div></div><div class="rpx"><p class="fine">実際の本の誌面です。左のページを押すとめくれます。「拡大して読む」で大きく開けます。</p></div></div></div>
+<dialog class="lb" id="lb" aria-label="誌面を読む"><figure><img id="lbimg" alt=""/><figcaption id="lbcap"></figcaption></figure><button type="button" class="lbx" id="lbx" aria-label="閉じる">閉じる ×</button><button type="button" class="lbp" id="lbp" aria-label="次の見開き（縦書きの本は左へ進む）">←</button><button type="button" class="lbn" id="lbn" aria-label="前の見開き">→</button><div class="lbend" id="lbend" hidden><div class="lbcard"><p class="lbe1">ここまでが試し読みです</p><p class="lbe2">つづきは本で。全編の朗読<span class="nw">（約4時間10分）</span>つき。</p><a class="cta sm" href="https://square.link/u/3fxWmzzQ" target="_blank" rel="noopener"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span></a><p class="lbe3"><button type="button" class="lbre" id="lbre">はじめから読む</button><button type="button" class="lbcl" id="lbcl">閉じる</button></p></div></div></dialog></div></section>
 <section class="dark place pbg" style="--bg:url(assets/ph_img033.jpg)" data-label="舞台"><div class="wrap">
-<p class="eyebrow">舞台 <span class="kari">仮</span></p><h2>舞台は、三崎。</h2>
+<p class="eyebrow">舞台 </p><h2>舞台は、三崎。</h2>
 <p class="lede">神奈川県三浦半島の南端、三崎港や昭和の佇まいが今も残る三崎下町が物語の舞台となっています。「世界で一番きれいな夕日」を見にいらしてください。</p>
 <div class="mosaic"><figure><img src="assets/ph_misaki_img_5363.jpg" alt="城ヶ島大橋と朝日" loading="lazy"/><figcaption>城ヶ島大橋と朝日</figcaption></figure><figure><img src="assets/ph_misaki_img_5338.jpg" alt="石段の猫" loading="lazy" style="object-position:60% 72%"/><figcaption>石段の猫</figcaption></figure><figure><img src="assets/ph_misaki_hanagure.jpg" alt="花暮岸壁" loading="lazy"/><figcaption>花暮岸壁</figcaption></figure><figure><img src="assets/ph_misaki_busstop.jpg" alt="「三崎港」バス停" loading="lazy"/><figcaption>「三崎港」バス停</figcaption></figure></div>
 
 
 </div></section>
 <section class="dark mapsec" data-label="地図"><div class="wrap">
-<p class="eyebrow">舞台の地図 <span class="kari">仮</span></p><h2>物語の舞台を、歩く。</h2>
+<p class="eyebrow">舞台の地図 </p><h2>物語の舞台を、歩く。</h2>
 <p class="lede sm">三崎港は世界で一番きれいな夕日が沈む町だ。──番号を押すと、その場所の一節が出ます。</p>
 <div class="mapgrid">
 <div class="mapbox" style="aspect-ratio:1.5975"><img src="assets/map_f65d969a.jpg" alt="三崎と城ヶ島の地図" loading="lazy"/><button type="button" class="pin on" data-i="0" style="left:21.43%;top:48.84%" aria-label="三崎港"><span>1</span></button><button type="button" class="pin" data-i="1" style="left:34.52%;top:38.14%" aria-label="三崎銀座通り商店街"><span>2</span></button><button type="button" class="pin" data-i="2" style="left:29.76%;top:31.63%" aria-label="黄色いテントの喫茶店"><span>3</span></button><button type="button" class="pin" data-i="3" style="left:31.90%;top:45.58%" aria-label="おにゃんどんが話しかけてきた路地"><span>4</span></button><button type="button" class="pin" data-i="4" style="left:26.43%;top:35.35%" aria-label="商店街入口"><span>5</span></button><button type="button" class="pin" data-i="5" style="left:28.57%;top:40.93%" aria-label="「三崎港」バス停"><span>6</span></button><button type="button" class="pin" data-i="6" style="left:46.43%;top:37.21%" aria-label="老舗すし店"><span>7</span></button><button type="button" class="pin" data-i="7" style="left:39.52%;top:42.33%" aria-label="スナック「絹子」跡"><span>8</span></button><button type="button" class="pin" data-i="8" style="left:23.81%;top:27.91%" aria-label="白石漁港"><span>9</span></button><button type="button" class="pin" data-i="9" style="left:41.67%;top:13.49%" aria-label="風呂屋「クアーズみさき」"><span>10</span></button><button type="button" class="pin" data-i="10" style="left:36.19%;top:24.65%" aria-label="旧三崎中学校の体育館"><span>11</span></button><button type="button" class="pin" data-i="11" style="left:39.76%;top:56.75%" aria-label="城ヶ島大橋"><span>12</span></button><button type="button" class="pin" data-i="12" style="left:23.81%;top:66.98%" aria-label="城ヶ島「活け簀前」"><span>13</span></button><button type="button" class="pin" data-i="13" style="left:9.05%;top:57.68%" aria-label="灘が崎（城ヶ島）"><span>14</span></button><button type="button" class="pin" data-i="14" style="left:29.29%;top:77.68%" aria-label="城ヶ島"><span>15</span></button><button type="button" class="pin" data-i="15" style="left:48.71%;top:80.51%" aria-label="UFO 目撃場所"><span>16</span></button><button type="button" class="pin" data-i="16" style="left:82.38%;top:33.49%" aria-label="宮川公園"><span>17</span></button>
@@ -1045,8 +1299,11 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 <section class="dark csoudan" id="soudan" data-label="そうだん"><div class="wrap">
 <div class="shead"><img class="cneko" src="assets/neko.jpg" alt="おにゃんどん" width="320" height="320" loading="lazy"/><div class="shtxt"><p class="ckick">おにゃんどんの</p>
 <h2>そうだんするほどでもない、<br/>そうだん</h2></div></div>
-<div class="cqa"><p class="q"><b>そうだん</b>相談するほどでもない、相談です。たこ焼き屋をやってます。朝から2パックしか売れてないので暇で寝てしまいそうです。おにゃんどん、どうすればよいですか？</p><p class="a"><b>おにゃんどん</b>ごしつもんにおこたえいたします。まず、たこ焼きのタコを両方の鼻の穴に詰めます。そして「贈る言葉」を歌います。♪いばぼぎごえるあどおぶぐろのごえ、ぼぐにじんぜいをおじえてぐれた、やざじいおぶぐろ♪店頭に立って大きな声で歌ってください。<br/>お客がたくさん集まりますので！ニャン！</p></div>
-<form class="kform sform" id="sf2" data-action="" data-cors="1" data-ok="とどいたニャン。ありがとう！" data-ng="うまく送れませんでした。時間をおいて、もう一度お試しください。" data-kari="（仮）まだ送り先がつながっていません。"><input type="hidden" name="kind" value="相談"/><div class="khp" aria-hidden="true"><label>website<input type="text" name="website" tabindex="-1" autocomplete="off"/></label></div><input type="hidden" name="el" value="0"/>
+<div class="sqrail" id="sqrail"><div class="sqalive" id="sqalive" data-src="https://kajimachiyon.com/kanso/soudan.json" data-who="おにゃんどん"></div>
+<script>(function(){var h=document.getElementById('sqalive');if(!h||!window.fetch)return;var who=h.getAttribute('data-who');fetch(h.getAttribute('data-src')+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).then(function(a){if(!a||!a.length)return;var esc=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};var br=function(s){return esc(s).replace(/\n/g,'<br/>')},norm=function(s){return String(s||'').replace(/\s+/g,'')},seen={},html='';a.forEach(function(x){if(!x.q||!x.a)return;seen[norm(x.q)]=1;html+='<div class="cqa"'+(/^[0-9a-f]{10}$/.test(x.id||'')?' id="soudan-'+x.id+'"':'')+'><p class="q"><b>そうだん</b>'+br(x.q)+(x.name?'<span class="qby">'+esc(x.name)+' さんより</span>':'')+'</p><p class="a"><b>'+who+'</b><span class="at">'+br(x.a)+'</span></p></div>'});h.parentNode.querySelectorAll('.cqa[data-q]').forEach(function(el){if(seen[el.getAttribute('data-q')])el.parentNode.removeChild(el)});h.innerHTML=html;h.dispatchEvent(new Event('sqload',{bubbles:true}));var m=/^#soudan-([0-9a-f]{10})$/.exec(location.hash);if(m){var el=document.getElementById('soudan-'+m[1])||document.getElementById('soudan');el&&setTimeout(function(){el.style.scrollMarginTop='28px';el.scrollIntoView({block:'start'})},50)}}).catch(function(){})})();</script>
+<div class="cqa" data-q="相談するほどでもない、相談です。たこ焼き屋をやってます。朝から2パックしか売れてないので暇で寝てしまいそうです。おにゃんどん、どうすればよいですか？"><p class="q"><b>そうだん</b>相談するほどでもない、相談です。たこ焼き屋をやってます。朝から2パックしか売れてないので暇で寝てしまいそうです。おにゃんどん、どうすればよいですか？</p><p class="a"><b>おにゃんどん</b><span class="at">ごしつもんにおこたえいたします。まず、たこ焼きのタコを両方の鼻の穴に詰めます。そして「贈る言葉」を歌います。店頭に立って大きな声で歌ってください。<br/>お客がたくさん集まりますので！ニャン！</span></p></div></div>
+<div class="sqnav" hidden><button type="button" class="sqprev" aria-label="前のそうだん">←</button><span class="sqn" aria-live="polite"><b>1</b> / <i>1</i></span><button type="button" class="sqnext" aria-label="次のそうだん">→</button></div><details class="sfold" id="sfold"><summary class="sfopen"><span>おにゃんどんに、そうだんする</span><i aria-hidden="true">＋</i></summary>
+<form class="kform sform" id="sf2" data-action="https://kajimachiyon.com/kanso/kanso.php" data-cors="1" data-ok="とどいたニャン。ありがとう！" data-ng="うまく送れませんでした。時間をおいて、もう一度お試しください。" data-kari="（仮）まだ送り先がつながっていません。"><input type="hidden" name="kind" value="相談"/><div class="khp" aria-hidden="true"><label>website<input type="text" name="website" tabindex="-1" autocomplete="off"/></label></div><input type="hidden" name="el" value="0"/>
 <h3 class="sfh">おにゃんどんに、そうだんする</h3>
 <p class="khint">そうだんするほどでもない、ちいさなおなやみをどうぞ。えらんで、このページでおにゃんどんがおこたえします。</p>
 <label for="sq2">そうだん</label>
@@ -1056,25 +1313,38 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 <button class="cta" type="submit">そうだんする<i class="pm" aria-hidden="true"></i></button>
 <p class="km" role="status" hidden></p>
 <p class="fine">ぜんぶには おこたえできません。のせるときは ペンネームで のせます。</p>
-</form></div></section>
+</form>
+</details></div></section><script>(function(){var r=document.getElementById('sqrail');if(!r)return;var sec=r.closest('section'),nav=sec.querySelector('.sqnav');if(!nav)return;
+var nb=nav.querySelector('b'),ni=nav.querySelector('i'),pv=nav.querySelector('.sqprev'),nx=nav.querySelector('.sqnext');
+function cards(){return r.querySelectorAll('.cqa')}
+function ref(){return r.getBoundingClientRect().left+(parseFloat(getComputedStyle(r).paddingLeft)||0)}
+function idx(){var cs=cards(),n=cs.length;if(!n)return 0;if(r.scrollLeft+r.clientWidth>=r.scrollWidth-4)return n-1;var x=ref(),b=0,d=1e9;for(var i=0;i<n;i++){var dd=Math.abs(cs[i].getBoundingClientRect().left-x);if(dd<d){d=dd;b=i}}return b}
+function clamp(){cards().forEach(function(c){var t=c.querySelector('.at');if(!t||c.classList.contains('open')||c.querySelector('.sqmore'))return;
+ if(t.scrollHeight>t.clientHeight+2){var b=document.createElement('button');b.type='button';b.className='sqmore';b.textContent='つづきを読む';b.addEventListener('click',function(){c.classList.add('open');b.parentNode.removeChild(b)});t.parentNode.appendChild(b)}})}
+function upd(){var n=cards().length;nav.hidden=n<2;ni.textContent=n;nb.textContent=idx()+1;pv.disabled=r.scrollLeft<4;nx.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-4}
+function go(d){var cs=cards();if(!cs.length)return;var c=cs[Math.max(0,Math.min(cs.length-1,idx()+d))];r.scrollBy({left:c.getBoundingClientRect().left-ref(),behavior:'smooth'})}
+pv.addEventListener('click',function(){go(-1)});nx.addEventListener('click',function(){go(1)});
+var tk=0;r.addEventListener('scroll',function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;upd()})},{passive:true});
+r.addEventListener('sqload',function(){if(!/^#soudan-/.test(location.hash))r.scrollLeft=0;clamp();upd()});addEventListener('resize',function(){clamp();upd()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){clamp();upd()});clamp();upd()})();</script>
+
 <section class="dark cmsg" id="message" data-label="みなさまへ"><div class="wrap">
 <p class="eyebrow">発行人より</p>
 <h2>藤沢宏光よりみなさまへ</h2>
-<div class="mbody"><p>この度、書籍「夕日の歌／梶町よん」を発行することになりました。</p><p>三浦半島最南端の港町、三崎港を舞台としたこの小説は自分自身が営む喫茶店「ミサキプレッソ」での多様な方々との出会いや、三崎に暮らす心やさしき人々との触れ合いを書き綴った物語です。</p><p>実在する方々のエピソードも度々登場しますが、映像作品の原作のような心に浮かぶ心象風景を描いたすべてフィクションの物語です。</p><p>梶町よんという筆名をあえて設定をしたのは、こころを日常とは別の場所に置き原稿に向き合いたいと感じたからだと思います。</p><p>今日も世界で一番きれいな夕日が沈む三崎港には、素朴で慎ましい暮らしがあります。</p><p>いつまでもこのきれいな夕日を見上げていたいと思います。</p></div>
+<div class="mbody"><p>この度、書籍「夕日の歌／梶町よん」を発刊することになりました。</p><p>三浦半島最南端の港町、三崎港を舞台としたこの小説は自分自身が営む喫茶店「ミサキプレッソ」での多様な方々との出会いや、三崎に暮らす心やさしき人々との触れ合いを書き綴った物語です。</p><p>実在する方々のエピソードも度々登場しますが、映像作品の原作のような心に浮かぶ心象風景を描いたすべてフィクションの物語です。</p><p>梶町よんという筆名をあえて設定をしたのは、こころを日常とは別の場所に置き原稿に向き合いたいと感じたからだと思います。</p><p>今日も世界で一番きれいな夕日が沈む三崎港には、素朴で慎ましい暮らしがあります。</p><p>いつまでもこのきれいな夕日を見上げていたいと思います。</p></div>
 <p class="mdate">2026年11月1日</p>
 <p class="msign"><span>著者：梶町よん</span><span>発行人：藤沢宏光／ミサキプレッソ合同会社</span></p>
 </div></section>
 <section class="dark final cfinal" id="buy" data-label="購入する"><div class="wrap">
-<div class="jbtop"><div class="jbuy"><div class="jbt"><img class="tyoko" src="assets/logo_title_yoko.svg" alt="夕日の歌" width="200" height="48"/><p class="jen">A song for dusk</p><p class="jby">梶町よん</p></div><button type="button" class="book3d hf" aria-label="『夕日の歌』の本を回して見る"><span class="bshadow"></span><span class="bk"><span class="bf bfront"></span><span class="bf bback"><i class="nk nkear" aria-hidden="true"></i><i class="nk nkeye" aria-hidden="true"></i></span><span class="bf bspine"></span><span class="bf bpr"></span><span class="bf bpt"></span><span class="bf bpb"></span></span></button></div><div class="jbr">
+<div class="jbtop"><div class="jbuy"><div class="jbt"><img class="tyoko" src="assets/logo_title_yoko.svg" alt="夕日の歌" width="200" height="48"/><p class="jen">A song for dusk</p><p class="jby jbyk"><img class="ykm yk-b" src="assets/logo_yk.svg" alt="" width="34" height="34"/>梶町よん</p></div><button type="button" class="book3d hf" aria-label="『夕日の歌』の本を回して見る"><span class="bshadow"></span><span class="bk"><span class="bf bfront"></span><span class="bf bback"><i class="nk nkear" aria-hidden="true"></i><i class="nk nkeye" aria-hidden="true"></i></span><span class="bf bspine"></span><span class="bf bpr"></span><span class="bf bpt"></span><span class="bf bpb"></span></span></button></div><div class="jbr">
 <p class="cdate">2026年11月1日　発売</p>
 
-<div class="nekosay"><img src="assets/neko.jpg" alt="おにゃんどん" width="320" height="320" loading="lazy"/><p>ご購入のかたは、全編の朗読<span class="nw">（全10話・約4時間11分）</span>を聴くことができます！ニャン</p></div>
-<a class="cta xl" href="#buy"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span><span class="tnote">2,530円（税込）・送料別</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><p class="ctanote cnx">お支払いは Square で安全に。ご注文から2日以内に発送します（品切れで増刷中の場合は、お時間をいただくことがあります）。</p>
-<p class="fine cnote pend">購入ページは準備中です。</p></div></div>
-<p class="cnote2">※ご購入者のみなさまは「朗読版（全10話／4時間11分30秒）」をスマホやPCやタブレットでお楽しみ頂けます。<br/>家事をしながらや通勤時間やおやすみ前などにお聴きください。</p>
+<div class="nekosay"><img src="assets/neko.jpg" alt="おにゃんどん" width="320" height="320" loading="lazy"/><p>ご購入のかたは、全編の朗読<span class="nw">（全10話・約4時間10分）</span>を聴くことができます！ニャン</p></div>
+<p class="ctanote cpre">お会計は Square の画面で。会員登録なしで、Apple Pay・Google Pay も使えます。</p><a class="cta xl" href="https://square.link/u/3fxWmzzQ" target="_blank" rel="noopener"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span><span class="tnote">2,530円（税込）・送料440円</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><p class="ctanote cnx">ご注文から2日以内に発送します。</p></div></div>
+<p class="cnote2">※ご購入者のみなさまは「朗読版（全10話・約4時間10分）」をスマホやPCやタブレットでお楽しみ頂けます。<br/>家事をしながらや通勤時間やおやすみ前などにお聴きください。</p>
 <a class="stbn" href="#stores"><span>お店でも、手に取ってご購入いただけます</span><b>取り扱い店舗<i aria-hidden="true">→</i></b></a>
-<dl class="cbook"><div><dt>発売日</dt><dd>2026年11月1日</dd></div><div><dt>価格</dt><dd>2,530円（税込）　本体2,300円＋税／送料は別</dd></div><div><dt>著者</dt><dd>梶町よん</dd></div><div><dt>判型</dt><dd>B6判・232ページ</dd></div><div><dt>収録作</dt><dd>夕日の歌（長編）／短編3作「直美ちゃん」「Ｎ男とＪ子のパンクミュージック」「おかあちゃんのすき焼き」</dd></div><div><dt>発行人</dt><dd>藤沢宏光／ミサキプレッソ合同会社</dd></div></dl>
-<details class="tokusho"><summary>特定商取引法に基づく表記</summary><dl><div><dt>販売業者</dt><dd>ミサキプレッソ合同会社</dd></div><div><dt>運営責任者</dt><dd>藤沢宏光</dd></div><div><dt>所在地</dt><dd>〒238-0243　神奈川県三浦市三崎3-4-10</dd></div><div><dt>電話番号</dt><dd>請求があれば遅滞なく開示します</dd></div><div><dt>メールアドレス</dt><dd>info@kajimachiyon.com</dd></div><div><dt>販売価格</dt><dd>2,530円（税込）</dd></div><div><dt>商品代金以外の必要料金</dt><dd>送料（金額は確認中）</dd></div><div><dt>お支払い方法</dt><dd>クレジットカードほか（Square）</dd></div><div><dt>お支払いの時期</dt><dd>ご注文時にお支払いが確定します</dd></div><div><dt>商品の引き渡し時期</dt><dd>ご注文から2日以内に発送（品切れで増刷中の場合は、発送までお時間をいただくことがあります）</dd></div><div><dt>返品・交換</dt><dd>落丁などの場合は、着払いでご返送ください。新しいものをお送りします。</dd></div></dl></details>
+<dl class="cbook"><div><dt>発売日</dt><dd>2026年11月1日</dd></div><div><dt>価格</dt><dd>2,530円（税込）　本体2,300円＋税／送料440円</dd></div><div><dt>著者</dt><dd>梶町よん</dd></div><div><dt>ISBN</dt><dd>978-4-9914962-0-2</dd></div><div><dt>判型</dt><dd>B6判・234ページ</dd></div><div><dt>収録作</dt><dd>夕日の歌（長編）／短編3作「直美ちゃん」「Ｎ男とＪ子のパンクミュージック」「おかあちゃんのすき焼き」</dd></div><div><dt>発行人</dt><dd>藤沢宏光／ミサキプレッソ合同会社</dd></div></dl>
+<details class="tokusho"><summary>特定商取引法に基づく表記</summary><dl><div><dt>販売業者</dt><dd>ミサキプレッソ合同会社</dd></div><div><dt>運営責任者</dt><dd>藤沢宏光</dd></div><div><dt>所在地</dt><dd>〒238-0243　神奈川県三浦市三崎3-4-10</dd></div><div><dt>電話番号</dt><dd>請求があれば遅滞なく開示します</dd></div><div><dt>メールアドレス</dt><dd>info@kajimachiyon.com</dd></div><div><dt>販売価格</dt><dd>2,530円（税込）</dd></div><div><dt>商品代金以外の必要料金</dt><dd>送料440円（全国一律）</dd></div><div><dt>お支払い方法</dt><dd>クレジットカードほか（Square）</dd></div><div><dt>お支払いの時期</dt><dd>ご注文時にお支払いが確定します</dd></div><div><dt>商品の引き渡し時期</dt><dd>ご注文から2日以内に発送します（品切れで増刷中の場合は、発送までお時間をいただくことがあります）</dd></div><div><dt>返品・交換</dt><dd>お客さまのご都合による返品・交換はお受けしておりません。落丁・乱丁・配送中の破損の場合は、商品到着から8日以内に info@kajimachiyon.com へご連絡のうえ、着払いでご返送ください。新しいものをお送りします。</dd></div></dl></details><p class="pvlink"><a href="privacy/">個人情報の取り扱い</a></p>
 <div class="share"><span>シェアする</span><a id="sh-x" href="#" target="_blank" rel="noopener">X</a>
 <a id="sh-line" href="#" target="_blank" rel="noopener">LINE</a><button type="button" id="sh-copy">URLをコピー</button></div>
 </div></section>
@@ -1082,14 +1352,14 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 <p class="eyebrow">取り扱い店舗</p>
 <h2>お店で手に取って、<br/>ご購入いただけます。</h2>
 <p class="lede sm">下記の店舗では「夕日の歌」を店頭で手に取ってご購入が出来ます。</p>
-<ul class="slist"><li><h3>Cafe&amp;bar ミサキプレッソ</h3><p class="sad">神奈川県三浦市三崎3-4-10<a href="https://www.google.com/maps/search/?api=1&amp;query=Cafe%26bar%20%E3%83%9F%E3%82%B5%E3%82%AD%E3%83%97%E3%83%AC%E3%83%83%E3%82%BD%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E4%B8%89%E6%B5%A6%E5%B8%82%E4%B8%89%E5%B4%8E3-4-10" target="_blank" rel="noopener">地図</a></p><p class="shr">12時から21時　土曜日・日曜日・祝日のみ営業</p><p class="slk"><a href="https://www.instagram.com/misakipresso/" target="_blank" rel="noopener">Instagram<i aria-hidden="true">→</i></a><a href="https://www.facebook.com/misakipresso/" target="_blank" rel="noopener">Facebook<i aria-hidden="true">→</i></a></p></li><li><h3>ミサキドーナツ 三崎本店</h3><p class="sad">神奈川県三浦市三崎3-3-4<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%9F%E3%82%B5%E3%82%AD%E3%83%89%E3%83%BC%E3%83%8A%E3%83%84%20%E4%B8%89%E5%B4%8E%E6%9C%AC%E5%BA%97%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E4%B8%89%E6%B5%A6%E5%B8%82%E4%B8%89%E5%B4%8E3-3-4" target="_blank" rel="noopener">地図</a></p><p class="shr">平日 11:00〜17:00／土日祝 10:00〜18:00　水曜日定休</p><p class="slk"><a href="https://misakidonuts.com/shops/misaki-2/" target="_blank" rel="noopener">公式サイト<i aria-hidden="true">→</i></a><a href="https://www.instagram.com/misaki_donuts/" target="_blank" rel="noopener">Instagram<i aria-hidden="true">→</i></a></p></li><li><h3>ミサキドーナツ＆カフェ 逗子</h3><p class="sad">神奈川県逗子市逗子6-5-3 1階<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%9F%E3%82%B5%E3%82%AD%E3%83%89%E3%83%BC%E3%83%8A%E3%83%84%EF%BC%86%E3%82%AB%E3%83%95%E3%82%A7%20%E9%80%97%E5%AD%90%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E9%80%97%E5%AD%90%E5%B8%82%E9%80%97%E5%AD%906-5-3%201%E9%9A%8E" target="_blank" rel="noopener">地図</a></p><p class="slk"><a href="https://misakidonuts.com/shops/zushi/" target="_blank" rel="noopener">公式サイト<i aria-hidden="true">→</i></a><a href="https://www.instagram.com/misakidonuts_zushishop/" target="_blank" rel="noopener">Instagram<i aria-hidden="true">→</i></a></p></li><li><h3>カフェプラザ dear KOREA</h3><p class="sad">神奈川県三浦市下浦町上宮田3258-4 チェルSeaみうら 1階<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%AB%E3%83%95%E3%82%A7%E3%83%97%E3%83%A9%E3%82%B6%20dear%20KOREA%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E4%B8%89%E6%B5%A6%E5%B8%82%E4%B8%8B%E6%B5%A6%E7%94%BA%E4%B8%8A%E5%AE%AE%E7%94%B03258-4%20%E3%83%81%E3%82%A7%E3%83%ABSea%E3%81%BF%E3%81%86%E3%82%89%201%E9%9A%8E" target="_blank" rel="noopener">地図</a></p><p class="slk"><a href="https://dearkorea.jp/" target="_blank" rel="noopener">公式サイト<i aria-hidden="true">→</i></a><a href="https://www.instagram.com/dearkorea.jp/" target="_blank" rel="noopener">Instagram<i aria-hidden="true">→</i></a></p></li></ul>
+<ul class="slist"><li><h3>Cafe&amp;bar ミサキプレッソ</h3><p class="sad">神奈川県三浦市三崎3-4-10<a href="https://www.google.com/maps/search/?api=1&amp;query=Cafe%26bar%20%E3%83%9F%E3%82%B5%E3%82%AD%E3%83%97%E3%83%AC%E3%83%83%E3%82%BD%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E4%B8%89%E6%B5%A6%E5%B8%82%E4%B8%89%E5%B4%8E3-4-10" target="_blank" rel="noopener">地図</a></p><p class="shr">12時から21時　土曜日・日曜日・祝日のみ営業</p><p class="slk"><a href="https://www.instagram.com/misakipresso/" target="_blank" rel="noopener">Instagram<i aria-hidden="true">→</i></a><a href="https://www.facebook.com/misakipresso/" target="_blank" rel="noopener">Facebook<i aria-hidden="true">→</i></a></p></li><li><h3>ミサキドーナツ 三崎本店</h3><p class="sad">神奈川県三浦市三崎3-3-4<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%9F%E3%82%B5%E3%82%AD%E3%83%89%E3%83%BC%E3%83%8A%E3%83%84%20%E4%B8%89%E5%B4%8E%E6%9C%AC%E5%BA%97%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E4%B8%89%E6%B5%A6%E5%B8%82%E4%B8%89%E5%B4%8E3-3-4" target="_blank" rel="noopener">地図</a></p><p class="shr">平日 11:00〜17:00／土日祝 10:00〜18:00　水曜日定休</p><p class="slk"><a href="https://misakidonuts.com/shops/misaki-2/" target="_blank" rel="noopener">公式サイト<i aria-hidden="true">→</i></a><a href="https://www.instagram.com/misaki_donuts/" target="_blank" rel="noopener">Instagram<i aria-hidden="true">→</i></a></p></li><li><h3>三崎堂書店</h3><p class="sad">神奈川県三浦市三崎3-2-16<a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%B8%89%E5%B4%8E%E5%A0%82%E6%9B%B8%E5%BA%97%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E4%B8%89%E6%B5%A6%E5%B8%82%E4%B8%89%E5%B4%8E3-2-16" target="_blank" rel="noopener">地図</a></p></li><li><h3>ミサキドーナツ＆カフェ 逗子</h3><p class="sad">神奈川県逗子市逗子6-5-3 1階<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%9F%E3%82%B5%E3%82%AD%E3%83%89%E3%83%BC%E3%83%8A%E3%83%84%EF%BC%86%E3%82%AB%E3%83%95%E3%82%A7%20%E9%80%97%E5%AD%90%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E9%80%97%E5%AD%90%E5%B8%82%E9%80%97%E5%AD%906-5-3%201%E9%9A%8E" target="_blank" rel="noopener">地図</a></p><p class="slk"><a href="https://misakidonuts.com/shops/zushi/" target="_blank" rel="noopener">公式サイト<i aria-hidden="true">→</i></a><a href="https://www.instagram.com/misakidonuts_zushishop/" target="_blank" rel="noopener">Instagram<i aria-hidden="true">→</i></a></p></li><li><h3>カフェプラザ dear KOREA</h3><p class="sad">神奈川県三浦市下浦町上宮田3258-4 チェルSeaみうら 1階<a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%AB%E3%83%95%E3%82%A7%E3%83%97%E3%83%A9%E3%82%B6%20dear%20KOREA%20%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E4%B8%89%E6%B5%A6%E5%B8%82%E4%B8%8B%E6%B5%A6%E7%94%BA%E4%B8%8A%E5%AE%AE%E7%94%B03258-4%20%E3%83%81%E3%82%A7%E3%83%ABSea%E3%81%BF%E3%81%86%E3%82%89%201%E9%9A%8E" target="_blank" rel="noopener">地図</a></p><p class="slk"><a href="https://dearkorea.jp/" target="_blank" rel="noopener">公式サイト<i aria-hidden="true">→</i></a><a href="https://www.instagram.com/dearkorea.jp/" target="_blank" rel="noopener">Instagram<i aria-hidden="true">→</i></a></p></li></ul>
 <div class="srec"><h3>販売をご希望の店舗のみなさまへ</h3><p>「夕日の歌」を販売してくださるお店と出会いたいと思っています。<br/>全国の本屋さんや飲食店や雑貨店やその他どんなお店でもご相談いただければ対応させていただきます。<br/>お問い合わせは以下のメールアドレスへ</p><p class="smail"><a href="mailto:info@kajimachiyon.com">info@kajimachiyon.com</a></p></div>
 </div></section>
 <section class="dark ckanso" id="kanso" data-label="感想"><div class="wrap">
 <p class="eyebrow">読んでくださった方へ</p>
 <h2>感想をお寄せください</h2>
 <p class="lede sm">公開してよいか、非公開かをお選びのうえ、<br/>ご希望のお名前とともにお送りください。</p>
-<form id="kf" class="kform" data-action="" data-cors="1" data-ok="お送りいただきました。ありがとうございます。" data-ng="うまく送れませんでした。時間をおいて、もう一度お試しください。" data-kari="（仮）まだ送り先がつながっていません。"><input type="hidden" name="kind" value="感想"/><div class="khp" aria-hidden="true"><label>website<input type="text" name="website" tabindex="-1" autocomplete="off"/></label></div><input type="hidden" name="el" value="0"/>
+<form id="kf" class="kform" data-action="https://kajimachiyon.com/kanso/kanso.php" data-cors="1" data-ok="お送りいただきました。ありがとうございます。" data-ng="うまく送れませんでした。時間をおいて、もう一度お試しください。" data-kari="（仮）まだ送り先がつながっていません。"><input type="hidden" name="kind" value="感想"/><div class="khp" aria-hidden="true"><label>website<input type="text" name="website" tabindex="-1" autocomplete="off"/></label></div><input type="hidden" name="el" value="0"/>
 <label for="kq">感想コメント<small class="kq2">ひとことでも、うれしいです</small></label>
 <div class="nekosay ksay"><img src="assets/neko.jpg" alt="おにゃんどん" width="320" height="320" loading="lazy"/><p>いっぱいでも、ひとことでもいいニャン。</p></div><textarea id="kq" name="kanso" rows="2" maxlength="2000" required placeholder="（れい）ぼくが しゃべるところが いちばん すきです。ニャン　おにゃんどん" data-ph="（れい）ぼくが しゃべるところが いちばん すきです。ニャン　おにゃんどん|（れい）ねるまえに すこしずつ よみました。ふとんが あったかかったニャン　おにゃんどん|（れい）みさきの ゆうひを みにいきたく なったニャン　おにゃんどん"></textarea>
 <fieldset><legend>感想の公開</legend><div class="kopts"><label class="kopt"><input type="radio" name="kokai" value="公開OK" required/><span>公開OK</span></label><label class="kopt"><input type="radio" name="kokai" value="非公開" required/><span>非公開</span></label></div></fieldset>
@@ -1102,9 +1372,9 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 </form>
 </div></section>
 </main>
-<div class="sticky" id="sticky"><span class="jst"><img class="ykm yk-s" src="assets/logo_yk.svg" alt="" width="34" height="34"/>夕日の歌　11月1日発売</span><a class="cta sm" href="#buy"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span></a></div>
+<div class="sticky" id="sticky"><span class="jst"><img class="ykm yk-s" src="assets/logo_yk.svg" alt="" width="34" height="34"/>夕日の歌　11月1日発売</span><a class="cta sm" href="https://square.link/u/3fxWmzzQ" target="_blank" rel="noopener"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span></a></div>
 <a class="totop" id="totop" href="#top" aria-label="ページ上部へ戻る"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<footer class="foot jfoot"><img class="ykm yk-f" src="assets/logo_yk.svg" alt="" width="34" height="34"/><p>© 梶町よん 2026　夕日の歌</p>
+<footer class="foot jfoot"><img class="ykm yk-f" src="assets/logo_yk.svg" alt="" width="34" height="34"/><p class="jcr"><span>Website design and development</span>「夕日の歌」制作委員会</p><p class="jpv"><a href="privacy/">個人情報の取り扱い</a></p><p>© 梶町よん 2026　夕日の歌</p>
 <p class="fine">※映像の一部は AI で生成したイメージです。</p></footer>
 <script>
 (function(){
@@ -1249,13 +1519,18 @@ fb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){flip(1);e.prev
 var lb=document.getElementById('lb');if(!lb||!lb.showModal)return;   /* 「拡大して読む」で大きく開く */
 var img=document.getElementById('lbimg'),cap=document.getElementById('lbcap'),k=0,fig=lb.querySelector('figure');
 img.addEventListener('load',function(){fig.scrollLeft=fig.scrollWidth;fig.scrollTop=0});
-function show(i){k=(i+n)%n;img.src=P[k].f;img.alt='『夕日の歌』の誌面（見開き '+(k+1)+'）';cap.textContent=(k+1)+' ／ '+n+'　右のページから左へお読みください';}
+var end=document.getElementById('lbend'),bp=document.getElementById('lbp'),bn=document.getElementById('lbn');
+function show(i){if(i<0)i=0;   /* 最後の見開きの次は「ここまでが試し読みです」の1枚（1枚目へ黙って戻らない。2026-10-29） */
+ if(i>=n&&end){k=n;fig.hidden=true;end.hidden=false;bp.hidden=true;bn.hidden=false;return}
+ k=Math.min(i,n-1);if(end)end.hidden=true;fig.hidden=false;bp.hidden=false;bn.hidden=k<=0;
+ img.src=P[k].f;img.alt='『夕日の歌』の誌面（見開き '+(k+1)+'）';cap.textContent=(k+1)+' ／ '+n+'　右のページから左へお読みください';}
 document.getElementById('fbzoom').onclick=function(){show(cur);lb.showModal()};
-document.getElementById('lbx').onclick=function(){lb.close()};document.getElementById('lbp').onclick=function(){show(k+1)};document.getElementById('lbn').onclick=function(){show(k-1)};
+document.getElementById('lbx').onclick=function(){lb.close()};bp.onclick=function(){show(k+1)};bn.onclick=function(){show(k-1)};
+if(end){document.getElementById('lbre').onclick=function(){show(0)};document.getElementById('lbcl').onclick=function(){lb.close()}}
 lb.addEventListener('click',function(e){if(e.target===lb)lb.close()});
 lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')show(k+1);if(e.key==='ArrowRight')show(k-1);});})();
-(function(){var h=document.querySelector('.hero'),c=h&&h.querySelector('.cta'),d=h&&h.querySelector('.cdate');if(!c||!d)return;   /* 発売日の幅を、ヒーローの購入ボタンの幅に合わせる（文字は中央） */
-function fit(){h.style.setProperty('--tw',c.offsetWidth+'px')}fit();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);})();
+(function(){var h=document.querySelector('.hero'),c=h&&h.querySelector('.cta'),d=h&&h.querySelector('.cdate');if(!c||!d)return;   /* 発売日とヒーローの購入ボタンを、広い方の幅にそろえる（文字は中央。発売日の字を大きくしても折れないように 2026-10-28） */
+function fit(){h.style.removeProperty('--tw');h.style.setProperty('--tw',Math.max(c.offsetWidth,d.offsetWidth)+'px')}fit();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);})();
 (function(){var d=document.getElementById('deck');if(!d)return;   /* 試し読みの朗読: カセットデッキの操作 */
 var a=document.getElementById('kaud'),p=document.getElementById('kplay'),c=document.getElementById('kcnt'),du=document.getElementById('kdur');
 var L=d.querySelector('.tapepack.rl'),R=d.querySelector('.tapepack.rr'),rew=document.getElementById('krew');
@@ -1292,7 +1567,8 @@ p.addEventListener('click',function(){audio();if(ac&&ac.state==='suspended')ac.r
 a.addEventListener('play',function(){if(!raf)raf=requestAnimationFrame(tick)});})();
 [].forEach.call(document.querySelectorAll('form.kform textarea'),function(t){   /* 感想・相談: 書くと欄が伸びる。見本はおにゃんどんの文をひとつ選んで出す */
  var ph=(t.getAttribute('data-ph')||'').split('|').filter(Boolean);if(ph.length)t.placeholder=ph[Math.floor(Math.random()*ph.length)];
- function fit(){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}t.addEventListener('input',fit);
+ function fit(){t.style.height='auto';var v=t.value;if(!v)t.value=t.placeholder;var h=t.scrollHeight;if(!v)t.value='';t.style.height=h+2+'px'}   /* 空のときは見本の文が収まる高さに（狭い画面で見本が欄の外に切れたため。2026-11-09） */
+ t.addEventListener('input',fit);fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
  t.form.addEventListener('reset',function(){setTimeout(fit,0)});});
 (function(){var pl=document.getElementById('tplayer');if(!pl)return;   /* 予告編: 一覧から選んだら、再生画面が見えるところまで送る（オーナー指示 2026-10-15） */
 [].forEach.call(document.querySelectorAll('.tab.pl'),function(t){t.addEventListener('click',function(){
@@ -1346,4 +1622,29 @@ t.addEventListener('animationend',function(){t.classList.remove('peek','big')});
 ['pointerdown','wheel','touchstart'].forEach(function(ev){t.addEventListener(ev,function(){clearTimeout(tm);t.classList.remove('peek')},{passive:true})})}})();
 </script>
 <script>(function(){var d=new Date(Date.now()+9*36e5).toISOString().slice(0,10),post=d>="2026-11-01";[].forEach.call(document.querySelectorAll('.ctl'),function(s){s.textContent=s.getAttribute(post?'data-post':'data-pre')});})();</script>
+<script>(function(){var A="https://kajimachiyon.com/kanso/ato.php",CL="z9tixkdq0g";if(navigator.webdriver)return;
+try{if(/[?&]ato=off\b/.test(location.search))localStorage.setItem('yuhi_ato','off');if(/[?&]ato=on\b/.test(location.search))localStorage.removeItem('yuhi_ato');if(localStorage.getItem('yuhi_ato')==='off')return}catch(e){}
+var t0=Date.now(),sid=(Math.random().toString(36)+'00000000').slice(2,10),S=[].slice.call(document.querySelectorAll('header[data-label],section[data-label]')),
+ L=S.map(function(s){return s.getAttribute('data-label')||s.id||''}),R=[],seen={},cur=null,D=0,C=[],sent=0,
+ src=(function(){var m=location.search.match(/[?&](?:f|utm_source)=([^&#]+)/);if(m){try{return decodeURIComponent(m[1]).slice(0,40)}catch(e){}}
+  try{var r=document.referrer?new URL(document.referrer).hostname:'';return r&&r!==location.hostname?r.replace(/^www\./,''):''}catch(e){return ''}})();
+function sec(){return Math.round((Date.now()-t0)/1000)}
+function lab(el){var s=el.closest('header[data-label],section[data-label]');return s?(s.getAttribute('data-label')||s.id):(el.closest('#sticky')?'sticky':el.closest('footer')?'footer':'')}
+if('IntersectionObserver' in window){var inn={},tm={},io=new IntersectionObserver(function(es){es.forEach(function(e){var i=S.indexOf(e.target);if(i<0)return;
+ if(!e.isIntersecting){inn[i]=0;clearTimeout(tm[i]);tm[i]=0;return}
+ inn[i]=1;cur=i;if(seen[i]||tm[i])return;var t=sec();   /* 1秒とどまった章だけ「届いた」に（ページ内のリンクで飛ぶ途中に通った章は数えない。2026-10-29） */
+ tm[i]=setTimeout(function(){tm[i]=0;if(inn[i]&&!seen[i]){seen[i]=1;R.push([i,t])}},1000)})},{rootMargin:'-45% 0px -45% 0px',threshold:0});S.forEach(function(s){io.observe(s)})}
+else{cur=0;R.push([0,0])}
+var tick=false;addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;var h=document.documentElement.scrollHeight||1,d=Math.round((scrollY+innerHeight)*100/h);if(d>D)D=Math.min(100,d)})},{passive:true});
+function key(el){var k=el.type==='submit'?'send':(el.id||(el.className&&typeof el.className==='string'?el.className.trim().split(/\s+/)[0]:'')||el.tagName.toLowerCase());return k+'@'+lab(el)}   /* 相談・感想の送信は send（購入ボタン cta と分ける。2026-10-29） */
+document.addEventListener('click',function(e){var el=e.target.closest('a,button,summary,input[type=submit]');if(!el)return;var k=key(el);if(C.length<120)C.push([k,sec()]);
+ if(CL&&window.clarity&&/^cta@|^stbn@|^ghost@/.test(k))clarity('event',k)},true);
+document.addEventListener('submit',function(e){var f=e.target;if(f&&f.id&&C.length<120)C.push(['form#'+f.id+'@'+lab(f),sec()])},true);
+function send(fin){var b=JSON.stringify({v:1,sid:sid,p:location.pathname,src:src,w:innerWidth,h:innerHeight,t:sec(),L:L,R:R,C:C,D:D,cur:cur,fin:fin?1:0});
+ try{if(navigator.sendBeacon&&navigator.sendBeacon(A,b))return;fetch(A,{method:'POST',body:b,keepalive:true,mode:'cors',credentials:'omit'}).catch(function(){})}catch(e){}}
+if(A){addEventListener('pagehide',function(){send(1)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')send(1)});
+ setInterval(function(){if(document.visibilityState!=='hidden'&&(R.length||C.length))send(0)},30000);setTimeout(function(){send(0)},4000)}
+if(CL){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",CL);
+ if(src)clarity('set','src',src)}
+})();</script>
 </body></html>
