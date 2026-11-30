@@ -107,7 +107,7 @@
 <button id="view"></button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1130zv"></script>
+<script src="data.js?v=1130zw"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -463,7 +463,7 @@ function buildMarks() {
       blink.push([x, y + 14.7, z]); LABELS.push({x, y: y + 20, z, t: label, far: 2600});
     } else if (kind === 'seichi') {   // 小説の舞台（聖地）。販売サイトの地図と同じ場所・呼び名。朱の細い柱の上にひし形の目印（11/30 矢貫）
       b.cyl(x, y - .5, z, .12, 10.5, 6, COL.shu, .12); b.cyl(x, y + 10, z, .01, 1.4, 4, COL.shu, 1.1); b.cyl(x, y + 11.4, z, 1.1, 1.4, 4, COL.shu, .01);
-      LABELS.push({x, y: y + 13.5, z, t: '聖地　' + label, far: 450, cls: 'seichi'});
+      LABELS.push({x, y: y + 13.5, z, t: label, far: 450, cls: 'seichi'});
     } else if (kind === 'kodai') {   // 港口の小さな灯台（赤と白）
       b.cyl(x, -1, z, 1.4, 5, 8, COL.shu, 1.1); b.cyl(x, 4, z, 1.1, 3, 8, COL.kinari, .9); b.cyl(x, 7, z, .7, 1.4, 6, COL.kin);
     } else if (kind === 'torii') {
@@ -1407,7 +1407,7 @@ function life(dt, p) {
   const t = performance.now() / 1000;
   pedStep(dt); ambStep(dt); sigStep(dt); cwStep(dt);
   // 聖地のそばを通ったら、名前を一度だけ知らせる（11/30 矢貫「カーチェイスしながら、三崎エリアを知ってもらう狙い」）。数は終わりの記録に
-  if (S.mode === 'drive') for (const q of SEICHI) if (!q.seen && Math.hypot(car.position.x - q.x, car.position.z - q.z) < 75 && msgT < -.3) { q.seen = 1; say(`聖地「${q.name}」のそば`); msgT = 2.4; break; }
+  if (S.mode === 'drive') for (const q of SEICHI) if (!q.seen && Math.hypot(car.position.x - q.x, car.position.z - q.z) < 75 && msgT < -.3) { q.seen = 1; say(`「${q.name}」のそば`); msgT = 2.4; break; }
   { const dtt = Math.max(dt, 1e-3), br = (c, v) => { c.bdec = (c.bdec || 0) * .8 + (((c.bpv ?? v) - v) / dtt) * .2; c.bpv = v; return c.bdec > .8 || v < .5; };
     setBrake(car, S.mode === 'drive' && !!S.brakeOn);
     setBrake(sedan, S.mode === 'drive' && sed.st !== 'wait' && br(sed, S.v + (sed.rv || 0)));
@@ -1640,7 +1640,7 @@ function result() {
   const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
   $('rtitle').textContent = S.catches ? '二町谷の埋立て地まで、たどりついた' : '一度もつかまらずに、埋立て地までたどりついた';
   $('rrows').innerHTML = [['つかまった（少ないほどよい）', S.catches + '回'], ['└ こちらから接触', ST.contact + '回'], ['└ 前をふさがれた', ST.blocked + '回'], ['└ 一般の車に接触', ST.traffic + '回'], ['壁をこすった（少ないほどよい）', ST.scrape + '回'], ['トラックにぶつかった（少ないほどよい）', ST.truck + '回'], ['ブレーキを踏んでいた時間（短いほどよい）', Math.round(ST.brakeT || 0) + '秒'],
-    ['通った聖地（小説の舞台）', `${SEICHI.filter(q => q.seen).length}／${SEICHI.length}か所`], ['横からの寄せに負けなかった', ST.keep + '回'], ['いちばん近づかれた', ST.closest < 99 ? ST.closest.toFixed(1) + 'm' : '―'], ['走った時間', mm(S.time)]]
+    ['通った小説の舞台', `${SEICHI.filter(q => q.seen).length}／${SEICHI.length}か所`], ['横からの寄せに負けなかった', ST.keep + '回'], ['いちばん近づかれた', ST.closest < 99 ? ST.closest.toFixed(1) + 'm' : '―'], ['走った時間', mm(S.time)]]
     .map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
   $('rbest').textContent = nb ? 'これまででいちばん、うまく逃げた！' : `これまでのいちばん：つかまった ${best.catches}回・こすり／ぶつかり ${best.hit}回（今回より少ない）`;
   $('rnote').textContent = `今日の三崎：${WEA.name}` + (orb.st === 'done' || orb.st === 'rise' ? '　海から昇る光る球を見た（まれ）' : '');
