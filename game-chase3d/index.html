@@ -97,7 +97,7 @@
 <div class="chip" id="orbc" style="display:none;left:0;top:0;background:#c8f0ff">……海から、光る球が昇っていく</div><div id="edge"></div><div id="flash"></div>
 <div id="jump" style="display:none"><p class="ok" id="jumpok"></p><p id="jumpt"></p><small>（とばして先へ）</small></div>
 <div class="card" id="start"><div class="kn">三崎・商店街から　<span id="tenki"></span></div><b>黒いセダンを、振り切れ</b>
-  <p class="role">あなたは、御代川会長の運転手・青木。会長の望みは、接触も信号無視も事故もなく、何事もなかったように逃げきること。ぶつける・こする・赤信号で入る・つかまると評価が下がる。パトカーや交番の近くで危ない運転が続くと、通報されて警察に止められる。評価があまりに低いと、鯉の餌やりのバイトも続けられなくなる……。</p>
+  <p class="role">あなたは、御代川会長の運転手・青木。会長の望みは、接触も信号無視も事故もなく、何事もなかったように逃げきること。ぶつける・こする・赤信号で入る・つかまると評価が下がる。危ない運転が続いたり、交番のおまわりさんの前で危ないことをすると、通報されて警察に止められる。評価があまりに低いと、鯉の餌やりのバイトも続けられなくなる……。</p>
   <p class="hon">店の戸締まりをして急いでベントレーに乗り込むと商店街の入り口付近に停まっていた黒いセダンも動き始めた。<span>本文 p.96</span></p>
 
 
@@ -117,7 +117,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1201m"></script>
+<script src="data.js?v=1202a"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1217,7 +1217,7 @@ const HYO = {v: 100};
 function hyo(n, why) { HYO.v = clamp(HYO.v + n, 0, 100); let extra = '';
   if (n < 0 && why && S.mode === 'drive') { const w = polWatch(); POL.v += -n * 2.6 * (w ? 2 : 1); if (w) extra = w === 'pc' ? '　パトカーに見られた！' : '　交番のおまわりさんが見ている！';
     // 12/1 矢貫「パトカーを追い抜いて目の前で一般車両に接触したが、パトカーは追ってこない」→ パトカーの目の前（90m 以内）で接触・信号無視・トラックなど（6点以上）をすると、その場で止めに来る
-    if (w === 'pc' && n <= -6 && !PCH.on) { if (why) { say(`${why}　${'会長の評価が下がった －' + Math.abs(n)}　パトカーに見られた！`); msgT = 1.8; } PCH.from = TRAF.find(c => c.pol && Math.abs(c.s - S.s) < 90); return policeStop(`${why.replace(/！$/, '')}ところを、パトカーに見られた。止まりなさい！`); } }
+    if (false && w === 'pc' && n <= -6 && !PCH.on) { if (why) { say(`${why}　${'会長の評価が下がった －' + Math.abs(n)}　パトカーに見られた！`); msgT = 1.8; } PCH.from = TRAF.find(c => c.pol && Math.abs(c.s - S.s) < 90); return policeStop(`${why.replace(/！$/, '')}ところを、パトカーに見られた。止まりなさい！`); } }
   if (why) { say(`${why}　${n > 0 ? '会長の評価が上がった ＋' : '会長の評価が下がった －'}${Math.abs(n)}${extra}`); msgT = 1.8; }   // 12/1 矢貫「対向車で黒いセダンが戻ったのに評価が下がるのか」→ 上がる時は「上がった」と緑で
   if (POL.v >= 100 && S.mode === 'drive') { POL.v = 0; policeStop('危険な運転が続いて通報され、警察に運転を止められる'); } }
 // 車どうしの接触では止めない（12/1 矢貫）：大きく減速・ゆれ・音、会長の評価が下がる。続けて何度も数えないよう 1.6 秒あける
@@ -1227,8 +1227,11 @@ function bump(why, n, kind) { if ((S.bumpT || 0) > 0 || S.mode !== 'drive') retu
 //   ぴったり（6.5m 以内）に 4 秒つかれると「パトカーに追いつかれ、止められた」（つかまる −15、さらに −10）
 const PCH = {on: false, gap: 0, t: 0, near: 0, sir: 0};
 const PCAR = makePatrol();
+// 12/2 矢貫「パトカーは小説には出てこないので、ゲームの要素から外す。たまに走行している車両に」→ 追ってくる・止めに来る・振り切る、はやめた。
+//   通報と交番のおまわりさんで止められる時は、そのまま止められる
 function policeStop(why) {
   if (S.mode !== 'drive') return;
+  return gameOver(why.replace(/止められる$/, '止められた'));
   if (PCH.on) { PCH.on = false; PCAR.visible = false; hyo(-10); return gameOver(why.replace(/止められる$/, '止められた')); }
   if (S.auto) { if (Q.get('auto') === 'flee') return fleePolice(); return gameOver(why.replace(/止められる$/, '止められた')); }
   S.mode = 'polq'; drag = null;   // 速さはそのまま（えらぶあいだは止まっている）
@@ -1450,7 +1453,7 @@ const BUSDIA = {t: 0, same: rnd(40, 120), onc: rnd(40, 120), pol: rnd(50, 200)};
 // 危険運転の通報（12/1 矢貫「パトカーの巡回・交番近くの警察の目に触れる・危険運転が続くと通報され、警察に運転を止められる」）：
 //   評価が下がるできごとのたびに「通報」がたまる（パトカーの近く 90m・交番の近く 80m では2倍）。少しずつ減り、100 になると警察に止められる
 const POL = {v: 0, seenMsg: 0};
-function polWatch() { const pc = TRAF.some(c => c.pol && Math.abs(c.s - S.s) < 90), kb = Math.abs(S.s - CW.s) < 80; return pc ? 'pc' : kb ? 'kb' : ''; }
+function polWatch() { return Math.abs(S.s - CW.s) < 80 ? 'kb' : ''; }   // 見ているのは交番のおまわりさんだけ（パトカーはふつうの車）
 // パトカー（12/1 矢貫「ランダムでパトカーも巡回」）：白い車体に黒の下まわり、屋根に赤い回転灯（点滅）
 function makePatrol() { const g = makeTrafficCar(0xf4f4f0);
   const blk = new THREE.Mesh(new THREE.BoxGeometry(1.74, .32, 4.26), new THREE.MeshLambertMaterial({color: 0x141414, flatShading: true})); blk.position.set(0, .5, 0); g.add(blk);
@@ -1467,10 +1470,9 @@ function trafficStep(dt) {
   //   約10分のプレイで行き・帰りそれぞれ1〜2台に出会うよう、片道ごとに 210〜330 秒おき（はじめは 40〜120 秒後）にだけ出す
   BUSDIA.t += dt; const busDue = (k) => BUSDIA.t >= BUSDIA[k] && !TRAF.some(c => c.bus);
   // パトカーの巡回：遊ぶたびにちがう時刻に、対向車か前を行く車として 1〜2 回
-  if (BUSDIA.t >= BUSDIA.pol && !TRAF.some(c => c.pol)) { const onc = Math.random() < .6, c = onc ? spawnCar(-1, S.s + rnd(300, 400), 11, false, true) : spawnCar(1, S.s + rnd(200, 280), clamp((S.vn || 14) * .7, 8, 12), false, true);
+  if (BUSDIA.t >= BUSDIA.pol && !TRAF.some(c => c.pol) && (BUSDIA.pol = BUSDIA.t + rnd(240, 420), Math.random() < .55)) {   // たまに（1回の遊びで0〜2回） const onc = Math.random() < .6, c = onc ? spawnCar(-1, S.s + rnd(300, 400), 11, false, true) : spawnCar(1, S.s + rnd(200, 280), clamp((S.vn || 14) * .7, 8, 12), false, true);
     if (c) { BUSDIA.pol = BUSDIA.t + rnd(180, 320); POL.seenMsg = 0; } }
-  for (const c of TRAF) if (c.pol) { c.m.userData.bar.visible = (performance.now() / 250 | 0) % 2 === 0;
-    if (!POL.seenMsg && Math.abs(c.s - S.s) < 140 && S.mode === 'drive') { POL.seenMsg = 1; say('パトカーが巡回している。安全運転で'); msgT = 2; } }
+  for (const c of TRAF) if (c.pol) c.m.userData.bar.material.color.setHex(0x7a1a14);   // 回転灯は消えている（ふつうに走っているだけ）
   if (tSame <= 0) { tSame = rnd(20, 34); const bus = busDue('same'), c = spawnCar(1, S.s + rnd(220, 320), bus ? 9 : clamp((S.vn || 14) * .62, 8, 12), bus); if (bus && c) BUSDIA.same = BUSDIA.t + rnd(210, 330); }
   if (tOnc <= 0) { tOnc = rnd(6, 13); const bus = busDue('onc'), c = spawnCar(-1, S.s + rnd(330, 420), bus ? 11 : 12, bus); if (bus && c) BUSDIA.onc = BUSDIA.t + rnd(210, 330); }
   S.capV = 99;
@@ -1498,7 +1500,6 @@ function trafficStep(dt) {
     // こちらとの接触（車の長さ・幅で重なったら）
     const ds = c.s - S.s, dl = Math.abs(c.lat - S.lat);
     if (S.mode === 'drive' && Math.abs(ds) < 2.45 + c.half && dl < (c.bus ? 2.2 : 1.85)) {
-      if (c.pol) { ST.traffic++; c.m.visible = false; TRAF.splice(TRAF.indexOf(c), 1); return policeStop('パトカーに接触して、警察に運転を止められる'); }
       bump(c.bus ? '京急バスに接触した' : '一般の車に接触した', 12, 'traffic');
       const L = 2.45 + c.half + .25; if (c.dir > 0) { if (ds > 0) S.s = c.s - L; else c.s = S.s - L; } else { c.cur = 0; c.s = ds > 0 ? S.s + L : S.s - L; } }   // 重ならないよう離す（対向車はその場で止まる）
     // 同じ車線の前を、ゆっくりの車が走っていると、こちらも自動でゆるめる（引っかかる）
@@ -1793,7 +1794,7 @@ function result() {
   const nb = !best || v >= best.v; if (nb) try { localStorage.setItem('yuhi-chase3d-hyo', JSON.stringify({v, time: Math.round(S.time)})); } catch (e) {}
   const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
   $('rtitle').innerHTML = `御代川会長の評価　<span style="font-size:1.6em">${v}</span> 点<br><span style="font-weight:normal">${G[0]}</span><br><small>${G[1]}</small>`;
-  $('rrows').innerHTML = [['車に接触した', (ST.traffic + ST.contact) + '回'], ['└ 一般の車・バス', ST.traffic + '回'], ['└ 黒いセダン', ST.contact + '回'], ['つかまった・止められた', S.catches + '回'], ['警察を振り切って逃げた', (ST.flee || 0) + '回'],
+  $('rrows').innerHTML = [['車に接触した', (ST.traffic + ST.contact) + '回'], ['└ 一般の車・バス', ST.traffic + '回'], ['└ 黒いセダン', ST.contact + '回'], ['つかまった・止められた', S.catches + '回'], 
     ['壁や物をこすった', ST.scrape + '回'], ['トラックにぶつかった', ST.truck + '回'], ['ブレーキを踏んでいた時間（短いほどよい）', Math.round(ST.brakeT || 0) + '秒'],
     ['通った小説の舞台', `${SEICHI.filter(q => q.seen).length}／${SEICHI.length}か所`], ['横からの寄せに負けなかった', ST.keep + '回'], ['いちばん近づかれた', ST.closest < 99 ? ST.closest.toFixed(1) + 'm' : '―'], ['走った時間', mm(S.time)]]
     .map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
