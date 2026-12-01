@@ -1022,6 +1022,7 @@ main>.cstrips .wrap{width:100%;max-width:none;margin:0;padding:0}
 .jhero .lead{font-size:16.5px;word-break:auto-phrase;text-wrap:pretty}
 .jhero .ttl small{margin-top:.55em}
 @media(min-width:900px){.jhero .lead{font-size:clamp(16.5px,1.3vw,19px)}}
+.jlg{display:grid}.jlg>.jlq{grid-area:1/1;align-self:end;visibility:hidden}.jlg>.jlq.on{visibility:visible}
 /* 購入欄: 立体の本＋縦組みのロゴ */
 .jbuy{--bw:clamp(170px,24vw,230px);display:flex;flex-direction:column;align-items:center;margin:0 auto 2.6em}
 .jbt{display:flex;flex-direction:column;align-items:center;margin:0 0 clamp(26px,4vw,40px);text-align:center}
@@ -1156,7 +1157,7 @@ html.js .in .fpr:nth-child(2){transition-delay:.05s}html.js .in .fpr:nth-child(3
    <p class="by jbyk"><img class="ykm yk-h" src="assets/logo_yk.svg" alt="" width="34" height="34"/>梶町よん</p></div>
    <button type="button" class="book3d hm" data-auto="1" aria-label="『夕日の歌』の本を回して見る"><span class="bshadow"></span><span class="bk"><span class="bf bfront"></span><span class="bf bback"><i class="nk nkear" aria-hidden="true"></i><i class="nk nkeye" aria-hidden="true"></i></span><span class="bf bspine"></span><span class="bf bpr"></span><span class="bf bpt"></span><span class="bf bpb"></span></span></button>
   </div>
-  <p class="lead quote">灯りがともる部屋に帰るのは初めてのことだった。<small>本文より</small></p>
+  <p class="lead quote"><span class="jlg"><span class="jlq on">どんな時でも僕の心の柵の中には典子がいた。<br/>牧場に牛がいるように。</span><span class="jlq">その日、僕は三崎港のバス停で日が暮れるまで新幹線を待っていた。</span><span class="jlq">「夜中に台所でぼくはきみに話しかけたかった」<br/>僕はまるで谷川俊太郎のようになっていた。</span></span><small>本文より</small></p><script>(function(){var q=document.querySelectorAll('.jlg>.jlq');if(q.length<2)return;var n=Math.floor(Math.random()*q.length);q[0].classList.remove('on');q[n].classList.add('on')})()</script>
   <p class="cdate">2026年11月1日　発売</p><p class="jrn"><span>第2刷</span></p>
   <a class="cta" href="https://square.link/u/3fxWmzzQ" target="_blank" rel="noopener"><span class="ctl" data-pre="ご購入" data-post="ご購入">ご購入</span></a>
   <a class="ghost" href="#reading">まずは試し読み</a>
