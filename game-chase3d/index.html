@@ -117,7 +117,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202a"></script>
+<script src="data.js?v=1202d"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -221,7 +221,9 @@ function groundAt(x, z) {   // 地形の高さ（升目を線形に補う）
   const u = fx - X, v = fz - Z, h = (a, c) => H[(Z + c) * D.nx + X + a];
   return Math.max(0, (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v);
 }
+let GC = null;
 function buildTerrain() {
+  GC = C.dem.gc ? atob(C.dem.gc) : null;
   const D = C.dem, raw = atob(D.h), hv = new Int16Array(raw.length / 2);
   for (let i = 0; i < hv.length; i++) hv[i] = (raw.charCodeAt(2 * i) | (raw.charCodeAt(2 * i + 1) << 8)) << 16 >> 16;
   const H = new Float32Array(hv.length); for (let i = 0; i < hv.length; i++) H[i] = hv[i] / 10;
@@ -244,7 +246,9 @@ function buildTerrain() {
     const a = at2(X, Z), c = at2(X + 1, Z), d = at2(X + 1, Z + 1), e = at2(X, Z + 1);
     const hs = [a[1], c[1], d[1], e[1]]; if (Math.max(...hs) < -1) continue;   // 全部海
     const avg = (hs[0] + hs[1] + hs[2] + hs[3]) / 4, steep = Math.max(...hs) - Math.min(...hs);
-    const k = avg < 1.8 ? COL.kami : steep > 7 ? COL.rock : (((X >> 2) + (Z >> 2)) & 1 ? COL.land : COL.land2);
+    // 12/2：地面の色は航空写真から（0 緑・1 町の灰・2 暗い灰・3 明るいコンクリート・4 砂）。木のある斜面だけ、緑の濃淡
+    const g = GC ? GC.charCodeAt(Z * D.nx + X) : 0, chk = ((X >> 2) + (Z >> 2)) & 1;
+    const k = g === 0 ? (steep > 9 ? COL.rock : chk ? COL.land : COL.land2) : g === 1 ? (chk ? 0x86827a : 0x7f7b73) : g === 2 ? 0x6a6660 : g === 3 ? (chk ? 0xb7b3a9 : 0xb0aca2) : (avg < 1.8 ? COL.kami : 0xb9a986);
     b.tri(a, e, c, k); b.tri(c, e, d, k);
   }
   return b.mesh();
@@ -260,7 +264,7 @@ function buildRoads() {
     const L = (pp, t, h, off, dy) => [pp[0] - t[1] * off * h, pp[2] + dy, pp[1] + t[0] * off * h];   // off: -1=左, +1=右
     const yA = 0.12;
     const zn = ZONE[i], dirt = zn === 'umetate';   // 埋立て地は土。路地と埋立て地はセンターの線なし
-    b.quad(L(p, tp, hp, -1, yA), L(q, tq, hq, -1, yA), L(q, tq, hq, 1, yA), L(p, tp, hp, 1, yA), dirt ? COL.kami : COL.road);
+    b.quad(L(p, tp, hp, -1, yA), L(q, tq, hq, -1, yA), L(q, tq, hq, 1, yA), L(p, tp, hp, 1, yA), dirt ? 0xa8a397 : COL.road);   // 12/2：埋立地は航空写真の、明るい灰の砂利とコンクリート
     if (i % 4 < 2 && !dirt && !NARROW_Z[zn]) b.quad(L(p, tp, .12, -1, yA + .02), L(q, tq, .12, -1, yA + .02), L(q, tq, .12, 1, yA + .02), L(p, tp, .12, 1, yA + .02), COL.kinari);
     const high = HIGH(i);
     if (QUAY(i)) {   // 岸壁：海側に灰の壁を海面まで
@@ -329,9 +333,9 @@ function buildRoads() {
 // ---------- 建物（形を押し出す） ----------
 function buildBuildings() {
   const b = new B(), KC = [[COL.kinari, 0xd9d0c0], [COL.hai, 0x8e877c], [0xdcd3c3, 0xb9b0a1], [COL.kami, 0xa8966f], [COL.shu, COL.sumi]];
-  for (const [base, h, c, flat] of C.blds) {
+  for (const [base, h, c, flat, roof] of C.blds) {
     const pts = []; for (let k = 0; k < flat.length; k += 2) pts.push(new THREE.Vector2(flat[k], flat[k + 1]));
-    const y0 = base - 1.5, y1 = base + h, [kw, kr] = KC[c];
+    const y0 = base - 1.5, y1 = base + h, kw = KC[c][0], kr = roof || KC[c][1];   // 12/2：屋根は航空写真の色
     for (let k = 0; k < pts.length; k++) {
       const a = pts[k], d = pts[(k + 1) % pts.length];
       b.quad([a.x, y0, a.y], [d.x, y0, d.y], [d.x, y1, d.y], [a.x, y1, a.y], kw);
@@ -346,6 +350,17 @@ function buildBuildings() {
 //   道の両側に、軒を寄せあう2階建ての家を道ぎわまで並べる。電柱と植木鉢が道にはみ出していて、よけながら走る
 let PRESSO = null;   // ミサキプレッソの店先（冒頭の場面で使う）
 const ALLEY = [];   // 道にはみ出した物 {s, lat(右が+), r(半径), kind}
+// 12/2：路地の家は、地図（OSM）に建物がある所には置かない（地図の建物をそのまま使う）。地図に建物の無いすき間だけを埋める
+const BIDX = new Map();
+for (const bl of C.blds) { const f = bl[3]; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < f.length; k += 2) { x0 = Math.min(x0, f[k]); x1 = Math.max(x1, f[k]); z0 = Math.min(z0, f[k + 1]); z1 = Math.max(z1, f[k + 1]); }
+  for (let gx = Math.floor(x0 / 10); gx <= Math.floor(x1 / 10); gx++) for (let gz = Math.floor(z0 / 10); gz <= Math.floor(z1 / 10); gz++) { const key = gx + ',' + gz; (BIDX.get(key) || BIDX.set(key, []).get(key)).push(f); } }
+function inOSM(x, z, pad = 0) {
+  for (const f of BIDX.get(Math.floor(x / 10) + ',' + Math.floor(z / 10)) || []) { let inside = false, dmin = 1e9;
+    for (let i = 0, n = f.length / 2, j = n - 1; i < n; j = i++) { const ax = f[2 * i], az = f[2 * i + 1], bx = f[2 * j], bz = f[2 * j + 1];
+      if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) inside = !inside;
+      if (pad) { const L2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1, u = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2)); dmin = Math.min(dmin, Math.hypot(x - ax - u * (bx - ax), z - az - u * (bz - az))); } }
+    if (inside || dmin < pad) return true; }
+  return false; }
 function buildAlley() {
   const b = new B(), cell = 12, grid = new Map(), key = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
   for (let i = 0; i < N - 1; i++) { const k = key(R[i][0], R[i][1]); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
@@ -386,7 +401,7 @@ function buildAlley() {
       const ux = p.fx * w / 2, uz = p.fz * w / 2, nx = -p.fz * sd, nz = p.fx * sd;   // 道に沿う向き・道から外へ向かう向き
       const fr = [[p.x + nx * off - ux, p.z + nz * off - uz], [p.x + nx * off + ux, p.z + nz * off + uz]];
       const corners = [...fr, [fr[0][0] + nx * d, fr[0][1] + nz * d], [fr[1][0] + nx * d, fr[1][1] + nz * d], [cx, cz]];
-      if (corners.some(([x, z]) => roadIn(x, z, .15) || inIsland(x, z)) || nearSide(p.x + nx * off, p.z + nz * off)) { s += 2; continue; }
+      if (corners.some(([x, z]) => roadIn(x, z, .15) || inIsland(x, z)) || nearSide(p.x + nx * off, p.z + nz * off) || inOSM(cx, cz, 1) || inOSM(p.x + nx * (off + 1.2), p.z + nz * (off + 1.2), .8)) { s += 2; continue; }
       const gy = Math.min(...corners.map(([x, z]) => groundAt(x, z))), y0 = Math.min(gy, p.y) - 1, wc = WALL[Math.floor(rand() * WALL.length)];
       b.box(cx, y0, cz, d, p.y - y0 + h, w - .25, ry, wc);
       b.box(cx - nx * .15, p.y + h, cz - nz * .15, d + .5, .35, w + .1, ry, ROOF[Math.floor(rand() * ROOF.length)]);   // 屋根（道の上に少し張りだす軒）
@@ -847,6 +862,20 @@ function pedStep(dt) {
     if (P.cat) { P.tail.rotation.y = Math.sin(t * 2.5) * .5; P.tail.rotation.x = near ? -.6 : -.2; P.lab.x = x; P.lab.y = q.y + .9; P.lab.z = z; }
   }
 }
+// 12/2：岸壁と防波堤（OSM の海岸線・防波堤・桟橋）。海岸線にそって、海面から 1.6m のコンクリートの岸壁（上に 1m の縁）。
+//   防波堤は幅 4m・高さ 3m の堤、桟橋は幅 3m・高さ 1.2m。8m の升の地面のぎざぎざを隠し、地図どおりのまっすぐな岸にする
+{ const b = new B(), CW2 = 0xa9a59c, CT = 0xc2beb4;
+  for (const [kd, f] of C.coast || []) {
+    for (let k = 0; k + 3 < f.length; k += 2) { const ax = f[k], az = f[k + 1], bx = f[k + 2], bz = f[k + 3], L = Math.hypot(bx - ax, bz - az); if (L < .3) continue;
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2, ry = Math.atan2(bx - ax, bz - az), g = Math.max(groundAt(mx, mz), 0);
+      if (kd === 'c') { if (g > 6) continue; b.box(mx, -1.2, mz, 1.0, Math.max(2.8, g + 1.25), L + .3, ry, CW2, CT); }
+      else if (kd === 'b') b.box(mx, -1.5, mz, 4, 4.5, L + .5, ry, 0xb5b1a7, 0xcac6bc);
+      else b.box(mx, -1, mz, 3, 2.2, L + .3, ry, CW2, CT); }
+    if (kd === 'b' && f.length > 6 && Math.hypot(f[0] - f[f.length - 2], f[1] - f[f.length - 1]) < 1) {   // 閉じた防波堤は上面をうめる
+      const pts = []; for (let k = 0; k < f.length - 2; k += 2) pts.push(new THREE.Vector2(f[k], f[k + 1]));
+      let tr = []; try { tr = THREE.ShapeUtils.triangulateShape(pts, []); } catch (e) {}
+      for (const q of tr) b.tri([pts[q[0]].x, 3, pts[q[0]].y], [pts[q[1]].x, 3, pts[q[1]].y], [pts[q[2]].x, 3, pts[q[2]].y], 0xcac6bc); } }
+  scene.add(b.mesh()); }
 const MK = buildMarks(); scene.add(MK.mesh); BOATS.forEach(m => scene.add(m));
 const SKY = buildSky(); scene.add(SKY.g);
 const lamps = MK.blink.map(([x, y, z]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), new THREE.MeshBasicMaterial({color: 0xfff6c8, fog: false})); m.position.set(x, y, z); scene.add(m); return m; });
@@ -1609,7 +1638,7 @@ function endShow(dt) {
 // 埋立て地は土の道（11/30 矢貫「未舗装の道なので、砂埃をあげて段差をガクガクと上下しながら走行」）：
 //   1.1〜1.8m ごとの小さな段差で車がガクッと上下・左右にかしぎ、うしろのタイヤから砂ぼこりが舞い上がって広がり消える
 const DUST = [];
-{ for (let k = 0; k < 40; k++) { const m = new THREE.Mesh(new THREE.CircleGeometry(.5, 9), new THREE.MeshBasicMaterial({color: 0xc9b48e, transparent: true, opacity: 0, depthWrite: false}));
+{ for (let k = 0; k < 40; k++) { const m = new THREE.Mesh(new THREE.CircleGeometry(.5, 9), new THREE.MeshBasicMaterial({color: 0xc4beb0, transparent: true, opacity: 0, depthWrite: false}));
     m.visible = false; m.userData = {age: 9, life: 1}; scene.add(m); DUST.push(m); } }
 let dustK = 0, dustT = 0;
 const bumpAt = (s) => { const n = Math.floor(s / 1.45), f = s / 1.45 - n, h = (q) => { const v = Math.sin(q * 127.1 + 311.7) * 43758.5; return v - Math.floor(v); };
