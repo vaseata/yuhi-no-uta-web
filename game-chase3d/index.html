@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202z"></script>
+<script src="data.js?v=1202za"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -2001,6 +2001,9 @@ function endShow(dt) {
     m.lookAt(a.x - a.fz * (L - 5), m.position.y, a.z + a.fx * (L - 5)); m.rotateY(Math.PI);
     if (k === 0) m.userData.arms.visible = w > 0 && w < 1; });
   else { const a = at(S.s); KAI.set(a.x - a.fz * (S.lat - .4), a.y, a.z + a.fx * (S.lat - .4)); }   // 降りる前は、会長の座る左うしろの席
+  // 12/2 矢貫「立ち入り禁止エリアで、セダンと距離が近い場合は、ベントレーから降りた時点で黒服に囲まれてつかまったとしてゲームを停止。船に走るシーンまでいかない」：
+  //   行き止まりに着いた時の差（S.endGap）が 15m 未満なら、三人が降りたところで黒服4人が車を囲み、つかまる
+  if ((S.endGap ?? 30) < 15 && S.t > 2.7) { S.mode = 'drive'; return caught('埋立て地の行き止まりで、ベントレーを降りたところを黒服の男たちに囲まれた'); }
   if (S.menT0 === undefined && sed.gap < 14) S.menT0 = S.t;   // セダンが着いてから、黒服が降りる
   const mt = S.menT0 === undefined ? -1 : S.t - S.menT0 + 1.6;
   if (mt > 1.6) MEN.forEach((m, k) => { if (mt < 1.6 + k * .3) return;
