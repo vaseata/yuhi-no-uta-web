@@ -117,7 +117,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202d"></script>
+<script src="data.js?v=1202e"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -865,6 +865,20 @@ function pedStep(dt) {
 // 12/2：岸壁と防波堤（OSM の海岸線・防波堤・桟橋）。海岸線にそって、海面から 1.6m のコンクリートの岸壁（上に 1m の縁）。
 //   防波堤は幅 4m・高さ 3m の堤、桟橋は幅 3m・高さ 1.2m。8m の升の地面のぎざぎざを隠し、地図どおりのまっすぐな岸にする
 { const b = new B(), CW2 = 0xa9a59c, CT = 0xc2beb4;
+  // 12/2：海岸線の陸の側に、岸壁の上面と同じ高さの平らな面（最大6m）を敷く。8m の升の階段のすき間と、細い突堤の中をうめる。
+  //   向かいの岸（突堤の反対の側など）まで来たら、そこで止める
+  const SEG = [], SG = new Map(), gk = (x, z) => Math.floor(x / 12) + ',' + Math.floor(z / 12);
+  for (const [kd, f] of C.coast || []) if (kd === 'c') for (let k = 0; k + 3 < f.length; k += 2) { const sg = [f[k], f[k + 1], f[k + 2], f[k + 3], SEG.length]; SEG.push(sg);
+    for (let t = 0; t <= 1.001; t += .25) { const key = gk(f[k] + (f[k + 2] - f[k]) * t, f[k + 1] + (f[k + 3] - f[k + 1]) * t); if (!SG.has(key)) SG.set(key, new Set()); SG.get(key).add(sg); } }
+  const nearOther = (x, z, me) => { for (const sg of SG.get(gk(x, z)) || []) { if (Math.abs(sg[4] - me) <= 1) continue;
+      const dx = sg[2] - sg[0], dz = sg[3] - sg[1], L2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - sg[0]) * dx + (z - sg[1]) * dz) / L2));
+      if (Math.hypot(x - sg[0] - u * dx, z - sg[1] - u * dz) < .9) return true; } return false; };
+  const up = (a, bb, c, k) => { const cy = (bb[2] - a[2]) * (c[0] - a[0]) - (bb[0] - a[0]) * (c[2] - a[2]); cy > 0 ? b.tri(a, bb, c, k) : b.tri(a, c, bb, k); };
+  for (const sg of SEG) { const [ax, az, bx, bz, me] = sg, L = Math.hypot(bx - ax, bz - az); if (L < .3) continue;
+    const nx = (bz - az) / L, nz = -(bx - ax) / L, mx = (ax + bx) / 2, mz = (az + bz) / 2, g = Math.max(groundAt(mx, mz), 0); if (g > 6) continue;   // 左（陸の側）
+    let w = 6; for (let d = 1; d <= 6; d += .5) if (nearOther(mx + nx * d, mz + nz * d, me)) { w = Math.max(.5, d - .5); break; }
+    const y = -1.2 + Math.max(2.8, g + 1.25) - .02, A = [ax, y, az], Bp = [bx, y, bz], Cp = [bx + nx * w, y, bz + nz * w], Dp = [ax + nx * w, y, az + nz * w];
+    up(A, Bp, Cp, CT); up(A, Cp, Dp, CT); }
   for (const [kd, f] of C.coast || []) {
     for (let k = 0; k + 3 < f.length; k += 2) { const ax = f[k], az = f[k + 1], bx = f[k + 2], bz = f[k + 3], L = Math.hypot(bx - ax, bz - az); if (L < .3) continue;
       const mx = (ax + bx) / 2, mz = (az + bz) / 2, ry = Math.atan2(bx - ax, bz - az), g = Math.max(groundAt(mx, mz), 0);
@@ -875,6 +889,11 @@ function pedStep(dt) {
       const pts = []; for (let k = 0; k < f.length - 2; k += 2) pts.push(new THREE.Vector2(f[k], f[k + 1]));
       let tr = []; try { tr = THREE.ShapeUtils.triangulateShape(pts, []); } catch (e) {}
       for (const q of tr) b.tri([pts[q[0]].x, 3, pts[q[0]].y], [pts[q[1]].x, 3, pts[q[1]].y], [pts[q[2]].x, 3, pts[q[2]].y], 0xcac6bc); } }
+  // 埋立地の北東の岸の、コの字の桟橋（航空写真で測った位置。OSM には無い）：沖の長い床と、岸へわたる3本の橋
+  { const K = 111320 * Math.cos(C.origin[0] * Math.PI / 180), P = (la, lo) => [(lo - C.origin[1]) * K, -(la - C.origin[0]) * 110540];
+    const bar = (p, q, w, h) => { const dx = q[0] - p[0], dz = q[1] - p[1]; b.box((p[0] + q[0]) / 2, -1.2, (p[1] + q[1]) / 2, w, h + 1.2, Math.hypot(dx, dz) + .5, Math.atan2(dx, dz), CW2, CT); };
+    bar(P(35.146123, 139.61217), P(35.145672, 139.612866), 4.2, 2.4);
+    for (const [a, c] of [[[35.146110, 139.61219], [35.145855, 139.612029]], [[35.145885, 139.612503], [35.145672, 139.612355]], [[35.145708, 139.612769], [35.145489, 139.612584]]]) bar(P(...a), P(...c), 2.6, 2.3); }
   scene.add(b.mesh()); }
 const MK = buildMarks(); scene.add(MK.mesh); BOATS.forEach(m => scene.add(m));
 const SKY = buildSky(); scene.add(SKY.g);
@@ -1499,7 +1518,7 @@ function trafficStep(dt) {
   //   約10分のプレイで行き・帰りそれぞれ1〜2台に出会うよう、片道ごとに 210〜330 秒おき（はじめは 40〜120 秒後）にだけ出す
   BUSDIA.t += dt; const busDue = (k) => BUSDIA.t >= BUSDIA[k] && !TRAF.some(c => c.bus);
   // パトカーの巡回：遊ぶたびにちがう時刻に、対向車か前を行く車として 1〜2 回
-  if (BUSDIA.t >= BUSDIA.pol && !TRAF.some(c => c.pol) && (BUSDIA.pol = BUSDIA.t + rnd(240, 420), Math.random() < .55)) {   // たまに（1回の遊びで0〜2回） const onc = Math.random() < .6, c = onc ? spawnCar(-1, S.s + rnd(300, 400), 11, false, true) : spawnCar(1, S.s + rnd(200, 280), clamp((S.vn || 14) * .7, 8, 12), false, true);
+  if (BUSDIA.t >= BUSDIA.pol && !TRAF.some(c => c.pol) && (BUSDIA.pol = BUSDIA.t + rnd(240, 420), Math.random() < .55)) {   /* たまに（1回の遊びで0〜2回） */ const onc = Math.random() < .6, c = onc ? spawnCar(-1, S.s + rnd(300, 400), 11, false, true) : spawnCar(1, S.s + rnd(200, 280), clamp((S.vn || 14) * .7, 8, 12), false, true);
     if (c) { BUSDIA.pol = BUSDIA.t + rnd(180, 320); POL.seenMsg = 0; } }
   for (const c of TRAF) if (c.pol) c.m.userData.bar.material.color.setHex(0x7a1a14);   // 回転灯は消えている（ふつうに走っているだけ）
   if (tSame <= 0) { tSame = rnd(20, 34); const bus = busDue('same'), c = spawnCar(1, S.s + rnd(220, 320), bus ? 9 : clamp((S.vn || 14) * .62, 8, 12), bus); if (bus && c) BUSDIA.same = BUSDIA.t + rnd(210, 330); }
@@ -1663,15 +1682,16 @@ function roughStep(dt, p) {
 const BT = {grp: null, wake: [], B0: new THREE.Vector3(), H: new THREE.Vector3(), quay: new THREE.Vector3(), sun: null};
 function startBoat() {
   if (S.mode === 'bfade' || S.mode === 'boat') return;
-  S.mode = 'bfade'; S.t = 0; $('jumpok').textContent = ''; $('jumpt').textContent = '防波堤に、漁船が一隻もやってあった'; caps = []; showCap();
+  S.mode = 'bfade'; S.t = 0; $('jumpok').textContent = ''; $('jumpt').textContent = '白石漁港の突堤に、漁船が一隻もやってあった'; caps = []; showCap();
 }
 function setupBoat() {
-  const pe = at(END), best = {score: -1, a: 0};
-  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; let sc = 0; for (let d = 40; d <= 400; d += 20) if (groundAt(pe.x + Math.cos(a) * d, pe.z + Math.sin(a) * d) <= 0.01) sc++; else if (d < 120) sc -= 2; if (sc > best.score) { best.score = sc; best.a = a; } }
-  BT.H.set(Math.cos(best.a), 0, Math.sin(best.a));
-  let d0 = 10; while (d0 < 200 && groundAt(pe.x + BT.H.x * d0, pe.z + BT.H.z * d0) > 0.01) d0 += 4;   // 岸壁の際
-  BT.quay.set(pe.x + BT.H.x * (d0 - 3), 0, pe.z + BT.H.z * (d0 - 3)); BT.quay.y = groundAt(BT.quay.x, BT.quay.z) + .1;
-  BT.B0.set(pe.x + BT.H.x * (d0 + 8), 0, pe.z + BT.H.z * (d0 + 8));
+  // 12/2 白石漁港（地図どおり）：二町谷の埋立地の北東の角の船だまり。突堤（OSM の海岸線 1412777243・長さ約26m・幅約5m）は
+  //   南の岸からほぼ北へのび、港の口は突堤の先と北東の岩場のあいだで北を向く。漁船は突堤の先に舳先をつけてもやい、北へうしろ向きに出る
+  const LL = (la, lo) => new THREE.Vector3((lo - C.origin[1]) * 111320 * Math.cos(C.origin[0] * Math.PI / 180), 0, -(la - C.origin[0]) * 110540);
+  const jBase = LL(35.145215, 139.613663), jTip = LL(35.145452, 139.613683);    // 突堤のつけ根と先（中心線）
+  const hb = 352 * Math.PI / 180; BT.H.set(Math.sin(hb), 0, -Math.cos(hb));      // 港の口から出る向き（方位352°）
+  BT.jBase = jBase; BT.quay.copy(jTip).addScaledVector(BT.H, -2.2); BT.quay.y = 1.62;   // 黒ずくめが立つ突堤の先（上面は海面から1.6m）
+  BT.B0.copy(BT.quay).addScaledVector(BT.H, 8);
   // 小さな漁船（11/30 矢貫「小さな漁船なので海面に立った目線から」）：上から見た輪郭（とがった舳先）を押し出す。白い船体・船べり・朱の帯・藍の操舵室
   const OUT = [[-1.4, 4.6], [1.4, 4.6], [1.55, 0], [1.15, -3.0], [0, -5.2], [-1.15, -3.0], [-1.55, 0]];
   const shp = (sc) => { const sh = new THREE.Shape(); OUT.forEach(([x, z], k) => k ? sh.lineTo(x * sc, z * sc) : sh.moveTo(x * sc, z * sc)); return sh; };
@@ -1696,11 +1716,15 @@ function setupBoat() {
   BT.trail = [];
   for (let j = -1; j <= 1; j++) for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: j ? COL.kinari : 0xffffff, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, fog: false}));
     m.rotation.x = -Math.PI / 2; m.renderOrder = 2; m.visible = false; m.userData = {j, i, ph: Math.random() * 6}; scene.add(m); BT.trail.push(m); }
-  // 防波堤（灰のコンクリートの長い壁。上に黒ずくめの4人が並ぶ）
-  const side = new THREE.Vector3(-BT.H.z, 0, BT.H.x), bw = new B(), bwTop = 2.6, ry0 = Math.atan2(-BT.H.x, -BT.H.z);
-  bw.box(BT.quay.x + BT.H.x * 3, -1, BT.quay.z + BT.H.z * 3, 90, bwTop + 1, 5, ry0, COL.hai, 0xc4beb2);
-  for (let k = -6; k <= 6; k++) bw.box(BT.quay.x + BT.H.x * 6.5 + side.x * k * 7, -1, BT.quay.z + BT.H.z * 6.5 + side.z * k * 7, 2.6, 1.6, 2.2, ry0 + k, 0xb3ada0);
-  scene.add(bw.mesh()); BT.quay.y = Math.max(BT.quay.y, bwTop); BT.quay.add(BT.H.clone().multiplyScalar(3));
+  // 突堤の上の係船柱と、船だまりにもやってある漁船（地図・写真の位置。突堤の東側と南の岸壁）
+  const side = new THREE.Vector3(-BT.H.z, 0, BT.H.x), bw = new B(), ry0 = Math.atan2(-BT.H.x, -BT.H.z);
+  { const jd = jTip.clone().sub(jBase), jl = jd.length(); jd.normalize(); const js = new THREE.Vector3(-jd.z, 0, jd.x);
+    for (let d = 3; d < jl - 1; d += 6) for (const sg of [-1, 1]) { const q = jBase.clone().addScaledVector(jd, d).addScaledVector(js, sg * 2.0); bw.cyl(q.x, 1.6, q.z, .16, .45, 8, 0x3a3734); } }
+  for (const [la, lo, hd] of [[35.145345, 139.613728, 0], [35.145262, 139.613830, 90], [35.145262, 139.613935, 92], [35.145050, 139.614440, 30]]) {
+    const c = LL(la, lo), a = hd * Math.PI / 180, ux = Math.sin(a), uz = -Math.cos(a), ry = Math.atan2(ux, uz), L = 7.5;
+    bw.box(c.x, -.6, c.z, 2.6, 1.3, L, ry, COL.kinari, COL.hai); bw.box(c.x - ux * 1.2, .7, c.z - uz * 1.2, 1.8, 1.4, 2.2, ry, COL.kinari, COL.ai);
+    bw.box(c.x + ux * 3.2, .62, c.z + uz * 3.2, 2.64, .22, 1.0, ry, COL.shu); }
+  scene.add(bw.mesh());
   MEN.forEach((m, k) => { m.visible = false; m.position.copy(BT.quay).addScaledVector(side, (k - 1.5) * 1.3); m.lookAt(BT.B0.x, m.position.y, BT.B0.z); m.rotateY(Math.PI); });
   TWO.forEach(m => m.visible = true); car.visible = true;   // 二人は防波堤の上から漁船へ
   // 夕日の空（はじめは隠す）。夕日は西南西（方位262°）、富士山は西北西（方位278°。縦長の画面に両方入るよう、実際より少し寄せた）
@@ -1743,7 +1767,7 @@ function boardStep(dt) {
   for (const m of BT.trail || []) m.visible = false; BT.wake.forEach(m => m.visible = false);
   TWO.forEach((m, k) => {
     const t0 = .2 + k * .3, run = 2.6, w = clamp((t - t0) / run, 0, 1), jw = clamp((t - t0 - run) / .6, 0, 1), lr = [-.55, .55, 0][k];
-    const A = BT.quay.clone().addScaledVector(sd, 15 + k * 1.4).addScaledVector(H, -.6 + k * .5);   // 防波堤の上（陸のほうから）
+    const A = BT.quay.clone().addScaledVector(H, -(15 + k * 1.6)).addScaledVector(sd, lr * 1.1);   // 突堤の上を、陸（南）のほうから
     const E = BT.quay.clone().addScaledVector(H, 2.1).addScaledVector(sd, lr * 1.6);                 // 防波堤の海側の端
     const D = BT.B0.clone().addScaledVector(H, -3.2).addScaledVector(sd, lr * .8); D.y = BT.grp.position.y + .74;   // 舳先の甲板（防波堤のすぐそば）
     let lookTo;
