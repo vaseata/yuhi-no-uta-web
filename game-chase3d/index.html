@@ -144,7 +144,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　上＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202n"></script>
+<script src="data.js?v=1202o"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -2199,6 +2199,9 @@ function step(dt) {
     if (!MAN) vmax = Math.min(vmax, S.capV ?? 99);   // ゆっくりの車のうしろでは引っかかる（マニュアルでは自分でブレーキ。踏まなければ、ぶつかる）
     const manual = S.manual && !S.auto;
     const thr = manual ? Math.max(S.thr || 0, S.gas || keys.ArrowUp ? 1 : 0) : 1, brk = manual ? Math.max(S.brk || 0, S.pedal ? 1 : 0) : 0;
+    // 12/2 矢貫「ジョイスティックを急に前に倒したら、急発進でエンジン音を上げて。タイヤも急発進でスリップ音」：遅い時に一気に（0.35 未満 → 0.75 以上）倒したら、1.2秒の急発進
+    if (manual) { if (thr > .75 && (S.prevThr ?? 0) < .35 && S.v < 9) { S.launch = 1.2; BUZZ(1); } S.prevThr = thr; S.thrNow = thr; } else S.thrNow = 0;
+    S.launch = Math.max(0, (S.launch || 0) - dt);
     if (manual) { const tv = vmax * thr; vmax = S.v < tv ? Math.min(tv, S.v + .3 + thr * 2.2) : Math.max(tv, S.v - .8); }   // 12/2 矢貫「倒しても倒さなくてもフルアクセル？」→ 倒した量＝目ざす速さ（半分なら道の速さの半分）。離すとエンジンブレーキでゆっくり落ちる   // マニュアル：倒した量だけ加速。離すとエンジンブレーキでゆっくり落ちる
     if (manual && brk > 0) vmax = Math.min(vmax, Math.max(0, S.v - brk * 8));   // 下へ倒した量だけブレーキ
     S.braking = !!(keys.ArrowDown || keys[' '] || (!manual && (S.brakeBtn || S.autoBrake)) || (S.auto && S.sigBrake) || (manual && brk > 0)); if (S.braking) vmax = 0;   // 12/2：ジョイスティックを下へ倒したら、ブレーキが入る   // 止まる（ボタン・↓キー）
@@ -2297,7 +2300,7 @@ function step(dt) {
   SKY.sky.position.set(camera.position.x, 0, camera.position.z);
   // 音：エンジンとタイヤの軋み（横の加速度が大きいほど）
   const lat_a = S.v * S.v * curv(S.s + 5);
-  if (S.mode !== 'boat') SFX.drive(S.v * (S.sputter > 0 ? .55 : 1), clamp((lat_a - 3.4) / 2.5, 0, 1), S.mode === 'drive' || S.mode === 'end');
+  if (S.mode !== 'boat') SFX.drive((S.v + (S.thrNow || 0) * 5 + (S.launch || 0) * 14) * (S.sputter > 0 ? .55 : 1), Math.max(clamp((lat_a - 3.4) / 2.5, 0, 1), Math.min(1, (S.launch || 0) * .9), clamp(((S.slide || 0) - .5) / 3, 0, 1)), S.mode === 'drive' || S.mode === 'end');   // 倒した量でエンジンが回り、急発進では一気に回ってタイヤが鳴る。曲がりきれずにすべる時も鳴る
   life(dt, p);
   const on = (performance.now() / 1000) % 3 < .35; lamps.forEach(l => l.visible = on);
   hud(p);
