@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202zh"></script>
+<script src="data.js?v=1202zi"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1267,6 +1267,10 @@ function kite(perched) {
 const GULLS = [];   // 空を滑空するトンビ
 for (let k = 0; k < 4; k++) { const g = kite(false); g.userData.ph = Math.random() * 6; g.userData.rad = 70 + Math.random() * 70; g.userData.h = 55 + Math.random() * 55;
   g.userData.sp = (.06 + Math.random() * .05) * (k % 2 ? 1 : -1); g.userData.flap = 0; scene.add(g); GULLS.push(g); }
+// 12/2 矢貫「夕焼けのシーンで、上空彼方にトンビが滑空しているように」：夕日の場面だけ、カメラの向こう（西）の空の高い所を、3羽がゆっくり輪を描く（夕焼けに影絵のように）
+const SUNK = [];
+for (let k = 0; k < 3; k++) { const g = kite(false); g.scale.setScalar(3.2); g.visible = false; g.userData.ph = k * 2.1 + Math.random(); g.userData.rad = 18 + k * 9; g.userData.h = 72 + k * 14; g.userData.d = 150 + k * 40; g.userData.dz = (k - 1) * 45;
+  g.userData.sp = (.13 + Math.random() * .05) * (k % 2 ? 1 : -1); g.userData.flap = 0; scene.add(g); SUNK.push(g); }
 const PERCH = [];   // 大橋に止まっているトンビ
 { const picks = LAMPS.slice().sort(() => Math.random() - .5).slice(0, 7);
   picks.forEach((L, k) => { const onRail = k % 3 === 2, at0 = onRail ? L.rail : L, g = kite(true), fly = kite(false);
@@ -2061,6 +2065,12 @@ function life(dt, p) {
     g.rotation.order = 'YXZ'; g.rotation.y = -a + (u.sp > 0 ? Math.PI : 0); g.rotation.z = u.sp > 0 ? -.28 : .28;   // 輪の内側へ傾けて滑空
     u.flap = Math.max(0, u.flap - dt); if (Math.random() < dt * .03) u.flap = 1.2;
     const f = u.flap > 0 ? Math.sin(t * 9) * .35 : .06; u.l.rotation.z = f; u.r.rotation.z = -f; }
+  { const on = S.mode === 'boat' && BT.sun && BT.sun.visible;
+    for (const g of SUNK) { g.visible = on; if (!on) continue; const u = g.userData, a = t * u.sp + u.ph, cx = camera.position.x - u.d, cz = camera.position.z + u.dz;
+      g.position.set(cx + Math.cos(a) * u.rad, u.h + Math.sin(t * .3 + u.ph) * 2, cz + Math.sin(a) * u.rad);
+      g.rotation.order = 'YXZ'; g.rotation.y = -a + (u.sp > 0 ? Math.PI : 0); g.rotation.z = u.sp > 0 ? -.3 : .3;
+      u.flap = Math.max(0, u.flap - dt); if (Math.random() < dt * .02) u.flap = 1;
+      const f = u.flap > 0 ? Math.sin(t * 8) * .3 : .05; u.l.rotation.z = f; u.r.rotation.z = -f; } }
   for (const k of PERCH) {
     if (k.st === 'sit' && Math.hypot(car.position.x - k.x, car.position.z - k.z) < 30 && S.mode === 'drive') {   // 近づくと飛び立つ
       k.st = 'fly'; k.t = 0; k.g.visible = false; k.fly.visible = true; const a = Math.random() * 6.28; k.dx = Math.cos(a); k.dz = Math.sin(a); }   // 12/2 矢貫「大橋で人間と近い距離ではあまり鳴かない」→ 飛び立つ時は鳴かない
