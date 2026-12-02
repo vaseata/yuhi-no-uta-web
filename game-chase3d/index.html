@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202x"></script>
+<script src="data.js?v=1202y"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -863,7 +863,10 @@ const CW = {s: 0, on: false, t: 0, peds: [], crowd: [], side: 1, done: false};
   let ps = 0; while (ps < RS[N - 1] && ZONE[at(ps).i] !== 'port') ps += 1;
   const kb = C.marks.find(m => m[4] === '三崎港交番'), bs = C.marks.find(m => m[4] === '三崎港バス停');
   let best = 1e9; CW.s = ps + 20;
-  if (kb) for (let s = ps; s < ps + 90; s += 1) { const q = at(s), d = Math.hypot(q.x - kb[1], q.z - kb[2]); if (d < best) { best = d; CW.s = s; } }
+  // 12/2 矢貫「交番・ファミリーマートあたりの横断歩道の位置を再確認」：OpenStreetMap の横断歩道（しま模様あり）は、三崎公園の信号の角・ファミリーマートの前（35.141565, 139.61782）。
+  //   前は交番にいちばん近い所（約30m手前のカーブの途中・実際は横断歩道なし）に置いていた
+  const CWP = [-198.5, -449.3];
+  for (let s = ps; s < ps + 140; s += 1) { const q = at(s), d = Math.hypot(q.x - CWP[0], q.z - CWP[1]); if (d < best) { best = d; CW.s = s; } }
   const p = at(CW.s), hw = HW(p.i), ry = Math.atan2(-p.fx, -p.fz), b = new B();
   if (kb) CW.side = (-(kb[1] - p.x) * p.fz + (kb[2] - p.z) * p.fx) >= 0 ? 1 : -1;
   for (let l = -hw + .5; l <= hw - .4; l += .9) { const q = at(CW.s), x = q.x - q.fz * l, z = q.z + q.fx * l; b.box(x, q.y + .135, z, .45, .02, 3.6, ry, COL.kinari); }   // しま模様
