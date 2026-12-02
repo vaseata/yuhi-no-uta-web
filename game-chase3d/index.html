@@ -136,7 +136,7 @@
   <ul><li>あなたはベントレー（丸いライトが左右に2つずつ）。うしろから黒いセダンがぴったり追ってくる。人や車のいない所では、ぶつけてくることもある（ぶつけられると車がぶれて、操作しにくくなる）</li><li>左右になぞって、車線の中を動く。カーブの手前で内側に寄っておくと、ブレーキを踏まずに曲がれて、黒いセダンを離せる</li><li>前のゆっくりの車は、対向車がいない時に右の車線から追い抜く。引っかかったままだと黒いセダンに追いつめられる。一般の車に当たると、大きく遅れて、交通ルールの点が引かれ、車にダメージ</li><li>黒いセダンが横に並んで寄せてきたら、当てず、壁へ逃げすぎず、車線を守る。前の車に詰まると、横から鼻先へ回りこんでくる。前をふさがれて止まると、黒服の4人に囲まれてつかまる。対向車が来れば、セダンは引く（そのぶん離せる）</li><li>三崎港の交番の前の横断歩道は、人が渡っていたら「止まる」を押したまま待つ。止まらないと、おまわりさんに止められる</li></ul>
 </div>
 <div class="panel" id="polq" style="display:none"><b>警察に止められる</b><p id="polwhy"></p><p>会長「青木くん、どうするかね」</p><button id="polstop">止まる（つかまる）</button><button id="polflee">振り切って逃げる（会長の評価 −20）</button></div>
-<div class="panel" id="over" style="display:none"><b>つかまった</b><p id="overwhy"></p><p>……物語の三人は、ここを抜けた。</p><button id="again1">この区間から</button><button id="again0">最初から</button></div>
+<div class="panel" id="over" style="display:none"><b id="overt">つかまった</b><p id="overwhy"></p><p>……物語の三人は、ここを抜けた。</p><button id="again1">この区間から</button><button id="again0">最初から</button></div>
 <div class="panel" id="endp" style="display:none"><div class="win">逃げきった！</div><b id="rtitle"></b><table id="rrows"></table><p class="best" id="rbest"></p><p class="sm" id="rnote"></p>
   <p class="hon">漁船は白波をあげてフルスロットルで港を離れた。<br>追って来た黒いセダンの男たちは堤防に立っていた。</p><p class="sm">つづきは本で（本文 p.99〜）。</p><button id="look">夕日をながめる</button><button id="again2">もう一回</button></div>
 <div id="prog"></div><button class="rb" id="pauseb" aria-label="一時停止">⏸</button><button class="rb" id="quitb" aria-label="ゲームをやめる">やめる</button><button class="rb" id="helpb" aria-label="遊び方とコツ">？</button><button class="rb" id="snd" aria-label="音"></button>
@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202v"></script>
+<script src="data.js?v=1202w"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1370,7 +1370,7 @@ function startLeg(k, fresh) {
   else Object.assign(sed, {st: sed.st === 'wait' ? 'wait' : 'follow', gap: Math.max(22, Math.min(sed.gap, 30)), n: 0, safe: 3, rv: 0, lat: -hw / 2});
   TRUCKS.forEach(t => t.hitT = 0); S.camInit = 0;
 }
-function restart(fromStart) { MEN.forEach(m => { m.visible = false; m.userData.cp = null; m.userData.chase = 0; }); TWO.forEach(m => m.visible = false); if (BT.grp) { BT.grp.visible = false; (BT.trail || []).forEach(m => m.visible = false); BT.wake.forEach(m => m.visible = false); } S.menT0 = undefined; S.endGap = undefined; S.fade = 0; setView(S.view); S.stuck = 0; S.stuckAll = 0; $('over').style.display = 'none'; TRAF.forEach(c => c.m.visible = false); TRAF.length = 0; tOnc = rnd(4, 8); tSame = rnd(6, 12); S.catches++; startLeg(fromStart ? zoneIdx(LEGS[0][0]) : S.zk, true); S.mode = 'drive'; caption([fromStart ? 'もう一度、商店街から。' : 'もう一度、ここから。']); }
+function restart(fromStart) { PCH.on = false; PCAR.visible = false; if (OFFICER) OFFICER.visible = false; MEN.forEach(m => { m.visible = false; m.userData.cp = null; m.userData.chase = 0; }); TWO.forEach(m => m.visible = false); if (BT.grp) { BT.grp.visible = false; (BT.trail || []).forEach(m => m.visible = false); BT.wake.forEach(m => m.visible = false); } S.menT0 = undefined; S.endGap = undefined; S.fade = 0; setView(S.view); S.stuck = 0; S.stuckAll = 0; $('over').style.display = 'none'; TRAF.forEach(c => c.m.visible = false); TRAF.length = 0; tOnc = rnd(4, 8); tSame = rnd(6, 12); S.catches++; startLeg(fromStart ? zoneIdx(LEGS[0][0]) : S.zk, true); S.mode = 'drive'; caption([fromStart ? 'もう一度、商店街から。' : 'もう一度、ここから。']); }
 $('again1').onclick = () => restart(false); $('again0').onclick = () => restart(true); $('again2').onclick = () => location.reload();
 $('look').onclick = () => { $('endp').style.display = 'none'; $('rec').style.display = ''; };
 $('rec').onclick = () => { $('endp').style.display = ''; $('rec').style.display = 'none'; };   // 夕日の場面のあとは、読み込み直して最初から
@@ -1529,9 +1529,23 @@ const PCH = {on: false, gap: 0, t: 0, near: 0, sir: 0};
 const PCAR = makePatrol();
 // 12/2 矢貫「パトカーは小説には出てこないので、ゲームの要素から外す。たまに走行している車両に」→ 追ってくる・止めに来る・振り切る、はやめた。
 //   通報と交番のおまわりさんで止められる時は、そのまま止められる
+// 12/2 矢貫「警察に捕まる前に、バックミラーにパトカーが接近すると運転不能になり、ベントレーは停車して、背後にパトカーがつけて、
+//   警察がパトカーから降りてベントレーに職務質問するような状況を描いて、ゲーム停止」：
+//   ミラーに回転灯のパトカー（サイレン）→ 操作がきかず左へ寄って止まる → パトカーがうしろにつける → おまわりさんが降りて運転席の窓へ → 止められた
+let OFFICER = null;
+function makeOfficer() { const b = new B(), NV = 0x1d2a44, SH = 0x9fb8d6;
+  b.box(-.14, 0, 0, .2, .82, .26, 0, NV); b.box(.14, 0, 0, .2, .82, .26, 0, NV);   // ズボン
+  b.box(0, .82, 0, .6, .74, .36, 0, SH); b.box(0, .82, 0, .62, .3, .38, 0, NV);    // 水色のシャツと紺のベルトまわり
+  b.box(0, 1.2, -.19, .5, .34, .02, 0, NV);                                         // 紺のベスト（前）
+  b.box(-.38, .95, 0, .14, .58, .18, 0, SH); b.box(.38, .95, 0, .14, .58, .18, 0, SH); // 腕
+  b.box(0, 1.56, 0, .3, .32, .3, 0, 0xdcae86); b.box(0, 1.84, 0, .36, .12, .38, 0, NV); b.box(0, 1.8, -.2, .36, .04, .12, 0, 0x14181f); b.box(0, 1.86, -.19, .08, .06, .02, 0, COL.kin);   // 顔と制帽
+  const m = new THREE.Group(); m.add(b.mesh()); m.visible = false; scene.add(m); return m; }
 function policeStop(why) {
   if (S.mode !== 'drive') return;
-  return gameOver(why.replace(/止められる$/, '止められた'));
+  S.mode = 'police'; S.t = 0; S.polWhy = why.replace(/止められる$/, '止められた'); drag = null; joyOff();
+  $('hint').style.display = 'none'; Object.assign(PCH, {on: true, gap: 50, t: 0, sir: 0, lat: S.lat}); PCAR.visible = true; if (!OFFICER) OFFICER = makeOfficer(); OFFICER.visible = false;
+  say('うしろからパトカーが来た……！\n「前の車、止まりなさい」'); msgT = 2.6; SFX.play('siren');
+  return;
   if (PCH.on) { PCH.on = false; PCAR.visible = false; hyo(-10); return gameOver(why.replace(/止められる$/, '止められた')); }
   if (S.auto) { if (Q.get('auto') === 'flee') return fleePolice(); return gameOver(why.replace(/止められる$/, '止められた')); }
   S.mode = 'polq'; drag = null;   // 速さはそのまま（えらぶあいだは止まっている）
@@ -1566,9 +1580,24 @@ function caughtShow(dt) {
     const d = tg.clone().sub(ud.cp); d.y = 0; const L = d.length(); if (L > .1) ud.cp.addScaledVector(d.normalize(), Math.min(L, 3.6 * dt));
     m.position.set(ud.cp.x, ud.cp.y + (L > .2 ? Math.abs(Math.sin(S.t * 10 + k)) * .08 : 0), ud.cp.z); m.lookAt(car.position.x, m.position.y, car.position.z); m.rotateY(Math.PI); });
   if (S.t > 4.6) { MEN.forEach(m => m.visible = false); S.mode = 'drive'; gameOver(S.caughtWhy); } }
-function gameOver(why) {
-  hyo(-15);
-  SFX.play('hit', {str: clamp(S.v / 16, .3, 1), what: 'car'}); S.mode = 'over'; S.v = 0; drag = null; SFX.play('over'); BUZZ(2); S.flash = 1; S.shake = .5;
+function policeShow(dt) {
+  const t = S.t, p = at(S.s), hw = HW(p.i);
+  S.v = t < 1.2 ? S.v * (1 - .6 * dt) : Math.max(0, S.v - 5 * dt); S.s += S.v * dt;   // 操作がきかなくなり、ゆっくり止まる
+  S.latT = S.lat = S.lat + (-hw + 1.4 - S.lat) * Math.min(1, dt * .9);                // 左へ寄せる
+  const vp = S.v + Math.max(0, PCH.gap - 7.5) * .9; PCH.gap = Math.max(7.5, PCH.gap - (vp - S.v) * dt); PCH.lat += (S.lat - PCH.lat) * Math.min(1, dt * 1.2);
+  const q = at(S.s - PCH.gap); PCAR.position.set(q.x - q.fz * PCH.lat, q.y + .12, q.z + q.fx * PCH.lat); PCAR.rotation.y = Math.atan2(-q.fx, -q.fz); PCAR.userData.bar.visible = (performance.now() / 180 | 0) % 2 === 0;
+  if (t < 4.5) { PCH.sir -= dt; if (PCH.sir <= 0) { PCH.sir = .5; SFX.play((t * 2 | 0) % 2 ? 'siren2' : 'siren'); } }
+  sed.gap = Math.max(sed.gap, PCH.gap + 30);   // 黒いセダンは、パトカーを見て離れる
+  if (t > 3.2) {   // おまわりさんが降りて、運転席（右）の窓へ
+    OFFICER.visible = true; const w = clamp((t - 3.2) / 2.6, 0, 1), sa = S.s - PCH.gap + 1.2, sb = S.s - .4, la = PCH.lat + 1.3, lb = S.lat + 1.5;
+    const ss = sa + (sb - sa) * w, ll = la + (lb - la) * w, r = at(ss);
+    OFFICER.position.set(r.x - r.fz * ll, r.y + .12 + (w > 0 && w < 1 ? Math.abs(Math.sin(t * 9)) * .05 : 0), r.z + r.fx * ll);
+    const tg = w < 1 ? at(sb) : null; if (tg) { OFFICER.lookAt(tg.x - tg.fz * lb, OFFICER.position.y, tg.z + tg.fx * lb); OFFICER.rotateY(Math.PI); } else { OFFICER.lookAt(car.position.x, OFFICER.position.y, car.position.z); OFFICER.rotateY(Math.PI); } }
+  if (t > 6 && t < 6.05) { caption(['おまわりさん「ちょっとよろしいですか。', '　免許証を見せてください。どちらへお急ぎですか」']); }
+  if (t > 9.5) { const why = S.polWhy; S.mode = 'drive'; gameOver(why, true); } }
+function gameOver(why, pol) {
+  hyo(-15); $('overt').textContent = pol ? '警察に止められた' : 'つかまった';
+  if (!pol) SFX.play('hit', {str: clamp(S.v / 16, .3, 1), what: 'car'}); S.mode = 'over'; S.v = 0; drag = null; SFX.play('over'); BUZZ(2); if (!pol) { S.flash = 1; S.shake = .5; }
   if (why.startsWith('こちら')) ST.contact++; else if (why.startsWith('一般')) ST.traffic++; else ST.blocked++;
   $('overwhy').textContent = why; $('over').style.display = '';
 }
@@ -2330,6 +2359,7 @@ function step(dt) {
   } else if (S.mode === 'fadein') { S.fade = Math.max(0, 1 - S.t / .45); if (S.t > .45) S.mode = 'drive'; }
   else if (S.mode === 'bfade') { S.fade = Math.min(1, S.t / .6); if (S.t > 2.2) { setupBoat(); S.mode = 'boat'; S.t = 0; interior.visible = false; otani.visible = false; } }
   else if (S.mode === 'boat') { const u = S.t - TB; S.fade = S.t < .8 ? 1 - S.t / .8 : Math.abs(u) < .35 ? 1 - Math.abs(u) / .35 : (u > 7.5 && u < 8.5 ? 1 - Math.abs(u - 8) / .5 : 0); boatStep(dt); }
+  else if (S.mode === 'police') { policeShow(dt); }
   else if (S.mode === 'caught') {   // つかまる場面：セダンは前で止まり、黒服の4人が降りてベントレーを囲む
     S.v = Math.max(0, S.v - 7 * dt); S.s += S.v * dt; sed.gap += S.v * dt; caughtShow(dt);
   }
@@ -2352,6 +2382,12 @@ function step(dt) {
   if (S.mode === 'intro') introCam();
   else if (S.mode === 'boat') boatCam(dt);
   else if (S.mode === 'bfade') {}
+  else if (S.mode === 'police') {   // 止められる場面：はじめは車のうしろ（ミラーにパトカー）、止まったら横から2台とおまわりさんを
+    const f = clamp((S.t - 2.9) / 1.4, 0, 1), m = at(S.s - PCH.gap * .5), rx2 = -m.fz, rz2 = m.fx;
+    const bx = car.position.x - p.fx * 9, bz = car.position.z - p.fz * 9, sx = m.x + rx2 * 12 - m.fx * 2, sz = m.z + rz2 * 12 - m.fz * 2;
+    camera.position.set(bx + (sx - bx) * f, car.position.y + 4.5 + f * 1.5, bz + (sz - bz) * f);
+    camera.lookAt(car.position.x + (m.x - car.position.x) * f, car.position.y + 1, car.position.z + (m.z - car.position.z) * f);
+  }
   else if (S.mode === 'caught') {   // つかまる場面：車のまわりを、ゆっくり回って見せる
     const a = S.t * .3 + Math.atan2(-p.fx, -p.fz) + Math.PI * .75, r = 15;
     camera.position.set(car.position.x + Math.sin(a) * r, car.position.y + 7, car.position.z + Math.cos(a) * r); camera.lookAt(car.position.x, car.position.y + 1, car.position.z);
@@ -2467,8 +2503,8 @@ function hud(p) {
   const above = p.y - Math.max(0, p.g);
   put(infoEl, 'html', `${Math.floor(S.time / 60)}:${String(Math.floor(S.time % 60)).padStart(2, '0')}　区間 ${S.zk + 1}/${ZST.length}　${Math.round(S.v * 3.6)}km/h${S.brakeOn && S.mode === 'drive' ? '　<b style="color:#ff6a4a">ブレーキ</b>' : ''}　${POL.v > 10 ? `　<b style="color:#ff6a4a">通報 ${Math.round(POL.v)}%</b>` : ''}<br>` + (DECK(p.i) ? `大橋の上　下の海まで ${Math.round(p.y)}m` : above > 4 && HIGH(p.i) ? `高架　下の地面まで ${Math.round(above)}m` : `高さ　海面から ${Math.round(p.y)}m`));
   const side = ['along', 'tell', 'trap'].includes(sed.st), sc = $('sedan');
-  put($('mir'), 'display', (S.mode === 'drive' || (S.mode === 'end' && S.t < 5)) && S.view !== 'sky' ? '' : 'none'); mirror();
-  put(sc, 'text', sed.st === 'wait' ? '黒いセダン　とまっている' : side ? (sed.st === 'trap' && sed.gap < -2.2 ? '黒いセダンに鼻先をふさがれた！' : '黒いセダンが横に並んだ！') : sed.gap < -2 ? `前に黒いセダン　${Math.round(-sed.gap)}m（ふさいでいる）` : sed.gap >= 60 ? (sed.lost ? '黒いセダンは見えない（振り切った）' : 'うしろの黒いセダン　ミラーから消えた') : `うしろの黒いセダン　${Math.round(Math.max(0, sed.gap))}m`);
+  put($('mir'), 'display', (S.mode === 'drive' || (S.mode === 'police' && S.t < 3) || (S.mode === 'end' && S.t < 5)) && S.view !== 'sky' ? '' : 'none'); mirror();
+  put(sc, 'text', S.mode === 'police' ? 'パトカーが近づいてくる（回転灯）' : sed.st === 'wait' ? '黒いセダン　とまっている' : side ? (sed.st === 'trap' && sed.gap < -2.2 ? '黒いセダンに鼻先をふさがれた！' : '黒いセダンが横に並んだ！') : sed.gap < -2 ? `前に黒いセダン　${Math.round(-sed.gap)}m（ふさいでいる）` : sed.gap >= 60 ? (sed.lost ? '黒いセダンは見えない（振り切った）' : 'うしろの黒いセダン　ミラーから消えた') : `うしろの黒いセダン　${Math.round(Math.max(0, sed.gap))}m`);
   put(sc, '.hot', side || sed.gap < 15);
   put($('gauge'), 'display', 'none'); put($('gbar'), 'width', (oshi * 100).toFixed(0) + '%'); put($('gauge'), '.hot', oshi > .7);
   put($('spd'), 'display', S.mode === 'drive' ? 'block' : 'none'); put($('spdn'), 'text', String(Math.round(S.v * 3.6))); put($('spd'), '.brk', !!(S.brakeOn && S.v > .5)); put($('spd'), '.fast', !S.brakeOn && S.v * 3.6 > 60);
@@ -2526,7 +2562,7 @@ function sim(sec) {   // 確認用：描かずに sec 秒ぶん進める
   for (let t = 0; t < sec; t += 1 / 30) { step(1 / 30); if (S.leg !== lastLeg || S.mode !== lastMode) { log.push([+t.toFixed(1), S.leg, S.mode, Math.round(S.s)]); lastLeg = S.leg; lastMode = S.mode; } if (S.mode === 'end' && S.t > 2) break; }
   return {log, oshi: +oshi.toFixed(2), atk: sed.n, catches: S.catches, mode: S.mode};
 }
-window.__c3 = {TRAF, scene, groundAt, bench, sim, S, sed, orb, ORB, ST, WKEY, SFX, at, RS, N, LEGS, get oshi() { return oshi; }, set oshi(v) { oshi = v; },
+window.__c3 = {policeStop, get PCH() { return PCH; }, TRAF, scene, groundAt, bench, sim, S, sed, orb, ORB, ST, WKEY, SFX, at, RS, N, LEGS, get oshi() { return oshi; }, set oshi(v) { oshi = v; },
   warp: (k, m = 0) => { startLeg(k, false); S.s = Math.max(LEGS[0][0], ZST[k][0]) + m; S.zk = zoneIdx(S.s); S.mode = 'drive'; $('start').style.display = 'none'; caption(CAP[ZST[S.zk][1]] || []); }, ZST, setView, buildMs,
   info: () => ({fps: fpsShown, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, buildMs, len: RS[N - 1], legs: LEGS})};
 </script>
