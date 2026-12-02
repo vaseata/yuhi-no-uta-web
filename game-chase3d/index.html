@@ -144,7 +144,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202r"></script>
+<script src="data.js?v=1202s"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1243,7 +1243,7 @@ const HELP = [
 let helpI = 0, paused = false;
 // 一時停止とやめる（11/30 矢貫「一時停止ボタン、ゲームをやめるボタンを」）
 function openPause(quit) {
-  if (!['drive', 'ready'].includes(S.mode) && !quit) return; paused = true; SFX.drive(0, 0, false);
+  if (!['drive', 'ready', 'intro'].includes(S.mode) && !quit) return; paused = true; SFX.drive(0, 0, false);
   $('pauset').textContent = quit ? 'ゲームをやめますか？' : '一時停止中'; $('pausem').textContent = quit ? 'ここまでの走りは残りません。はじめの画面にもどります。' : '';
   $('p_go').textContent = quit ? 'やめない（つづける）' : 'つづける'; $('p_zone').style.display = quit ? 'none' : ''; $('p_quit').textContent = quit ? 'はい、やめる' : 'ゲームをやめる'; $('p_quit').dataset.q = quit ? '1' : '';
   $('pausep').style.display = '';
@@ -1267,7 +1267,8 @@ $('quitb').addEventListener('pointerdown', e => { e.stopPropagation(); openPause
 let dbgT = 0;
 function dbgBtn(id) { const now = performance.now(); if (now - dbgT < 500) return; dbgT = now;
   if (id === 'p_auto') setAuto(!S.auto); else { S.spd = S.spd === 1 ? 2 : S.spd === 2 ? 4 : 1; if (!S.auto) setAuto(true); else setAuto(true); }
-  closePause(); say(S.auto ? `自動チェイス：入（${S.spd}倍）` : '自動チェイス：切'); msgT = 1.8; }
+  closePause(); if (S.auto && S.mode === 'ready') go(); else if (S.auto && S.mode === 'intro') beginDrive();   // 12/2 矢貫「自動チェイスは押せません」：語りの最中・出発の前に押すと、語りが続くだけで何も起きないように見えた → すぐ走り出す
+  say(S.auto ? `自動チェイス：入（${S.spd}倍）` : '自動チェイス：切'); msgT = 1.8; }
 ['p_auto', 'p_spd'].forEach(id => $(id).addEventListener('click', e => { e.stopPropagation(); dbgBtn(id); }));
 $('pausep').addEventListener('pointerdown', e => { e.stopPropagation(); const id = (e.target.closest('button') || e.target).id;
   if (id === 'p_go' || id === 'pausep') closePause();
@@ -1762,9 +1763,9 @@ function spawnCar(dir, s, v, bus, pol) { if (bus && !TBUS) TBUS = [makeBus(), ma
   const c = {s, dir, v, m, bus: !!bus, pol: !!pol, half: bus ? 5.25 : 2.3}; TRAF.push(c); m.visible = true; return c; }
 function oncomingNear(s0, s1) { return TRAF.some(c => c.dir < 0 && c.s > s0 && c.s < s1); }
 // 警告：その車のライトを点滅（約1秒）させ、クラクション。同じ車からは 4秒あける。危ない運転として交通ルール −2
-function warnCar(c, why, long) { if ((c.warnT || 0) > 0 || S.mode !== 'drive') return; c.warnT = 4; c.flashT = 1.1;
-  const d = c.m.position.distanceTo(car.position); SFX.play('honk', {long, vol: clamp(1 - d / 140, .2, .85)}); if (c.behind) S.mirFlash = 1.1;
-  hyo(-1, why, '危険運転'); }
+function warnCar(c, why, long, atSedan) { if ((c.warnT || 0) > 0 || S.mode !== 'drive') return; c.warnT = 4; c.flashT = 1.1;
+  const d = c.m.position.distanceTo(car.position); SFX.play('honk', {long, vol: clamp(1 - d / 140, .2, .85)}); if (c.behind && !atSedan) S.mirFlash = 1.1;
+  if (atSedan) { if (msgT < 0) { say(why); msgT = 1.4; } } else hyo(-1, why, '危険運転'); }   // 12/2 補足：黒いセダンが危ない運転をした時も警告する（こちらの点は引かない）
 function flashStep(m, c, dt) { c.warnT = Math.max(0, (c.warnT || 0) - dt); c.flashT = Math.max(0, (c.flashT || 0) - dt); const f = m.userData.flash; if (f) f.visible = c.flashT > 0 && (c.flashT * 7) % 1 < .55; }
 function trafficStep(dt) {
   tSame -= dt; tOnc -= dt;
@@ -1815,6 +1816,11 @@ function trafficStep(dt) {
     if (c.dir < 0 && S.lat > .6 && ds > 10 && ds < 95) warnCar(c, '対向車にパッシングとクラクションで警告された', true);
     if (c.dir > 0 && ds < 0 && -ds < 2.45 + c.half + 3.2 && dl < 1.7 && S.v < (c.cur ?? c.v) + 3 && (S.cutT || 0) > 0) warnCar(c, '割りこまれたうしろの車に、パッシングとクラクションで警告された', false);
     if (c.dir > 0 && ds > 0 && ds - 2.45 - c.half < 1.6 && dl < 1.7 && S.v > 5) { c.tailT = (c.tailT || 0) + dt; if (c.tailT > 1.5) { c.tailT = 0; warnCar(c, 'あおられた前の車に、クラクションで警告された', false); } } else c.tailT = 0;
+    { const ss = S.s - sed.gap, dsS = c.s - ss, dlS = Math.abs((c.lat ?? 0) - sed.lat);   // 黒いセダンの危ない運転にも：対向車線を走る・割りこむ・あおる
+      if (sed.st !== 'wait' && !sed.lost) {
+        if (c.dir < 0 && sed.lat > .6 && dsS > 10 && dsS < 95) warnCar(c, '対向車が、黒いセダンにパッシングとクラクション', true, true);
+        if (c.dir > 0 && dsS < 0 && -dsS < 2.3 + c.half + 3 && dlS < 1.7 && ['trap', 'block', 'tell', 'along'].includes(sed.st)) warnCar(c, '割りこまれた車が、黒いセダンにクラクション', false, true);
+        if (c.dir > 0 && dsS > 0 && dsS - 2.3 - c.half < 1.4 && dlS < 1.7) { c.sTail = (c.sTail || 0) + dt; if (c.sTail > 1.5) { c.sTail = 0; warnCar(c, '黒いセダンにあおられた車が、クラクション', false, true); } } else c.sTail = 0; } }
     flashStep(c.m, c, dt);
   }
 }
