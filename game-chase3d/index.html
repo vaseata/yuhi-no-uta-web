@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ はじくと急発進</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　左右＝ハンドル・下＝ブレーキ（アクセルは自動）</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202zn"></script>
+<script src="data.js?v=1202zo"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -2367,7 +2367,7 @@ function result() {
   const nb = !best || v >= best.v; if (nb) try { localStorage.setItem('yuhi-chase3d-hyo', JSON.stringify({v, time: Math.round(S.time)})); } catch (e) {}
   const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
   $('rtitle').innerHTML = `運転手・青木への、御代川会長の評価　<span style="font-size:1.6em">${v}</span> 点<br><span style="font-weight:normal">${G[0]}</span><br><small>${G[1]}</small>`;
-  $('rrows').innerHTML = [['交通ルール', `${F.r} ／40点`], ['車のダメージ', `${Math.round(S.dmg)}%　→ ${F.d} ／30点`], ['タイヤの減り', `${Math.round(S.tire || 0)}%`], ['黒いセダンとの距離', `${F.g} ／30点（離れているほど高い）`], ['埋立て地に入った時の差', S.umeGap != null ? `${S.umeGap}m` : '―'], ['黒いセダンを振り切った', `${ST.escape || 0}回`], ['つかまった・止められた', `${S.catches}回　→ −${F.c}点`], ['運転', S.auto ? '自動チェイス（確認用）' : S.manual ? 'マニュアル（ジョイスティックで加速・ブレーキ）' : '自動運転（アクセルはひとりで）'], ['信号無視', (ST.sig || 0) + '回'], ['車に接触した', (ST.traffic + ST.contact) + '回'], ['└ 一般の車・バス', ST.traffic + '回'], ['└ 黒いセダン', ST.contact + '回'], ['つかまった・止められた', S.catches + '回'], 
+  $('rrows').innerHTML = [['交通ルール', `${F.r} ／40点`], ['車のダメージ', `${Math.round(S.dmg)}%　→ ${F.d} ／30点`], ['タイヤの減り', `${Math.round(S.tire || 0)}%`], ['黒いセダンとの距離', `${F.g} ／30点（離れているほど高い）`], ['埋立て地に入った時の差', S.umeGap != null ? `${S.umeGap}m` : '―'], ['黒いセダンを振り切った', `${ST.escape || 0}回`], ['つかまった・止められた', `${S.catches}回　→ −${F.c}点`], ['運転', S.auto ? '自動チェイス（確認用）' : S.manual ? 'マニュアル（ジョイスティックで加速・ブレーキ）' : '自動運転（アクセルはひとりで）'], ['信号無視', (ST.sig || 0) + '回'], ['車に接触した', (ST.traffic + ST.contact) + '回'], ['└ 一般の車・バス', ST.traffic + '回'], ['└ 黒いセダン', ST.contact + '回'], 
     ['壁や物をこすった', ST.scrape + '回'], ['トラックにぶつかった', ST.truck + '回'], ['ブレーキを踏んでいた時間（短いほどよい）', Math.round(ST.brakeT || 0) + '秒'],
     ['通った小説の舞台', `${SEICHI.filter(q => q.seen).length}／${SEICHI.length}か所`], ['横からの寄せに負けなかった', ST.keep + '回'], ['いちばん近づかれた', ST.closest < 99 ? ST.closest.toFixed(1) + 'm' : '―'], ['走った時間', mm(S.time)]]
     .map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
