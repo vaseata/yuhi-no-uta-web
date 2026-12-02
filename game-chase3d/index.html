@@ -63,7 +63,18 @@
   .ped{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 84px);width:78px;height:96px;border:0;border-radius:16px;font:inherit;font-size:15px;font-weight:bold;color:#efe8da;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;box-shadow:0 3px 0 rgba(0,0,0,.4);display:none}
   .ped small{display:block;font-size:10px;font-weight:normal;opacity:.8}
   #brkp{left:12px;background:#5d6b78} #gasp{right:12px;background:#2f6a4a} .ped.on{transform:translateY(3px) scale(.96);box-shadow:none;filter:brightness(1.25)}
-  body.man .ped{display:block} body.man #cap{bottom:calc(env(safe-area-inset-bottom) + 190px)} body.man #gauge{bottom:calc(env(safe-area-inset-bottom) + 290px)} body.man #brakeb{display:none!important}
+  body.man #brakeb{display:none!important}
+  /* 12/2 矢貫「アクセル・ブレーキは最近のソーシャルゲームの UI/UX をリサーチして、バーチャルジョイスティックのように」：
+     指を置いた所に輪（浮かぶジョイスティック）。左右＝ハンドル、上＝アクセル、下＝ブレーキ。倒した量で強さ。離すとゆっくり落ちる */
+  #joy{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;pointer-events:none;display:none;background:rgba(20,18,16,.28);box-shadow:inset 0 0 0 2px rgba(239,232,218,.55)}
+  #joy .kb{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(239,232,218,.9);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  #joy .kb.g{background:#7fd19a} #joy .kb.b{background:#ED6D46}
+  #joy .up,#joy .dn{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;font-weight:bold;color:#efe8da;text-shadow:0 1px 2px #000;white-space:nowrap}
+  #joy .up{top:-20px} #joy .dn{bottom:-20px} #joy .up.on{color:#7fd19a} #joy .dn.on{color:#ED6D46}
+  #joyg{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);width:132px;height:132px;border-radius:50%;pointer-events:none;display:none;box-shadow:inset 0 0 0 2px rgba(239,232,218,.35);text-align:center}
+  #joyg b{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(239,232,218,.35);animation:jg 1.6s ease-in-out infinite}
+  #joyg small{position:absolute;left:50%;top:-34px;transform:translateX(-50%);width:230px;font-size:12px;font-weight:bold;color:#efe8da;text-shadow:0 1px 2px #000}
+  @keyframes jg{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px)}70%{transform:translateY(18px)}}
   .modes{display:flex;gap:6px;margin:8px 0} .modes button{flex:1;border:1px solid rgba(0,0,0,.3);background:transparent;border-radius:12px;padding:7px 4px;font:inherit;font-size:12px;color:inherit;pointer-events:auto;line-height:1.35} .modes button.sel{background:#141210;color:#efe8da}
   .modes small{display:block;font-size:10px;opacity:.75}
   #pausep .dbg{display:none} body.dbg #pausep .dbg{display:block}
@@ -109,7 +120,7 @@
   <p class="hon">店の戸締まりをして急いでベントレーに乗り込むと商店街の入り口付近に停まっていた黒いセダンも動き始めた。<span>本文 p.96</span></p>
 
 
-  <div class="modes" id="modes"><button data-m="auto">自動運転<small>アクセルはひとりで。なぞってハンドル</small></button><button data-m="manual">マニュアル<small>アクセル・ブレーキも自分で</small></button></div>
+  <div class="modes" id="modes"><button data-m="auto">自動運転<small>アクセルはひとりで。なぞってハンドル</small></button><button data-m="manual">マニュアル<small>親指のジョイスティックで、加速・ブレーキ・ハンドル</small></button></div>
   <div class="go">押して出発</div><div class="kn">ゴールは二町谷（ふたまちや）の埋立て地。通しで約8分</div>
   <div class="secs"><span>または、区間をえらんで出発</span><button data-z="kado">県道215号</button><button data-z="bridge">城ヶ島大橋</button><button data-z="nada">城ヶ島</button><button data-z="ikesu">活け簀の堤防</button><button data-z="bridge2">もう一度 大橋</button><button data-z="shitamachi">三崎の路地</button><button data-z="port">本港</button><button data-z="umetate">埋立て地</button></div>
   <ul><li>あなたはベントレー（丸いライトが左右に2つずつ）。うしろから黒いセダンがぴったり追ってくる（ぶつけてはこない）</li><li>左右になぞって、車線の中を動く。カーブの手前で内側に寄っておくと、ブレーキを踏まずに曲がれて、黒いセダンを離せる</li><li>前のゆっくりの車は、対向車がいない時に右の車線から追い抜く。引っかかったままだと黒いセダンに追いつめられる。一般の車に当たると、大きく遅れて会長の評価が下がる</li><li>黒いセダンが横に並んで寄せてきたら、当てず、壁へ逃げすぎず、車線を守る。追い越されて前をふさがれると、つかまる。対向車が来れば、セダンは下がる</li><li>三崎港の交番の前の横断歩道は、人が渡っていたら「止まる」を押したまま待つ。止まらないと、おまわりさんに止められる</li></ul>
@@ -123,10 +134,10 @@
 <div id="pausep" style="display:none"><div class="card"><b id="pauset">一時停止中</b><p id="pausem" style="font-size:13px;margin:0 0 8px"></p>
   <button id="p_go">つづける</button><button id="p_mode"></button><button id="p_zone">この区間の頭から</button><button class="dbg" id="p_auto"></button><button class="dbg" id="p_spd"></button><button class="q" id="p_quit">ゲームをやめる</button></div></div>
 <div id="help" style="display:none"><div class="card" id="hcard"></div></div>
-<button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
+<button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　上＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202g"></script>
+<script src="data.js?v=1202h"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1244,9 +1255,17 @@ $('help').addEventListener('pointerdown', e => { e.stopPropagation(); const k = 
   else if (k === '0' || e.target.id === 'help') { $('help').style.display = 'none'; paused = false; last = performance.now(); } });
 // 左右になぞる（置いた所から右へなぞると右へ）
 let drag = null;
-addEventListener('pointerdown', e => { SFX.init(); if (e.target.closest('button') || e.target.closest('#help') || e.target.closest('#endp') || e.target.closest('#over')) return; if (S.mode === 'ready') go(); drag = {x: e.clientX, lat: S.latT}; hintOff(); });
-addEventListener('pointermove', e => { if (!drag) return; S.latT = drag.lat + (e.clientX - drag.x) / Math.min(innerWidth, 500) * 9; });
-addEventListener('pointerup', () => drag = null); addEventListener('pointercancel', () => drag = null);
+addEventListener('pointerdown', e => { SFX.init(); if (e.target.closest('button') || e.target.closest('#help') || e.target.closest('#endp') || e.target.closest('#over')) return; if (S.mode === 'ready') go(); drag = {x: e.clientX, lat: S.latT}; joyOn(e); hintOff(); });
+addEventListener('pointermove', e => { if (!drag) return; S.latT = drag.lat + (e.clientX - drag.x) / Math.min(innerWidth, 500) * 9; joyMove(e); });
+addEventListener('pointerup', () => { drag = null; joyOff(); }); addEventListener('pointercancel', () => { drag = null; joyOff(); });
+// 浮かぶジョイスティック（マニュアルの時）：指を置いた所が中心。上へ倒した量＝アクセル、下＝ブレーキ（遊び 10px・いっぱいは 46px）
+const JOY = {el: null, kb: null}; S.thr = 0; S.brk = 0;
+function joyOn(e) { if (!(S.manual && !S.auto) || S.mode !== 'drive') return; const j = $('joy'); j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.style.display = 'block'; drag.y = e.clientY; $('joyg').style.display = 'none'; S.joyUsed = 1; joyMove(e); }
+function joyMove(e) { if (!drag || drag.y === undefined) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, r = Math.hypot(dx, dy), k = r > 46 ? 46 / r : 1;
+  const kb = document.querySelector('#joy .kb'); kb.style.transform = `translate(${dx * k}px,${dy * k}px)`;
+  S.thr = clamp((-dy - 10) / 36, 0, 1); S.brk = clamp((dy - 10) / 36, 0, 1);
+  kb.classList.toggle('g', S.thr > 0); kb.classList.toggle('b', S.brk > 0); document.querySelector('#joy .up').classList.toggle('on', S.thr > 0); document.querySelector('#joy .dn').classList.toggle('on', S.brk > 0); }
+function joyOff() { S.thr = 0; S.brk = 0; $('joy').style.display = 'none'; }
 const keys = {}; addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'Escape') { paused ? closePause() : openPause(false); return; } keys[e.key] = 1; if (e.key === 'v') nextView(); if (S.mode === 'ready' && e.key.startsWith('Arrow')) go(); hintOff(); }); addEventListener('keyup', e => keys[e.key] = 0);
 { const bb = $('brakeb'), on = (v) => (e) => { e.stopPropagation(); e.preventDefault(); S.brakeBtn = v; bb.classList.toggle('on', v); };
   bb.addEventListener('pointerdown', on(true)); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bb.addEventListener(ev, on(false)); }
@@ -1260,7 +1279,7 @@ function say(m) { msg = m; msgT = 1.6; }
 // 冒頭の場面では、車は店の前に止めてある
 function go() { SFX.init(); $('start').style.display = 'none'; if (S.auto || Q.has('nointro')) return beginDrive(); S.mode = 'intro'; S.t = 0; INTRO.cap = 0; { let bs = S.s, bd = 1e9; for (let s = 0; s < 200; s += .5) { const q = at(s), d = Math.hypot(q.x - INTRO.door.x, q.z - INTRO.door.z); if (d < bd) { bd = d; bs = s; } } S.s = bs - 1.5; } $('skipb').style.display = ''; $('hint').style.display = 'none'; }
 function beginDrive() { $('skipb').style.display = 'none'; TWO.forEach(m => m.visible = false); sedHaz(false); setView(S.view); SFX.play('start'); S.mode = 'drive'; S.t = 0;
-  setTimeout(() => $('hint').style.display = 'none', 6000); S.zk = zoneIdx(S.s); caption(CAP[ZST[S.zk][1]] || []); }
+  setTimeout(() => $('hint').style.display = 'none', 6000); if (S.manual && !S.auto && !S.joyUsed) { $('hint').style.display = 'none'; $('joyg').style.display = 'block'; } S.zk = zoneIdx(S.s); caption(CAP[ZST[S.zk][1]] || []); }
 // 12/1 矢貫「全ルートは長いので、区間を選択できるように」：始めのカードの「区間をえらぶ」から、その区間の頭で出発（冒頭の場面はとばす）
 document.querySelectorAll('.secs button').forEach(bt => bt.onclick = (e) => { e.stopPropagation(); SFX.init(); const k = ZST.findIndex(z => z[1] === bt.dataset.z); if (k < 0) return;
   $('start').style.display = 'none'; startLeg(k, true); beginDrive(); });
@@ -2006,7 +2025,7 @@ function result() {
   const nb = !best || v >= best.v; if (nb) try { localStorage.setItem('yuhi-chase3d-hyo', JSON.stringify({v, time: Math.round(S.time)})); } catch (e) {}
   const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
   $('rtitle').innerHTML = `御代川会長の評価　<span style="font-size:1.6em">${v}</span> 点<br><span style="font-weight:normal">${G[0]}</span><br><small>${G[1]}</small>`;
-  $('rrows').innerHTML = [['運転', S.auto ? '自動チェイス（確認用）' : S.manual ? 'マニュアル（アクセル・ブレーキも自分で）' : '自動運転（アクセルはひとりで）'], ['信号無視', (ST.sig || 0) + '回'], ['車に接触した', (ST.traffic + ST.contact) + '回'], ['└ 一般の車・バス', ST.traffic + '回'], ['└ 黒いセダン', ST.contact + '回'], ['つかまった・止められた', S.catches + '回'], 
+  $('rrows').innerHTML = [['運転', S.auto ? '自動チェイス（確認用）' : S.manual ? 'マニュアル（ジョイスティックで加速・ブレーキ）' : '自動運転（アクセルはひとりで）'], ['信号無視', (ST.sig || 0) + '回'], ['車に接触した', (ST.traffic + ST.contact) + '回'], ['└ 一般の車・バス', ST.traffic + '回'], ['└ 黒いセダン', ST.contact + '回'], ['つかまった・止められた', S.catches + '回'], 
     ['壁や物をこすった', ST.scrape + '回'], ['トラックにぶつかった', ST.truck + '回'], ['ブレーキを踏んでいた時間（短いほどよい）', Math.round(ST.brakeT || 0) + '秒'],
     ['通った小説の舞台', `${SEICHI.filter(q => q.seen).length}／${SEICHI.length}か所`], ['横からの寄せに負けなかった', ST.keep + '回'], ['いちばん近づかれた', ST.closest < 99 ? ST.closest.toFixed(1) + 'm' : '―'], ['走った時間', mm(S.time)]]
     .map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
@@ -2082,8 +2101,10 @@ function step(dt) {
     }
     vmax = Math.min(vmax, S.capV ?? 99);   // ゆっくりの車のうしろでは引っかかる
     const manual = S.manual && !S.auto;
-    if (manual && !(S.gas || keys.ArrowUp)) vmax = Math.min(vmax, Math.max(0, S.v - .8));   // マニュアル：アクセルを離すと、エンジンブレーキでゆっくり落ちる
-    S.braking = !!(keys.ArrowDown || keys[' '] || S.brakeBtn || S.autoBrake || (S.auto && S.sigBrake) || (manual && S.pedal)); if (S.braking) vmax = 0;   // 止まる（ボタン・↓キー）
+    const thr = manual ? Math.max(S.thr || 0, S.gas || keys.ArrowUp ? 1 : 0) : 1, brk = manual ? Math.max(S.brk || 0, S.pedal ? 1 : 0) : 0;
+    if (manual) { if (thr > 0) vmax = Math.min(vmax, S.v + .4 + thr * 3); else vmax = Math.min(vmax, Math.max(0, S.v - .8)); }   // マニュアル：倒した量だけ加速。離すとエンジンブレーキでゆっくり落ちる
+    if (manual && brk > 0) vmax = Math.min(vmax, Math.max(0, S.v - brk * 8));   // 下へ倒した量だけブレーキ
+    S.braking = !!(keys.ArrowDown || keys[' '] || S.brakeBtn || S.autoBrake || (S.auto && S.sigBrake) || (manual && brk > .6)); if (S.braking) vmax = 0;   // 止まる（ボタン・↓キー）
     // 11/30 矢貫「操作せず一般車両の後ろにいれば、黒いセダンは何もやってこない」→ 引っかかっていると、セダンが横に並んで迫り、
     //   9秒たっても抜け出せないと「追いつめられた」。右から追い越せば逃げられる
     const stuckNow = (S.capV ?? 99) < (S.vn || 14) * .85;
