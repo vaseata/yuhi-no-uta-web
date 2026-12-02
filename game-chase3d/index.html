@@ -16,6 +16,7 @@
   #hp{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 186px);background:rgba(20,18,16,.55);padding:4px 7px 6px;border-radius:8px;pointer-events:none;color:#efe8da;font-size:11px;font-weight:bold;text-shadow:0 1px 2px #000;display:none}
   #hp i{display:block;width:150px;height:13px;margin-top:3px;background:rgba(14,13,12,.7);outline:1.5px solid rgba(239,232,218,.85);border-radius:3px;overflow:hidden}
   #hp b{display:block;height:100%;width:100%;background:#7fd19a;transition:width .25s}
+  #hp i.ty b{background:#a9c7e0} #hp i.ty.w b{background:#f2c94a} #hp i.ty.bd b{background:#ED6D46}
   #hp.warn b{background:#f2c94a} #hp.bad b{background:#ED6D46} #hp.bad.blink{animation:hpb .6s steps(2) infinite} @keyframes hpb{50%{opacity:.35}}
   #info{right:12px;top:calc(env(safe-area-inset-top) + 16px);font-size:11.5px;text-align:right}
   #fps{left:12px;bottom:calc(env(safe-area-inset-bottom) + 30px);top:auto;background:#141210;color:#a39c90;font-size:11px;padding:3px 8px}
@@ -111,7 +112,7 @@
 <div id="load">三崎の町を組み立てています…</div>
 <div id="labels"></div>
 <div class="chip" id="place"></div>
-<div class="chip" id="info"></div><div id="hp"><span id="hpt">車　100%</span><i><b id="hpb"></b></i></div>
+<div class="chip" id="info"></div><div id="hp"><span id="hpt">車　100%</span><i><b id="hpb"></b></i><span id="tyt" style="display:block;margin-top:4px">タイヤ　100%</span><i class="ty"><b id="tyb"></b></i></div>
 <div class="chip" id="fps"></div>
 <div class="chip" id="hint">左右になぞって、車線の中を動く</div>
 <div id="mir" style="display:none"><canvas id="mirc" width="360" height="120"></canvas><div class="chip" id="sedan"></div></div>
@@ -143,7 +144,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　上＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202m"></script>
+<script src="data.js?v=1202n"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -2106,7 +2107,7 @@ function result() {
   const nb = !best || v >= best.v; if (nb) try { localStorage.setItem('yuhi-chase3d-hyo', JSON.stringify({v, time: Math.round(S.time)})); } catch (e) {}
   const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
   $('rtitle').innerHTML = `運転手・青木への、御代川会長の評価　<span style="font-size:1.6em">${v}</span> 点<br><span style="font-weight:normal">${G[0]}</span><br><small>${G[1]}</small>`;
-  $('rrows').innerHTML = [['交通ルール', `${F.r} ／40点`], ['車のダメージ', `${Math.round(S.dmg)}%　→ ${F.d} ／30点`], ['黒いセダンとの距離', `${F.g} ／30点（離れているほど高い）`], ['黒いセダンを振り切った', `${ST.escape || 0}回`], ['つかまった・止められた', `${S.catches}回　→ −${F.c}点`], ['運転', S.auto ? '自動チェイス（確認用）' : S.manual ? 'マニュアル（ジョイスティックで加速・ブレーキ）' : '自動運転（アクセルはひとりで）'], ['信号無視', (ST.sig || 0) + '回'], ['車に接触した', (ST.traffic + ST.contact) + '回'], ['└ 一般の車・バス', ST.traffic + '回'], ['└ 黒いセダン', ST.contact + '回'], ['つかまった・止められた', S.catches + '回'], 
+  $('rrows').innerHTML = [['交通ルール', `${F.r} ／40点`], ['車のダメージ', `${Math.round(S.dmg)}%　→ ${F.d} ／30点`], ['タイヤの減り', `${Math.round(S.tire || 0)}%`], ['黒いセダンとの距離', `${F.g} ／30点（離れているほど高い）`], ['黒いセダンを振り切った', `${ST.escape || 0}回`], ['つかまった・止められた', `${S.catches}回　→ −${F.c}点`], ['運転', S.auto ? '自動チェイス（確認用）' : S.manual ? 'マニュアル（ジョイスティックで加速・ブレーキ）' : '自動運転（アクセルはひとりで）'], ['信号無視', (ST.sig || 0) + '回'], ['車に接触した', (ST.traffic + ST.contact) + '回'], ['└ 一般の車・バス', ST.traffic + '回'], ['└ 黒いセダン', ST.contact + '回'], ['つかまった・止められた', S.catches + '回'], 
     ['壁や物をこすった', ST.scrape + '回'], ['トラックにぶつかった', ST.truck + '回'], ['ブレーキを踏んでいた時間（短いほどよい）', Math.round(ST.brakeT || 0) + '秒'],
     ['通った小説の舞台', `${SEICHI.filter(q => q.seen).length}／${SEICHI.length}か所`], ['横からの寄せに負けなかった', ST.keep + '回'], ['いちばん近づかれた', ST.closest < 99 ? ST.closest.toFixed(1) + 'm' : '―'], ['走った時間', mm(S.time)]]
     .map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
@@ -2169,7 +2170,7 @@ function step(dt) {
     const k = Math.max(curv(S.s + 10), curv(S.s + 25)); let vmax = Math.min(VMAX[zone] || 14, Math.sqrt(5.5 / Math.max(k, 1e-4)));
     const MAN = S.manual && !S.auto;
     S.vn = vmax; if (MAN) vmax = (VMAX[zone] || 14) * 1.12;   // 12/2 矢貫「マニュアルではオートブレーキを切る」：カーブの手前でも、前の車のうしろでも、自動では落とさない   // その道のふつうの速さ（セダンはこれで走る）
-    vmax *= 1 - (S.dmg / 100) * .3;   // ダメージが大きいほど、速さが出ない（最大 −30%）
+    vmax *= (1 - (S.dmg / 100) * .3) * (1 - (S.tire || 0) / 100 * .2);   // ダメージが大きいほど、速さが出ない（最大 −30%）。タイヤが垂れても（最大 −20%）
     if (sed.st !== 'wait') { SC.gapSum += clamp((sed.gap - 6) / 24, 0, 1) * dt; SC.gapT += dt; }   // セダンとの距離（6m で 0・30m 以上で満点）
     // カーブの内側を走ると速い（最大 +14%）、外側は遅い
     // ラインどり（11/30 矢貫「できるだけブレーキを踏ませないラインどりで追手を離す」）：これから入るカーブ（14m先）の内側に早めに寄っていると、
@@ -2177,7 +2178,10 @@ function step(dt) {
     const cs = scurv(S.s + 14), ins = clamp(Math.sign(cs) * S.lat / (hw - 1.1), -1, 1) * Math.min(1, Math.abs(cs) * 35);
     if (!MAN) vmax *= 1 + .18 * ins;
     // 12/2 矢貫「高速でカーブに入ると曲がりきれなくして」：いまの曲がりで出せる速さ（内側に寄るほど少し速い）より速いと、外へふくらむ。壁まで行くと、ぶつかる
-    if (MAN) { const kc = Math.max(curv(S.s + 2), curv(S.s + 6)), vC = Math.sqrt(5.5 / Math.max(kc, 1e-4)) * (1 + .15 * ins) * 1.08, over = S.v - vC, out = -Math.sign(scurv(S.s + 4));
+    // 12/2 矢貫「ダメージが蓄積したり、無理なコーナーリングでタイヤが垂れてくると、速度が出なくなったり、コーナーを曲がりにくく」：
+    //   タイヤは、曲がれる速さを越えて外へふくらむほど減る（はみ出した速さ×5／秒）。カーブで曲がれる速さは、タイヤ（最大 −30%）とダメージ（最大 −15%）で落ちる
+    if (MAN) { const kc = Math.max(curv(S.s + 2), curv(S.s + 6)), grip = (1 - (S.tire || 0) / 100 * .3) * (1 - S.dmg / 100 * .15), vC = Math.sqrt(5.5 / Math.max(kc, 1e-4)) * (1 + .15 * ins) * 1.08 * Math.sqrt(grip), over = S.v - vC, out = -Math.sign(scurv(S.s + 4));
+      if (over > 0) { const pt = S.tire || 0; S.tire = Math.min(100, pt + over * 5 * dt); if (pt < 40 && S.tire >= 40 && msgT < 0) { say('タイヤが垂れてきた……曲がりにくい'); msgT = 1.8; } }
       S.slide = over > 0 ? over : 0;
       if (over > 0) { const d = Math.min(9, over * 1.3 + over * over * .08) * dt * out; S.lat += d; S.latT += d; if (msgT < -1 && over > 1.5) { say('速すぎる！ 曲がりきれない'); msgT = .8; } }   // 12/2 矢貫「お知らせは出るが自動ハンドルで曲がってしまう」→ 外へふくらむ速さを強く（ハンドルで戻しきれない）
       if (over > .8 && Math.abs(S.lat) >= hw - 1.15 && Math.sign(S.lat) === out && !(S.wallT > 0)) { S.wallT = 1.5; S.hitDmg = clamp(Math.round(over * 6 + S.v * .8), 8, 70);
@@ -2365,7 +2369,8 @@ function hud(p) {
   put($('gauge'), 'display', 'none'); put($('gbar'), 'width', (oshi * 100).toFixed(0) + '%'); put($('gauge'), '.hot', oshi > .7);
   { const hpv = Math.max(0, 100 - Math.round(S.dmg)), el = $('hp'); put(el, 'display', ['drive', 'caught', 'end'].includes(S.mode) ? 'block' : 'none');
     put($('hpt'), 'text', hpv >= 100 ? '車　100%' : hpv > 60 ? `車　${hpv}%` : hpv > 30 ? `車　${hpv}%　煙が出ている` : `車　${hpv}%　こわれかけ`); put($('hpb'), 'width', hpv + '%');
-    put(el, '.warn', hpv <= 60 && hpv > 30); put(el, '.bad', hpv <= 30); put(el, '.blink', hpv <= 15); }
+    put(el, '.warn', hpv <= 60 && hpv > 30); put(el, '.bad', hpv <= 30); put(el, '.blink', hpv <= 15);
+    const tv = Math.max(0, 100 - Math.round(S.tire || 0)), ti = document.querySelector('#hp i.ty'); put($('tyt'), 'text', tv > 60 ? `タイヤ　${tv}%` : tv > 30 ? `タイヤ　${tv}%　垂れてきた` : `タイヤ　${tv}%　すべる`); put($('tyb'), 'width', tv + '%'); put(ti, '.w', tv <= 60 && tv > 30); put(ti, '.bd', tv <= 30); }
   const m = $('msg'); put(m, 'display', msgT > 0 ? '' : 'none'); put(m, 'text', msg); put(m, '.good', msg === '寄せに負けなかった' || msg.startsWith('三人は') || msg.includes('引いた') || msg.includes('抜き返した') || msg.includes('止まらなかった') || msg.includes('振り切った'));
   put($('tellc'), 'display', sed.st === 'tell' ? '' : 'none');
   const ob = $('orbc'); put(ob, 'display', orb.st === 'rise' && orb.t < 9 && S.view !== 'sky' ? '' : 'none');
