@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202zf"></script>
+<script src="data.js?v=1202zg"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -418,7 +418,7 @@ function buildBuildings() {
 // ---------- 日の出→三崎港の細い一本道（11/30 矢貫「人家がたくさんあり道が非常に狭い。この狭い通りをカーチェイスするのが醍醐味」）----------
 //   道の両側に、軒を寄せあう2階建ての家を道ぎわまで並べる。電柱と植木鉢が道にはみ出していて、よけながら走る
 let PRESSO = null;   // ミサキプレッソの店先（冒頭の場面で使う）
-const ALLEY = [];   // 道にはみ出した物 {s, lat(右が+), r(半径), kind}
+const ALLEY = [], FLY = [];   // 道にはみ出した物 {s, lat(右が+), r(半径), kind}
 // 12/2：路地の家は、地図（OSM）に建物がある所には置かない（地図の建物をそのまま使う）。地図に建物の無いすき間だけを埋める
 const BIDX = new Map();
 for (const bl of C.blds) { const f = bl[3]; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < f.length; k += 2) { x0 = Math.min(x0, f[k]); x1 = Math.max(x1, f[k]); z0 = Math.min(z0, f[k + 1]); z1 = Math.max(z1, f[k + 1]); }
@@ -1073,6 +1073,25 @@ const END = LEGS[LEGS.length - 1][1];
     else if (typ === 2) { for (const [u, v, c] of [[-.45, -.35, 0x2f5a86], [.45, -.3, 0x9a4a2c], [0, .45, 0x2f5a86]]) bb.cyl(x + fx * u + rx * v, Y, z + fz * u + rz * v, .32, .9, 10, c, .32); }   // ドラム缶
     else { for (let i = 0; i < 6; i++) { const l2 = (i % 3 - 1) * .32, h = (i / 3 | 0) * .26; bb.box(x + rx * l2, Y + h, z + rz * l2, .26, .26, 3.6, ry, i % 2 ? 0x8a5a3c : 0x6f4a34); } }   // 鉄パイプの山
     ALLEY.push({s, lat, r, len, kind: ['残土の山', 'コンクリートブロック', 'ドラム缶', '鉄パイプの山'][typ], heavy: 1, ume: 1, hit: 0}); }
+  // 12/2 矢貫「埋立地へ入る時、通行止めの隙間を縫って走行。突っ込んでも自転車や鉢のように吹き飛ばして侵入」（写真：パイプの柵・赤い通行止の丸い標識・白い立て看板）：
+  //   入り口に、左寄りのパイプの柵（幅 3.2m）と右寄りの立て看板。あいだのすき間（約 2.8m）を抜ける。当たると飛んでいく
+  { const s0 = a + 6, p = at(s0), ry = Math.atan2(-p.fx, -p.fz), ML = (c) => new THREE.MeshLambertMaterial({color: c, flatShading: true});
+    const piece = (lat, build) => { const g = new THREE.Group(); build(g); g.position.set(p.x - p.fz * lat, p.y + .12, p.z + p.fx * lat); g.rotation.y = ry; scene.add(g);
+      return {m: g, m0: g.position.clone(), r0: g.rotation.clone()}; };
+    const bx = (g, w, h, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ML(c)); m.position.set(x, y, z); g.add(m); return m; };
+    const txt = (lines, w, h, col) => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = Math.round(256 * h / w); const x = cv.getContext('2d'); x.fillStyle = '#f4f2ee'; x.fillRect(0, 0, cv.width, cv.height);
+      x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; const fs = Math.min(cv.width / (Math.max(...lines.map(l => l.length)) + .5), cv.height / lines.length * .8); x.font = `bold ${fs}px sans-serif`;
+      lines.forEach((l, i) => x.fillText(l, cv.width / 2, cv.height * (i + .5) / lines.length)); return new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(cv)}); };
+    const fence = piece(-2.0, g => { for (const y of [.5, .95]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 3.2, 8), ML(0xa9adb0)); m.rotation.z = Math.PI / 2; m.position.set(0, y, 0); g.add(m); }
+      for (const x of [-1.6, 1.6]) bx(g, .1, 1.05, .1, x, .52, 0, COL.kin);   // 黄色い柱
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .03, 24), ML(0xd8332a)); ring.rotation.x = Math.PI / 2; ring.position.set(-1.0, .75, .06); g.add(ring);   // 通行止の丸い標識
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .035, 24), ML(0xf4f2ee)); disc.rotation.x = Math.PI / 2; disc.position.set(-1.0, .75, .07); g.add(disc);
+      for (const a2 of [.785, -.785]) { const m = bx(g, .62, .06, .02, -1.0, .75, .09, 0xd8332a); m.rotation.z = a2; }
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .4), txt(['立入禁止', '通行止'], .6, .4, '#c8452c')); pl.position.set(.3, .73, .06); g.add(pl);   // 白い札
+      bx(g, .14, .3, .14, .9, 1.05, 0, 0xd8332a); });   // 赤い回転灯
+    const board = piece(2.9, g => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(.7, 1.5), txt(['通', '行', '止', 'め'], .7, 1.5, '#c8452c')); pl.position.set(0, 1.0, .02); pl.rotation.x = -.12; g.add(pl);
+      bx(g, .72, 1.52, .04, 0, 1.0, 0, 0xe8e4dc).rotation.x = -.12; bx(g, .06, 1.6, .06, .33, .8, -.25, COL.kin).rotation.x = .25; bx(g, .06, 1.6, .06, -.33, .8, -.25, 0x2f5a86).rotation.x = .25; });
+    ALLEY.push({s: s0, lat: -2.0, r: 1.6, len: 0, kind: '通行止めの柵', fly: 1, ...fence, hit: 0}, {s: s0, lat: 2.9, r: .45, len: 0, kind: '通行止めの看板', fly: 1, ...board, hit: 0}); }
   ALLEY.sort((a2, c) => a2.s - c.s);
   // 道の外の砂地（航空写真：グラウンドのような明るい灰の砂地が広がり、区画のふちに雑草）。海・建物にかからない所まで、両側へ最大 45m
   const i0 = C.zones.find(z => z[1] === 'umetate')[0];
@@ -1401,7 +1420,7 @@ document.querySelectorAll('.secs button').forEach(bt => bt.onclick = (e) => { e.
 $('skipb').onclick = (e) => { e.stopPropagation(); if (S.mode === 'intro') beginDrive(); };
 function startLeg(k, fresh) { S.umeGap = null; sed.dmg = 0; sed.stall = 0; for (const o of ALLEY) if (o.ume) { o.hit = 0; o.sedHit = 0; o.late = 0; }
   POL.v = 0; PCH.on = false; PCAR.visible = false;
-  for (const o of ALLEY) o.hit = 0;
+  for (const o of ALLEY) { o.hit = 0; if (o.m && o.m0) { o.m.position.copy(o.m0); o.m.rotation.copy(o.r0); } } FLY.length = 0;
   CW.on = false; CW.done = false; CW.ran = false; CW.t = 0; CW.cross = false; if (CW.place) CW.place(); S.brakeBtn = false; S.autoBrake = false;
   S.leg = 0; S.s = Math.max(LEGS[0][0], ZST[k][0] + (k ? 5 : 0)); S.zk = k; S.v = fresh ? 0 : Math.max(S.v, 8); const hw = HW(at(S.s).i); S.lat = S.latT = -hw / 2;
   if (fresh) { Object.assign(sed, {st: 'wait', gap: 40, wait: 2, n: 0, safe: 0, rv: 0, lat: -hw / 2}); oshi = 0; }
@@ -2025,6 +2044,8 @@ S.time = 0;
 // 生きた背景（漁船のゆれ・かもめ）と、まれな不思議
 function life(dt, p) {
   const t = performance.now() / 1000;
+  for (let k = FLY.length - 1; k >= 0; k--) { const o = FLY[k]; o.v.y -= 9.8 * dt; o.m.position.addScaledVector(o.v, dt); o.m.rotation.x += o.spin * dt; o.m.rotation.z += o.spin * .6 * dt;   // はね飛ばした柵・看板が飛んで、地面に落ちて止まる
+    if (o.m.position.y <= o.m0.y - .05 && o.v.y < 0) { o.m.position.y = o.m0.y - .05; o.m.rotation.x = Math.PI / 2 * Math.sign(o.spin || 1); FLY.splice(k, 1); } }
   pedStep(dt); ambStep(dt); sigStep(dt); cwStep(dt); if (S.mode === 'drive') pchStep(dt);
   // 聖地のそばを通ったら、名前を一度だけ知らせる（11/30 矢貫「カーチェイスしながら、三崎エリアを知ってもらう狙い」）。数は終わりの記録に
   if (S.mode === 'drive') for (const q of SEICHI) if (!q.seen && Math.hypot(car.position.x - q.x, car.position.z - q.z) < 75 && msgT < -.3) { q.seen = 1; say(`「${q.name}」のそば`); msgT = 2.4; break; }
@@ -2410,7 +2431,8 @@ function step(dt) {
     for (const o of ALLEY) {   // 細い一本道：はみ出した電柱・植木鉢・自転車をよける（こすると大きく遅れる。ゲームオーバーにはしない）
       if (o.s < S.s - 5) continue; if (o.s > S.s + 5) break;
       if (!o.hit && Math.abs(o.s - S.s) < 2.4 + (o.len || 0) / 2 && Math.abs(S.lat - o.lat) < .98 + o.r) {
-        o.hit = 1; const pole = o.kind === '電柱' || !!o.len || !!o.heavy; if (MAN && pole) S.hitDmg = clamp(Math.round(S.v * 3.5), 6, 70); S.v *= pole ? .45 : .6; S.shake = pole ? .5 : .3; S.flash = .2; oshi += pole ? .1 : .05;
+        o.hit = 1; if (o.fly && o.m) { const pq = at(S.s), sg = Math.sign(o.lat - S.lat) || 1; o.v = new THREE.Vector3(pq.fx * (S.v * .9 + 2) - pq.fz * sg * 2.5, 3.5 + S.v * .15, pq.fz * (S.v * .9 + 2) + pq.fx * sg * 2.5); o.spin = (Math.random() - .5) * 10; FLY.push(o); }   // はね飛ばす
+        const pole = o.kind === '電柱' || !!o.len || !!o.heavy; if (MAN && pole) S.hitDmg = clamp(Math.round(S.v * 3.5), 6, 70); S.v *= pole ? .45 : .6; S.shake = pole ? .5 : .3; S.flash = .2; oshi += pole ? .1 : .05;
         hyo(pole ? -5 : -3, o.heavy ? `${o.kind}に突っこんだ！` : o.len ? '止めてあった軽トラにこすった！' : pole ? '電柱にこすった！' : `${o.kind}をはね飛ばした！`); ST.scrape++; SFX.play(pole ? 'hit' : 'scrape', {str: .5, what: o.len ? 'car' : 'wall'}); BUZZ(pole ? 2 : 1); }
     }
     if (!MAN) vmax = Math.min(vmax, S.capV ?? 99);   // ゆっくりの車のうしろでは引っかかる（マニュアルでは自分でブレーキ。踏まなければ、ぶつかる）
