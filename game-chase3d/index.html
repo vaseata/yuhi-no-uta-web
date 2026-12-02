@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ はじくと急発進</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　左右＝ハンドル・下＝ブレーキ（アクセルは自動）</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202zm"></script>
+<script src="data.js?v=1202zn"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -2358,8 +2358,8 @@ function result() {
   if (result.done) { $('endp').style.display = ''; return; } result.done = 1;
   vbtn.style.display = 'none';
   // 会長の評価で結果を出す（12/1 矢貫）。いちばんよかった評価を残す
-  const F = finalScore(), v = F.v; HYO.v = v; const G = v >= 90 ? ['「青木くん、見事な運転だった。これからも頼むよ」', '運転手も、鯉の餌やりも、このまま続けられる。']
-    : v >= 75 ? ['「なかなかの腕だね。助かったよ」', '運転手の仕事は、まずは合格。']
+  const F = finalScore(), v = F.v; HYO.v = v; const G = v >= 90 ? ['「青木くん、ありがとう、危うく蜂の巣にされるか海に沈められるか…、君は命の恩人だよ」', '「会長すみません、なんとか逃げ切れて良かったです」']   // 12/2 矢貫「会長の評価が高い時は、小説のように命の恩人というせりふを」：本文（1182・1183行）のまま
+    : v >= 75 ? ['「青木くんは命の恩人だから、今度なにかお礼をさせてもらうよ」', '「お礼なんてとんでもないです、逃げ切れてよかったです」']   // 本文（1187・1188行）のまま
     : v >= 55 ? ['「……まあ、無事に着いたから、よしとしよう」', '会長は目を閉じたまま、何も言わなかった。']
     : v >= 35 ? ['「青木くん、少し肝が冷えたよ」', '運転手の仕事は、考え直されるかもしれない。']
     : ['「残念だが、運転手は別の者に頼むことにしよう」', '鯉の餌やりのバイトも、危うくなってきた……。'];
