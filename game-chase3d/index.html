@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202zc"></script>
+<script src="data.js?v=1202zd"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -224,6 +224,7 @@ const RS = new Float32Array(N); for (let i = 1; i < N; i++) RS[i] = RS[i - 1] + 
 const TAN = R.map((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(N - 1, i + 1)]; const L = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1; return [(b[0]-a[0]) / L, (b[1]-a[1]) / L]; });
 // 区間（点の番号から）と道の幅の半分（m）。路地は狭く、岸壁・埋立て地は広い
 const ZONE = new Array(N); { let k = 0; for (let i = 0; i < N; i++) { while (k + 1 < C.zones.length && i >= C.zones[k + 1][0]) k++; ZONE[i] = C.zones[k][1]; } }
+const UMA = 3.6, UMW = 4.4;   // 埋立て地：アスファルトの半幅・雑草の帯の外側（そこから外は砂地）
 const ZHW = {shotengai: 3.0, kado: 4.0, bridge: 4.6, nada: 4.0, ikesu: 3.8, bridge2: 4.0, shitamachi: 3.0, port: 5.2, umetate: 6.5};
 // 12/2 矢貫「三崎港バス停付近のロータリー周りは2車線ある」：ロータリー（行きの 0m）からミサキプレッソの角までと、帰りの同じ道は、
 //   細い路地（4.8m）ではなく 2車線の通り（約7m）。路地の家・軽トラ・電柱は置かず、地図の建物だけ
@@ -301,7 +302,13 @@ function buildRoads() {
     const L = (pp, t, h, off, dy) => [pp[0] - t[1] * off * h, pp[2] + dy, pp[1] + t[0] * off * h];   // off: -1=左, +1=右
     const yA = 0.12;
     const zn = ZONE[i], dirt = zn === 'umetate';   // 埋立て地は土。路地と埋立て地はセンターの線なし
-    b.quad(L(p, tp, hp, -1, yA), L(q, tq, hq, -1, yA), L(q, tq, hq, 1, yA), L(p, tp, hp, 1, yA), dirt ? 0xa8a397 : COL.road);   // 12/2：埋立地は航空写真の、明るい灰の砂利とコンクリート
+    if (dirt) {   // 12/2 矢貫「立ち入り禁止のエリアを航空写真でリサーチ。道はある程度アスファルトで道の端に雑草、グラウンドのような砂地が広がる」：
+      //   まん中 7.2m はアスファルト（古くて明るめの灰）、その外 0.8m に雑草の帯、外は砂地（道の外の広い砂地へ、そのまま続く。壁はない）
+      b.quad(L(p, tp, UMA, -1, yA), L(q, tq, UMA, -1, yA), L(q, tq, UMA, 1, yA), L(p, tp, UMA, 1, yA), 0x77726b);
+      for (const sd of [-1, 1]) { const g = i % 3 ? 0x6f7d45 : 0x7d8a4f;
+        b.quad(L(p, tp, sd < 0 ? UMW : UMA, sd < 0 ? -1 : 1, yA - .01), L(q, tq, sd < 0 ? UMW : UMA, sd < 0 ? -1 : 1, yA - .01), L(q, tq, sd < 0 ? UMA : UMW, sd < 0 ? -1 : 1, yA - .01), L(p, tp, sd < 0 ? UMA : UMW, sd < 0 ? -1 : 1, yA - .01), g);
+        b.quad(L(p, tp, sd < 0 ? hp : UMW, sd < 0 ? -1 : 1, yA - .02), L(q, tq, sd < 0 ? hq : UMW, sd < 0 ? -1 : 1, yA - .02), L(q, tq, sd < 0 ? UMW : hq, sd < 0 ? -1 : 1, yA - .02), L(p, tp, sd < 0 ? UMW : hp, sd < 0 ? -1 : 1, yA - .02), 0xc9c1ae); } }
+    else b.quad(L(p, tp, hp, -1, yA), L(q, tq, hq, -1, yA), L(q, tq, hq, 1, yA), L(p, tp, hp, 1, yA), COL.road);
     if (i % 4 < 2 && !dirt && !NARROW_Z[zn]) b.quad(L(p, tp, .12, -1, yA + .02), L(q, tq, .12, -1, yA + .02), L(q, tq, .12, 1, yA + .02), L(p, tp, .12, 1, yA + .02), COL.kinari);
     const high = HIGH(i);
     if (QUAY(i)) {   // 岸壁：海側に灰の壁を海面まで
@@ -1056,14 +1063,23 @@ const END = LEGS[LEGS.length - 1][1];
 { const a = ZST.find(z => z[1] === 'umetate')[0], bb = new B(), R = Math.random; let k = 0;
   for (let s = a + 45; s < END - 50; s += 30 + R() * 25) {
     const p = at(s), hw = HW(p.i), typ = k % 4, side = typ === 2 ? 0 : (k % 3 === 1 ? 1 : -1) * (R() < .5 ? 1 : -1), ry = Math.atan2(-p.fx, -p.fz), fx = p.fx, fz = p.fz, Y = p.y; k++;
-    const r = [1.3, .8, .9, .75][typ], len = [0, 2.4, 0, 3.6][typ], lat = side ? side * Math.max(.6, hw - r - .4 - R() * 1.2) : (R() - .5) * 1.2;
+    const r = [1.3, .8, .9, .75][typ], len = [0, 2.4, 0, 3.6][typ], lat = side ? side * Math.max(.6, UMA - r + .3 - R() * 1.2) : (R() - .5) * 1.2;   // アスファルトの端に（砂地へ出ればよけられるが、遅くなる）
     const x = p.x - fz * lat, z = p.z + fx * lat, rx = -fz, rz = fx;
     if (typ === 0) { for (let i = 0; i < 4; i++) bb.box(x, Y - .1 + i * .35, z, 2.6 - i * .6, .4, 2.6 - i * .6, ry + i * .3, [0x6e5a44, 0x7d6850, 0x8c7558, 0x6e5a44][i]); }   // 残土の山
     else if (typ === 1) { for (const u of [-1, 0, 1]) bb.box(x + fx * u * .82, Y, z + fz * u * .82, 1.5, .8, .78, ry, u ? 0xa39c90 : 0xb3ac9f); bb.box(x, Y + .8, z, 1.4, .7, .76, ry + .1, 0xa39c90); }   // コンクリートブロック
     else if (typ === 2) { for (const [u, v, c] of [[-.45, -.35, 0x2f5a86], [.45, -.3, 0x9a4a2c], [0, .45, 0x2f5a86]]) bb.cyl(x + fx * u + rx * v, Y, z + fz * u + rz * v, .32, .9, 10, c, .32); }   // ドラム缶
     else { for (let i = 0; i < 6; i++) { const l2 = (i % 3 - 1) * .32, h = (i / 3 | 0) * .26; bb.box(x + rx * l2, Y + h, z + rz * l2, .26, .26, 3.6, ry, i % 2 ? 0x8a5a3c : 0x6f4a34); } }   // 鉄パイプの山
     ALLEY.push({s, lat, r, len, kind: ['残土の山', 'コンクリートブロック', 'ドラム缶', '鉄パイプの山'][typ], heavy: 1, ume: 1, hit: 0}); }
-  ALLEY.sort((a2, c) => a2.s - c.s); scene.add(bb.mesh()); }
+  ALLEY.sort((a2, c) => a2.s - c.s);
+  // 道の外の砂地（航空写真：グラウンドのような明るい灰の砂地が広がり、区画のふちに雑草）。海・建物にかからない所まで、両側へ最大 45m
+  const i0 = C.zones.find(z => z[1] === 'umetate')[0];
+  for (let i = i0; i < N - 1; i++) { const p = at(RS[i] + .01), q = at(RS[i + 1] - .01), hp = HW(i);
+    for (const sd of [-1, 1]) { let w = 45; const ok = (pp, ww) => { const x = pp.x - pp.fz * sd * (hp + ww), z = pp.z + pp.fx * sd * (hp + ww); return groundAt(x, z) > .5 && !inOSM(x, z, 1); };
+      while (w > 4 && !(ok(p, w) && ok(q, w) && ok(p, w / 2) && ok(q, w / 2))) w -= 4; if (w <= 4) continue;
+      const P = (pp, ll) => [pp.x - pp.fz * ll, pp.y + .1, pp.z + pp.fx * ll];
+      if (sd < 0) bb.quad(P(p, -hp - w), P(q, -hp - w), P(q, -hp), P(p, -hp), 0xc9c1ae); else bb.quad(P(p, hp), P(q, hp), P(q, hp + w), P(p, hp + w), 0xc9c1ae);
+      if (R() < .5) { const ll = sd * (hp + 2 + R() * (w - 4)), t = R(); const x = p.x + (q.x - p.x) * t - p.fz * ll, z = p.z + (q.z - p.z) * t + p.fx * ll; bb.box(x, p.y + .05, z, .8 + R() * 1.5, .25, .8 + R() * 1.5, R() * 3, R() < .5 ? 0x7d8a4f : 0x6f7d45); } } }   // ところどころ雑草のかたまり
+  scene.add(bb.mesh()); }
 {
   const b = new B();
   for (const t of TRUCKS) {
@@ -1128,8 +1144,8 @@ const SFX = (() => {
   //   読みこめたら合成の音と入れかえる（読みこむまでと、読めない時は前の合成の音）。エンジンは速さで再生の速さ＝高さを変え、風は速さの2乗で大きく
   const BUF = {}; let smp = null;
   function loadSamples() { if (smp) return; smp = {};
-    for (const k of ['engine', 'wind', 'squeal', 'tonbi', 'crash_car', 'bump_light', 'crash_truck', 'scrape', 'horn_short', 'horn_long', 'boat', 'waves'])
-      fetch('snd/' + k + '.mp3?v=1202').then(r => r.arrayBuffer()).then(b => new Promise((ok, ng) => ac.decodeAudioData(b, ok, ng))).then(buf => { BUF[k] = buf; if (['engine', 'wind', 'squeal', 'boat', 'waves'].includes(k)) startLoop(k); }).catch(() => {}); }
+    for (const k of ['engine', 'wind', 'squeal', 'tonbi', 'crash_car', 'bump_light', 'crash_truck', 'scrape', 'horn_short', 'horn_long', 'boat', 'boat_full', 'waves'])
+      fetch('snd/' + k + '.mp3?v=1202').then(r => r.arrayBuffer()).then(b => new Promise((ok, ng) => ac.decodeAudioData(b, ok, ng))).then(buf => { BUF[k] = buf; if (['engine', 'wind', 'squeal', 'boat', 'boat_full', 'waves'].includes(k)) startLoop(k); }).catch(() => {}); }
   function startLoop(k) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = BUF[k]; src.loop = true; src.loopStart = .05; src.loopEnd = BUF[k].duration - .05;
     g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * (BUF[k].duration - .2)); smp[k] = {src, g}; }
   function shot(k, vol = 1, rate = 1) { if (!BUF[k]) return false; const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = BUF[k]; src.playbackRate.value = rate * (.94 + Math.random() * .12);
@@ -1187,7 +1203,9 @@ const SFX = (() => {
       if (P[k]) P[k](); } catch (e) {} },
     // 12/2 矢貫「漁船らしいエンジン音と波の音を」：船の場面だけ。lv＝船の速さ（0〜1）
     boat(lv, run) { if (!ac || !smp) return; const t = ac.currentTime;
-      if (smp.boat) { smp.boat.src.playbackRate.setTargetAtTime(.8 + lv * .55, t, .3); smp.boat.g.gain.setTargetAtTime(run ? .28 + lv * .45 : 0, t, .25); }
+      const full = run ? Math.min(1, Math.max(0, (lv - .3) / .4)) : 0;   // 12/2 矢貫「船が全速で船を出しているようなエンジンの音」：港を出る時は全開の音（boat_full）へ切りかえる
+      if (smp.boat) { smp.boat.src.playbackRate.setTargetAtTime(.8 + lv * .55, t, .3); smp.boat.g.gain.setTargetAtTime(run ? (.28 + lv * .45) * (1 - full * .8) : 0, t, .25); }
+      if (smp.boat_full) { smp.boat_full.src.playbackRate.setTargetAtTime(.9 + lv * .15, t, .3); smp.boat_full.g.gain.setTargetAtTime(full * .85, t, .3); }
       if (smp.waves) smp.waves.g.gain.setTargetAtTime(run ? .5 : 0, t, .4); },
     get on() { return on; }, get loaded() { return Object.keys(BUF); },
     toggle() { on = !on; try { localStorage.setItem('umiSfx', on ? '1' : '0'); } catch (e) {} init(); if (master) master.gain.setTargetAtTime(on ? .9 : 0, ac.currentTime, .05); return on; },
@@ -1474,7 +1492,8 @@ function sedanStep(dt, zone, hw) {
       else if (sed.t > (UME ? 7 : 14)) { Object.assign(sed, {st: 'cool', t: 0, cool: UME ? rnd(1.5, 3) : rnd(6, 9)}); hyo(3, '前をふさがれても、止まらなかった'); ST.keep++; }
       else if (sed.t > 1.2 && msgT < -1) { say('黒いセダンが前をふさぐ！ 横へ出て抜き返す'); msgT = .8; } }
   }
-  if (sed.st !== 'trap') sed.yaw = toward(sed.yaw || 0, sed.stall > 0 ? .28 : 0, (sed.stall > 0 ? 2 : .6) * dt);   // ぶつかって止まった時は、斜めを向く
+  if ((sed.spin || 0) > 0) { sed.spin -= dt; sed.yaw = (sed.yaw || 0) + 8 * dt * Math.min(1, sed.spin + .3); }   // 砂地でスピン
+  else if (sed.st !== 'trap') { sed.yaw = Math.atan2(Math.sin(sed.yaw || 0), Math.cos(sed.yaw || 0)); sed.yaw = toward(sed.yaw, sed.stall > 0 ? .28 : 0, (sed.stall > 0 ? 2 : .6) * dt); }   // ぶつかって止まった時は、斜めを向く
   sed.passing = Math.max(0, (sed.passing || 0) - dt); if (sed.passing > 0 && (sed.st === 'follow' || sed.st === 'cool')) latT = hw / 2;   // ゆっくりの車を右から抜く
   sedanTraffic(hw); if (S.mode !== 'drive') return;
   if (sed.evade) {   // 対向車をよける：横にいるうちはブレーキで下がり、うしろに入れたら左（こちらの車線）へ
@@ -1491,6 +1510,7 @@ function sedanStep(dt, zone, hw) {
     for (const g of SIG) { const d = g.s + g.stopD - ssd; if (d > -1 && d < 30 && g.cars.some(c => c.on && Math.abs(c.d) < 11)) { sCap = Math.min(sCap, Math.max(0, d * .7)); sWhy = '交差点を横切る車'; } }
     for (const c of TRAF) if (c.dir < 0) { const d = c.s - ssd; if (d > 0 && d < 30 && Math.abs((c.lat ?? 2) - sed.lat) < 2) { sCap = Math.min(sCap, Math.max(0, (d - 6) * .6)); sWhy = '対向車'; } }
     if (sed.stall > 0) { sCap = 0; sWhy = ''; }   // ぶつけられて止まっている
+    else if (UME && Math.abs(sed.lat) > UMW - .3) sCap = Math.min(sCap, 8);   // 砂地では遅い
   }
   if (sed.st === 'block') { const vs = clamp(sed.vb + (sed.gap + 6.8) * .9, 0, 30); sed.rv = S.v - vs; sed.gap += sed.rv * dt;
     if (Math.abs(sed.lat - S.lat) < 1.95 && sed.gap < 0) { S.capV = Math.min(S.capV ?? 99, Math.max(0, vs + (-sed.gap - 7.2) * .8));
@@ -1524,6 +1544,7 @@ function sedanStep(dt, zone, hw) {
     const onc = TRAF.find(c => c.dir < 0 && Math.abs(c.s - ss2) < 16), trk = TRUCKS.find(k => Math.abs(k.s - ss2) < 8 && k.lat > 0 && Math.abs(k.lat - sed.lat) < 2.6);
     if (onc) { onc.cur = 0; sedHit(40, '黒いセダンを押し返し、対向車にぶつけさせた！', 5); }
     else if (trk) sedHit(30, '黒いセダンを、止めてあるトラックに押しつけた！', 4, 'truck');
+    else if (UME && sed.lat > UMW - .6) { sed.lat = Math.min(hw + 1.5, sed.lat + 1.6); sed.spin = 1.4; sedHit(18, '黒いセダンを道の外の砂地へ押し出した！ スピンした', 3); }   // 12/2 矢貫「壁がないので道の外へ押し込んで、砂場へ車を走らせることで、速度とスピン」
     else if (sed.lat > hw - 1.15) { sed.lat = hw - .95; sedHit(22, '黒いセダンを壁に押しつけた！', 2.5, 'wall'); }
     else sedHit(10, '黒いセダンに幅寄せし返した！', 1); }
   // 埋立て地の障害物に、セダンが突っこむ（こちらがぎりぎりでよけると、うしろのセダンはよけきれない）
@@ -1985,6 +2006,7 @@ function autopilot(hw) {   // 確認用（?auto）：カーブは内側、トラ
   if (sed.st === 'block' && sed.gap < 0) t = (sed.lat < S.lat + .3 && !oncomingNear(S.s - 10, S.s + 110)) ? hw - 1.3 : -hw + 1.3;   // 前をふさがれたら、対向車が近くなければ右から抜き返す   // 前をふさがれたら、空いている側へ出て抜き返す
   if (S.lat > 0 && TRAF.some(c => c.dir > 0 && Math.abs(c.s - S.s) < 5.2 + (c.half || 2.3))) t = Math.max(t, hw / 2);   // 追い抜きの途中は、抜ききるまで右の車線
   t = Math.max(t, -hw + 1.3);
+  if (ZONE[at(S.s).i] === 'umetate') t = clamp(t, -UMA + .5, UMA - .5);   // 埋立て地：アスファルトの上を走る
   const ob = ALLEY.find(o => o.s - S.s > -1 - (o.len || 0) && o.s - S.s < (mid ? 10 : 16) && !o.hit); if (ob) t = clamp(ob.lat > 0 ? ob.lat - 1.45 - ob.r : ob.lat + 1.45 + ob.r, -hw + 1.1, hw - 1.1);   // 細い道：はみ出した物をよける
   S.latT = t;
   S.autoBrake = !!(CW.cross && S.s > CW.s - 7 - S.v * S.v / 12 && S.s < CW.s - 4.2);
@@ -2093,7 +2115,7 @@ let dustK = 0, dustT = 0;
 const bumpAt = (s) => { const n = Math.floor(s / 1.45), f = s / 1.45 - n, h = (q) => { const v = Math.sin(q * 127.1 + 311.7) * 43758.5; return v - Math.floor(v); };
   const a = h(n - 1), b = h(n), e = Math.min(1, f / .18); return a + (b - a) * e; };   // 段ごとの高さ（段の頭で 0.26m のあいだにガクッと変わる）
 function roughStep(dt, p) {
-  const dirt = ZONE[p.i] === 'umetate' && ['drive', 'end'].includes(S.mode), sp = Math.min(1, S.v / 10);
+  const dirt = ZONE[p.i] === 'umetate' && ['drive', 'end'].includes(S.mode) && Math.abs(S.lat) > UMW - .3, sp = Math.min(1, S.v / 10);   // 12/2：ガタガタは砂地に出た時だけ（道はアスファルト）
   if (dirt) {
     const h1 = bumpAt(S.s + 1.4), h2 = bumpAt(S.s - 1.4), hl = bumpAt(S.s * 1.07 + 7), amp = .13 * sp + .02;
     car.position.y += ((h1 + h2) / 2) * amp * 1.6; car.rotation.x += (h1 - h2) * amp * .35; car.rotation.z = (hl - .5) * amp * .5;
@@ -2378,7 +2400,8 @@ function step(dt) {
     S.wallT = Math.max(0, (S.wallT || 0) - dt);
     S.inT = ins > .5 ? (S.inT || 0) + dt : 0; S.inCool = Math.max(0, (S.inCool || 0) - dt);
     if (S.inT > 1.2 && !S.inCool) { ST.line++; S.inCool = 6; HYO.v = Math.min(100, HYO.v + 1); }   // 札は出さない（小説に無い言葉なので。11/30 矢貫）
-    const scrape = Math.abs(S.lat) >= hw - 1.12; if (scrape) { vmax *= .75; if (msgT < -2 && S.v > 6) { hyo(-2, '壁をこすった'); ST.scrape++; SFX.play('scrape'); BUZZ(1); } }
+    if (ZONE[p.i] === 'umetate' && Math.abs(S.lat) > UMW - .3) { vmax *= .62; S.sandT = (S.sandT || 0) + dt; if (S.sandT > .2 && msgT < -1.5 && S.v > 6) { say('砂地に出た！ 速度が落ちる'); msgT = .4; } } else S.sandT = 0;   // 12/2 矢貫「壁がない」：埋立て地は砂地。出ると遅くなる（こするではない）
+    const scrape = ZONE[p.i] !== 'umetate' && Math.abs(S.lat) >= hw - 1.12; if (scrape) { vmax *= .75; if (msgT < -2 && S.v > 6) { hyo(-2, '壁をこすった'); ST.scrape++; SFX.play('scrape'); BUZZ(1); } }
     for (const o of ALLEY) {   // 細い一本道：はみ出した電柱・植木鉢・自転車をよける（こすると大きく遅れる。ゲームオーバーにはしない）
       if (o.s < S.s - 5) continue; if (o.s > S.s + 5) break;
       if (!o.hit && Math.abs(o.s - S.s) < 2.4 + (o.len || 0) / 2 && Math.abs(S.lat - o.lat) < .98 + o.r) {

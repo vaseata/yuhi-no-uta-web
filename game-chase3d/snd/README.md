@@ -30,3 +30,9 @@
 | horn_long.mp3 | 対向車が長く鳴らすクラクション（2秒） | b5724bd7-3a56-437d-b27c-0c2cc1053d23 | Oncoming car leaning on its horn: one long loud continuous car horn blast… |
 | boat.mp3 | 小さな漁船のディーゼルエンジン「トントントン」（ループ 4秒）。船の場面で、船の速さで高さを変える | d83ad0df-7b23-41a5-af32-3a827ed02569 | Small Japanese wooden fishing boat diesel engine running steadily, rhythmic low "ton-ton-ton"… |
 | waves.mp3 | 船べりと岸壁に寄せる波の音（ループ 5秒） | 44036a36-abfb-4d7f-8dfc-9cdcd3c60d5a | Calm sea waves lapping against a small boat hull and harbor concrete… |
+
+## 2026-12-02 夜おそくに足した音
+
+| ファイル | 中身 | Runway の task ID | 作った時の文（英語） |
+|---|---|---|---|
+| boat_full.mp3 | 漁船のディーゼルエンジン全開「タタタタ」と、船べりの波しぶき（ループ 4秒）。港を出る時、boat.mp3 から切りかえる | ec561a6f-84d3-464c-9c66-55ed5ebff745 | Small Japanese wooden fishing boat diesel engine at full throttle, high revving loud roaring "tatatatata" engine, hull slapping waves and spray… |
