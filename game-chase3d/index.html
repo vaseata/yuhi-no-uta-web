@@ -130,7 +130,7 @@
   <p class="hon">店の戸締まりをして急いでベントレーに乗り込むと商店街の入り口付近に停まっていた黒いセダンも動き始めた。<span>本文 p.96</span></p>
 
 
-  <div class="modes" id="modes"><button data-m="auto">自動運転<small>アクセルはひとりで。なぞってハンドル</small></button><button data-m="manual">マニュアル<small>前へ倒すとアクセル（押し続けると全開）・下でブレーキ。自動のブレーキなし</small></button></div>
+  <div class="modes" id="modes"><button data-m="auto">自動運転<small>アクセルはひとりで。なぞってハンドル</small></button><button data-m="manual">マニュアル<small>アクセルは自動。左右でハンドル・下でブレーキ。信号や横断歩道は自分で止まる</small></button></div>
   <div class="go">押して出発</div><div class="kn">ゴールは二町谷（ふたまちや）の埋立て地。通しで約8分</div>
   <div class="secs"><span>または、区間をえらんで出発</span><button data-z="kado">県道215号</button><button data-z="bridge">城ヶ島大橋</button><button data-z="nada">城ヶ島</button><button data-z="ikesu">活け簀の堤防</button><button data-z="bridge2">もう一度 大橋</button><button data-z="shitamachi">三崎の路地</button><button data-z="port">本港</button><button data-z="umetate">埋立て地</button></div>
   <ul><li>あなたはベントレー（丸いライトが左右に2つずつ）。うしろから黒いセダンがぴったり追ってくる。人や車のいない所では、ぶつけてくることもある（ぶつけられると車がぶれて、操作しにくくなる）</li><li>左右になぞって、車線の中を動く。カーブの手前で内側に寄っておくと、ブレーキを踏まずに曲がれて、黒いセダンを離せる</li><li>前のゆっくりの車は、対向車がいない時に右の車線から追い抜く。引っかかったままだと黒いセダンに追いつめられる。一般の車に当たると、大きく遅れて、交通ルールの点が引かれ、車にダメージ</li><li>黒いセダンが横に並んで寄せてきたら、当てず、壁へ逃げすぎず、車線を守る。前の車に詰まると、横から鼻先へ回りこんでくる。前をふさがれて止まると、黒服の4人に囲まれてつかまる。対向車が来れば、セダンは引く（そのぶん離せる）</li><li>三崎港の交番の前の横断歩道は、人が渡っていたら「止まる」を押したまま待つ。止まらないと、おまわりさんに止められる</li></ul>
@@ -144,10 +144,10 @@
 <div id="pausep" style="display:none"><div class="card"><b id="pauset">一時停止中</b><p id="pausem" style="font-size:13px;margin:0 0 8px"></p>
   <button id="p_go">つづける</button><button id="p_mode"></button><button id="p_zone">この区間の頭から</button><!-- 12/2 矢貫「自動チェイスの速さ」→「メニューに出す」：ふつうのページでも、自動チェイスの入／切と速さ（1→2→4倍）を出す --><button id="p_auto"></button><button id="p_spd"></button><button class="q" id="p_quit">ゲームをやめる</button></div></div>
 <div id="help" style="display:none"><div class="card" id="hcard"></div></div>
-<button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
+<button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ はじくと急発進</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　左右＝ハンドル・下＝ブレーキ（アクセルは自動）</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202zk"></script>
+<script src="data.js?v=1202zl"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -2449,15 +2449,18 @@ function step(dt) {
     }
     if (!MAN) vmax = Math.min(vmax, S.capV ?? 99);   // ゆっくりの車のうしろでは引っかかる（マニュアルでは自分でブレーキ。踏まなければ、ぶつかる）
     const manual = S.manual && !S.auto;
-    S.thrHold = (S.thrOn || keys.ArrowUp || S.gas) && manual ? Math.min(1, (S.thrHold || 0) + dt / 1.6) : 0;   // 押し続けると 1.6秒で全開（12/2 矢貫「マニュアルは少し難しい（b：アクセルの加減）」：0.7秒→1.6秒）
+    // 12/2 矢貫「マニュアルの操作」判断シート A＝go：スマホのカーレース（Asphalt・Real Racing 3・F1 Mobile など）にならい、アクセルは自動。ジョイスティックは左右＝ハンドル・下＝ブレーキ。前へはじくと急発進（残す）
+    S.thrHold = manual ? 1 : 0;   // 押し続けると 1.6秒で全開（12/2 矢貫「マニュアルは少し難しい（b：アクセルの加減）」：0.7秒→1.6秒）
     const thr = manual ? S.thrHold : 1, brk = manual ? Math.max(S.brk || 0, S.pedal ? 1 : 0) : 0;
     // 12/2 矢貫「ジョイスティックを急に前に倒したら、急発進でエンジン音を上げて。タイヤも急発進でスリップ音」：遅い時に一気に（0.35 未満 → 0.75 以上）倒したら、1.2秒の急発進
-    S.thrNow = manual ? thr : 0;
+    S.thrNow = manual ? (brk > 0 ? 0 : S.launch > 0 || S.v < vmax - 1.5 ? 1 : .35) : 0;   // エンジンの音：加速している時だけ強く
     S.launch = Math.max(0, (S.launch || 0) - dt);
     // 12/2 矢貫「マニュアルは少し難しい（b・d）」：カーブの手前（15〜30m 先）で、曲がれる速さを越えそうなら、アクセルを自動で少しゆるめる（ブレーキは自分で）
     if (manual) { let kA = 0; for (let d = 12; d <= 32; d += 4) kA = Math.max(kA, curv(S.s + d)); const vA = Math.sqrt(7.5 / Math.max(kA, 1e-4)) * 1.1 * Math.sqrt((1 - (S.tire || 0) / 100 * .3) * (1 - S.dmg / 100 * .15));
       if (vmax > vA) { vmax = vA; if (S.v > vA + 1.5 && msgT < -1.2) { say('カーブ！ 少しゆるめる（下へ倒すとブレーキ）'); msgT = .6; } } }
-    if (manual) { const tv = vmax * thr; vmax = S.v < tv ? Math.min(tv, S.v + .3 + thr * 2.2) : Math.max(tv, S.v - .8); }   // 12/2 矢貫「倒しても倒さなくてもフルアクセル？」→ 倒した量＝目ざす速さ（半分なら道の速さの半分）。離すとエンジンブレーキでゆっくり落ちる   // マニュアル：倒した量だけ加速。離すとエンジンブレーキでゆっくり落ちる
+    // アクセル自動にしたので、前のゆっくりの車に近づいたら、アクセルを自動でゆるめる（エンジンブレーキだけ。急な時は自分でブレーキ）
+    if (manual && (S.capV ?? 99) < vmax) { vmax = Math.max(0, S.capV); if (S.v > S.capV + 2.5 && msgT < -1.2) { say('前の車に近い！ 下へ倒してブレーキ・横へよける'); msgT = .6; } }
+    if (manual) { const tv = vmax * thr; vmax = S.v < tv ? Math.min(tv, S.v + .3 + thr * 2.2) : Math.max(tv, S.v - 2.5); }   // 12/2 矢貫「倒しても倒さなくてもフルアクセル？」→ 倒した量＝目ざす速さ（半分なら道の速さの半分）。離すとエンジンブレーキでゆっくり落ちる   // マニュアル：倒した量だけ加速。離すとエンジンブレーキでゆっくり落ちる
     if (manual && brk > 0) vmax = Math.min(vmax, Math.max(0, S.v - brk * 8));   // 下へ倒した量だけブレーキ
     S.braking = !!(keys.ArrowDown || keys[' '] || (!manual && (S.autoBrake || S.sigBrake || (CW.cross && S.s > CW.s - 7 - S.v * S.v / 12 && S.s < CW.s - 4.2))) || (manual && brk > 0)); if (S.braking) vmax = 0;   // 12/2：ジョイスティックを下へ倒したら、ブレーキが入る   // 止まる（ボタン・↓キー）
     // 11/30 矢貫「操作せず一般車両の後ろにいれば、黒いセダンは何もやってこない」→ 引っかかっていると、セダンが横に並んで迫り、
