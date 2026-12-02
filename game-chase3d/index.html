@@ -142,12 +142,12 @@
 <div id="prog"></div><button class="rb" id="pauseb" aria-label="一時停止">⏸</button><button class="rb" id="quitb" aria-label="ゲームをやめる">やめる</button><button class="rb" id="helpb" aria-label="遊び方とコツ">？</button><button class="rb" id="snd" aria-label="音"></button>
 <button class="rb" id="rec" style="display:none;left:50%;transform:translateX(-50%);right:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 30px);width:auto;padding:0 16px;border-radius:16px;height:34px">記録を見る</button>
 <div id="pausep" style="display:none"><div class="card"><b id="pauset">一時停止中</b><p id="pausem" style="font-size:13px;margin:0 0 8px"></p>
-  <button id="p_go">つづける</button><button id="p_mode"></button><button id="p_zone">この区間の頭から</button><button class="dbg" id="p_auto"></button><button class="dbg" id="p_spd"></button><button class="q" id="p_quit">ゲームをやめる</button></div></div>
+  <button id="p_go">つづける</button><button id="p_mode"></button><button id="p_zone">この区間の頭から</button><!-- 12/2 矢貫「自動チェイスの速さ」→「メニューに出す」：ふつうのページでも、自動チェイスの入／切と速さ（1→2→4倍）を出す --><button id="p_auto"></button><button id="p_spd"></button><button class="q" id="p_quit">ゲームをやめる</button></div></div>
 <div id="help" style="display:none"><div class="card" id="hcard"></div></div>
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202zi"></script>
+<script src="data.js?v=1202zj"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
