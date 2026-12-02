@@ -28,3 +28,5 @@
 |---|---|---|---|
 | horn_short.mp3 | 乗用車のクラクション、短く2回（1.5秒）。割りこまれた車・横の車の警告 | 5c7f9d39-5747-4e3b-a846-e315ae515759 | Japanese passenger car horn, two short sharp angry honks "beep beep"… |
 | horn_long.mp3 | 対向車が長く鳴らすクラクション（2秒） | b5724bd7-3a56-437d-b27c-0c2cc1053d23 | Oncoming car leaning on its horn: one long loud continuous car horn blast… |
+| boat.mp3 | 小さな漁船のディーゼルエンジン「トントントン」（ループ 4秒）。船の場面で、船の速さで高さを変える | d83ad0df-7b23-41a5-af32-3a827ed02569 | Small Japanese wooden fishing boat diesel engine running steadily, rhythmic low "ton-ton-ton"… |
+| waves.mp3 | 船べりと岸壁に寄せる波の音（ループ 5秒） | 44036a36-abfb-4d7f-8dfc-9cdcd3c60d5a | Calm sea waves lapping against a small boat hull and harbor concrete… |
