@@ -144,7 +144,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202q"></script>
+<script src="data.js?v=1202r"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -630,6 +630,11 @@ function addBrake(g, list) { const grp = new THREE.Group(), M = new THREE.MeshBa
 function setBrake(o, on) { const b = o.userData.brk; if (b && b.visible !== on) b.visible = on; }
 // 夕方なので、どの車もライトとポジションランプ・尾灯をつける（12/1 矢貫）。光る色の板と、前の路面をうっすら照らす光
 const LB = (c) => new THREE.MeshBasicMaterial({color: c});
+// 12/2 矢貫「一般車両に対して危険な運転・進路妨害をすると、ライトのパッシングとクラクションで警告」：一般の車・バスの前に、パッシングの時だけ光る大きなライト
+function addFlash(g, zf, x, y) { const f = new THREE.Group(), M = new THREE.MeshBasicMaterial({color: 0xfffbe8, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false});
+  for (const sd of [-1, 1]) { const d = new THREE.Mesh(new THREE.CircleGeometry(.7, 14), M); d.position.set(sd * x, y, zf - .05); d.rotation.y = Math.PI; f.add(d);
+    const h = new THREE.Mesh(new THREE.CircleGeometry(1.8, 16), new THREE.MeshBasicMaterial({color: 0xfff0c0, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false})); h.position.set(sd * x, y, zf - .08); h.rotation.y = Math.PI; f.add(h); }
+  f.visible = false; g.add(f); g.userData.flash = f; }
 function addBeam(g, zf, w = 2.6, len = 13) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), new THREE.MeshBasicMaterial({color: 0xffe9b0, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false}));
   m.rotation.x = -Math.PI / 2; m.position.set(0, .06, zf - len / 2); m.renderOrder = 2; g.add(m); return m; }
 function makeCar(kind) {
@@ -1069,7 +1074,7 @@ const SFX = (() => {
   //   読みこめたら合成の音と入れかえる（読みこむまでと、読めない時は前の合成の音）。エンジンは速さで再生の速さ＝高さを変え、風は速さの2乗で大きく
   const BUF = {}; let smp = null;
   function loadSamples() { if (smp) return; smp = {};
-    for (const k of ['engine', 'wind', 'squeal', 'tonbi', 'crash_car', 'bump_light', 'crash_truck', 'scrape'])
+    for (const k of ['engine', 'wind', 'squeal', 'tonbi', 'crash_car', 'bump_light', 'crash_truck', 'scrape', 'horn_short', 'horn_long'])
       fetch('snd/' + k + '.mp3?v=1202').then(r => r.arrayBuffer()).then(b => new Promise((ok, ng) => ac.decodeAudioData(b, ok, ng))).then(buf => { BUF[k] = buf; if (['engine', 'wind', 'squeal'].includes(k)) startLoop(k); }).catch(() => {}); }
   function startLoop(k) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = BUF[k]; src.loop = true; src.loopStart = .05; src.loopEnd = BUF[k].duration - .05;
     g.gain.value = 0; src.connect(g); g.connect(master); src.start(0, Math.random() * (BUF[k].duration - .2)); smp[k] = {src, g}; }
@@ -1120,6 +1125,7 @@ const SFX = (() => {
       const st = o.str ?? 1;   // 強さ 0〜1（ぶつかった時の速さ）
       if (k === 'hit' && shot(o.what === 'truck' ? 'crash_truck' : o.what === 'wall' ? 'scrape' : st < .45 ? 'bump_light' : 'crash_car', .45 + st * .75, o.what === 'truck' ? .95 : 1.05 - st * .1)) { if (o.what !== 'truck' && st > .6) shot('bump_light', .5, .8); return; }
       if (k === 'scrape' && shot('scrape', .55, 1.1)) return;
+      if (k === 'honk' && shot(o.long ? 'horn_long' : 'horn_short', (o.vol ?? .6), o.long ? 1 : 1.05)) return;
       if (k === 'gull' && BUF.tonbi) {   // 12/2 矢貫「トンビの鳴き声はもっと遠くから」：小さく・高い音を落とし・遅れて薄いこだま
         for (const [dl, vol] of [[0, .2], [.18, .06]]) { const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = BUF.tonbi; src.playbackRate.value = .97 + Math.random() * .06;
           lp.type = 'lowpass'; lp.frequency.value = 2400; g.gain.value = vol; src.connect(lp); lp.connect(g); g.connect(master); src.start(ac.currentTime + dl); }
@@ -1460,8 +1466,8 @@ const HYO = {v: 100};
 const SC = {rule: 40, gapSum: 0, gapT: 0}; S.dmg = 0;
 function hyo(n, why, tag) { if (!why) return;
   if (n > 0) { say(why); msgT = 1.6; HYO.goodT = 2; return; }   // うまくいった知らせ（点はつかない）
-  const w = /赤信号/.test(why) ? 'sig' : /一般の車|京急バス|横から来た車/.test(why) ? 'acc' : /セダン/.test(why) ? 'sed' : /トラック/.test(why) ? 'truck' : /壁/.test(why) ? 'wall' : /軽トラ/.test(why) ? 'kei' : /電柱/.test(why) ? 'pole' : 'obj';
-  const rp = w === 'sig' ? 10 : w === 'acc' ? 8 : 0, dp = S.hitDmg ?? {sig: 0, acc: 12, sed: 10, truck: 15, wall: 2, kei: 8, pole: 6, obj: 2}[w]; S.hitDmg = null;   // マニュアルでは、ぶつかった速さでダメージ（S.hitDmg）
+  const w = /警告された/.test(why) ? 'warn' : /赤信号/.test(why) ? 'sig' : /一般の車|京急バス|横から来た車/.test(why) ? 'acc' : /セダン/.test(why) ? 'sed' : /トラック/.test(why) ? 'truck' : /壁/.test(why) ? 'wall' : /軽トラ/.test(why) ? 'kei' : /電柱/.test(why) ? 'pole' : 'obj';
+  const rp = w === 'sig' ? 10 : w === 'acc' ? 8 : w === 'warn' ? 2 : 0, dp = S.hitDmg ?? {warn: 0, sig: 0, acc: 12, sed: 10, truck: 15, wall: 2, kei: 8, pole: 6, obj: 2}[w]; S.hitDmg = null;   // マニュアルでは、ぶつかった速さでダメージ（S.hitDmg）
   SC.rule = Math.max(0, SC.rule - rp); if (dp) S.dmg = Math.min(100, S.dmg + dp);
   let extra = '';
   if (S.mode === 'drive' && rp) { const pw = polWatch(); POL.v += rp * 4.5 * (pw ? 2 : 1); if (pw) extra = '　交番のおまわりさんが見ている！'; }
@@ -1539,7 +1545,7 @@ function makeTrafficCar(c) {   // 小さめの乗用車（横から見た形を�
   const bx = (w, h, d, k, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(k)); m.position.set(x, y, z); g.add(m); };
   const bl = (w, h, d, k, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), LB(k)); m.position.set(x, y, z); g.add(m); };
   for (const sd of [-1, 1]) { bl(.3, .12, .04, 0xfff3d0, sd * .6, .64, -2.11); bl(.09, .08, .04, 0xffb040, sd * .82, .62, -2.1); bl(.26, .13, .04, 0x9a2a20, sd * .62, .7, 2.13); }   // ライト・ポジション・尾灯
-  addBeam(g, -2.15, 2.2, 11);
+  addBeam(g, -2.15, 2.2, 11); addFlash(g, -2.12, .6, .64);
   for (const [sx, sz] of [[-1, -1.3], [1, -1.3], [-1, 1.35], [1, 1.35]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .22, 12), M(0x1a1816)); t.rotation.z = Math.PI / 2; t.position.set(sx * .76, .3, sz); g.add(t); }
   addBrake(g, [[-.62, .7, 2.155, .28, .14], [.62, .7, 2.155, .28, .14], [0, 1.38, 1.2, .4, .05]]);
   g.visible = false; scene.add(g); return g;
@@ -1624,7 +1630,8 @@ function sigStep(dt) {
       if (c.d > 55) { c.on = false; c.m.visible = false; continue; }
       const side = c.dir * 1.7, x = g.x + g.cx * c.d * c.dir + (-g.cz) * side, z = g.z + g.cz * c.d * c.dir + g.cx * side;   // 左側通行
       c.m.position.set(x, groundAt(x, z) > -5 ? Math.max(groundAt(x, z), g.y - 1) + .12 : g.y + .12, z); c.m.rotation.y = Math.atan2(-g.cx * c.dir, -g.cz * c.dir);
-      setBrake(c.m, ahead || stopV < 99);
+      setBrake(c.m, ahead || stopV < 99); flashStep(c.m, c, dt);
+      if (ahead && col !== 'g' && c.v > 2 && c.d > -16 && c.d < -3 && S.v > 3) warnCar(c, '交差点で、横の車にクラクションで警告された', false);   // 赤で入ってきたこちらに、横の車が急ブレーキ
       if (S.mode === 'drive' && Math.abs(c.d) < 7) { const p = at(S.s), dx = car.position.x - x, dz = car.position.z - z;
         const al = Math.abs(dx * p.fx + dz * p.fz), ac = Math.abs(dx * g.cx + dz * g.cz);
         if (Math.hypot(dx, dz) < 4.2 && al < 2.3 + .5 && ac < 2.2 + .4) { if (S.manual && !S.auto) S.hitDmg = clamp(Math.round(Math.hypot(S.v, c.v) * 3.2 + 4), 6, 80); if (bump('交差点で、横から来た車にぶつかった', 12, 'traffic')) c.v = 0; } }
@@ -1653,7 +1660,7 @@ function makeBus() {
   bx(2.4, .35, .1, 0x3a3630, 0, .45, -5.22); bx(2.4, .35, .1, 0x3a3630, 0, .45, 5.22);      // バンパー
   bx(1.9, 1.0, .06, 0x2c3a4a, 0, 2.3, 5.21);               // うしろの窓
   for (const sd of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(.34, .16, .05), LB(0xfff3d0)); a.position.set(sd * .9, .78, -5.23); g.add(a); const r = new THREE.Mesh(new THREE.BoxGeometry(.22, .45, .05), LB(0x9a2a20)); r.position.set(sd * 1.05, 1.0, 5.23); g.add(r); }   // ライトと尾灯（つけている）
-  addBeam(g, -5.3, 2.6, 13);
+  addBeam(g, -5.3, 2.6, 13); addFlash(g, -5.24, .9, .78);
   bx(.06, 1.9, 1.0, 0x2c3a4a, -1.25, 1.35, -3.9);          // 前の乗り口（左）
   for (const [sx, sz] of [[-1, -3.2], [1, -3.2], [-1, 3.0], [1, 3.0]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .3, 12), M(0x1a1816)); t.rotation.z = Math.PI / 2; t.position.set(sx * 1.08, .5, sz); g.add(t); }
   addBrake(g, [[-1.05, 1.0, 5.255, .24, .47], [1.05, 1.0, 5.255, .24, .47], [0, 2.95, 5.24, .6, .08]]);
@@ -1704,6 +1711,7 @@ function ambStep(dt) {
       const mx = c.m.position.x, mz = c.m.position.z;
       for (const o of [car, sedan]) { const dx = o.position.x - mx, dz = o.position.z - mz, ahead = dx * hx + dz * hz, side = Math.abs(-dx * hz + dz * hx);
         if (ahead > -2 && ahead < c.half + 9 && side < 5.5) { block = true; break; } }       // こちらとセダンには道をゆずる（横切る時も。ただし急には止まれない）
+      if (block && c.v > 4 && S.mode === 'drive' && car.position.distanceTo(c.m.position) < 16) warnCar(c, '国道の車に、パッシングとクラクションで警告された', false);
       let vT = block ? 0 : c.vmax;
       for (const o of AMB) { if (o === c || o.park || o.out || o.ch !== c.ch || o.dir !== c.dir) continue; const ahead = (o.d - c.d) * c.dir, need = c.half + o.half + 2.5;   // 車間は道に沿って測る（曲がり角でも重ならない）
         if (ahead > .05 && ahead < need + 30) vT = Math.min(vT, Math.max(0, o.v + (ahead - need) * .8));   // 前の車に合わせて、車間をあけて減速
@@ -1715,7 +1723,7 @@ function ambStep(dt) {
     const q = ambAt(c, c.d), hx = q.fx * c.dir, hz = q.fz * c.dir, lat = c.park ? 4.6 : c.bus ? 2.0 : 1.9;   // 左側通行（止まっているバスはバス停の脇）
     const x = q.x + hz * lat, z = q.z - hx * lat, far = Math.hypot(x - cx, z - cz) > 700;
     c.m.visible = !far && S.mode !== 'boat'; if (far) continue;
-    c.m.position.set(x, q.y + .25, z); c.m.rotation.y = Math.atan2(-hx, -hz);
+    c.m.position.set(x, q.y + .25, z); c.m.rotation.y = Math.atan2(-hx, -hz); flashStep(c.m, c, dt);
     if (S.mode === 'drive' && !c.park) { const pq = at(S.s), dx = x - car.position.x, dz = z - car.position.z, al = Math.abs(dx * pq.fx + dz * pq.fz), ac = Math.abs(-dx * pq.fz + dz * pq.fx);   // 国道の車にぶつかる
       if (Math.hypot(dx, dz) < 6 && al < 2.45 + c.half * .6 && ac < 2.0) { if (S.manual && !S.auto) S.hitDmg = clamp(Math.round(Math.hypot(S.v, c.v) * 3.2 + 4), 6, 80); if (bump(c.bus ? '京急バスにぶつかった' : '交差点で、横から来た車にぶつかった', 12, 'traffic')) c.v = 0; } }
   }
@@ -1753,6 +1761,11 @@ function spawnCar(dir, s, v, bus, pol) { if (bus && !TBUS) TBUS = [makeBus(), ma
   if (TRAF.some(c => c.dir === dir && Math.abs(c.s - s) < 40)) return null;
   const c = {s, dir, v, m, bus: !!bus, pol: !!pol, half: bus ? 5.25 : 2.3}; TRAF.push(c); m.visible = true; return c; }
 function oncomingNear(s0, s1) { return TRAF.some(c => c.dir < 0 && c.s > s0 && c.s < s1); }
+// 警告：その車のライトを点滅（約1秒）させ、クラクション。同じ車からは 4秒あける。危ない運転として交通ルール −2
+function warnCar(c, why, long) { if ((c.warnT || 0) > 0 || S.mode !== 'drive') return; c.warnT = 4; c.flashT = 1.1;
+  const d = c.m.position.distanceTo(car.position); SFX.play('honk', {long, vol: clamp(1 - d / 140, .2, .85)}); if (c.behind) S.mirFlash = 1.1;
+  hyo(-1, why, '危険運転'); }
+function flashStep(m, c, dt) { c.warnT = Math.max(0, (c.warnT || 0) - dt); c.flashT = Math.max(0, (c.flashT || 0) - dt); const f = m.userData.flash; if (f) f.visible = c.flashT > 0 && (c.flashT * 7) % 1 < .55; }
 function trafficStep(dt) {
   tSame -= dt; tOnc -= dt;
   // 京急バス（11/30 矢貫 2=A「実際の本数に」）：三崎港〜城ケ島は「三9」「東19」で昼間 片道1時間に2〜4本（京急バスの時刻表）。
@@ -1764,7 +1777,8 @@ function trafficStep(dt) {
   for (const c of TRAF) if (c.pol) c.m.userData.bar.material.color.setHex(0x7a1a14);   // 回転灯は消えている（ふつうに走っているだけ）
   if (tSame <= 0) { tSame = rnd(20, 34); const bus = busDue('same'), c = spawnCar(1, S.s + rnd(220, 320), bus ? 9 : clamp((S.vn || 14) * .62, 8, 12), bus); if (bus && c) BUSDIA.same = BUSDIA.t + rnd(210, 330); }
   if (tOnc <= 0) { tOnc = rnd(6, 13); const bus = busDue('onc'), c = spawnCar(-1, S.s + rnd(330, 420), bus ? 11 : 12, bus); if (bus && c) BUSDIA.onc = BUSDIA.t + rnd(210, 330); }
-  S.capV = 99;
+  S.mirFlash = Math.max(0, (S.mirFlash || 0) - dt);
+  S.capV = 99; S.cutT = (S.wasRight && S.lat < 0) ? 2.5 : Math.max(0, (S.cutT || 0) - dt); S.wasRight = S.lat > .6 ? true : S.lat < 0 ? false : S.wasRight;   // 右の車線から左へ戻った直後（2.5秒）
   for (let k = TRAF.length - 1; k >= 0; k--) {
     const c = TRAF[k];
     // 同じ向きの車：前の車にはつかえる。こちらの車線（左）を走る
@@ -1796,6 +1810,12 @@ function trafficStep(dt) {
     if (c.dir > 0 && ds > 0 && ds < 60 + c.half && dl < 1.9) S.capV = Math.min(S.capV, c.cur + Math.max(0, ds - 5.9 - c.half) * .45);
     // 右の車線にいる時に対向車が近づくと「対向車！」
     if (c.dir < 0 && ds > 0 && ds < 90 && S.lat > 0 && msgT < -1) say('対向車！');
+    // 危ない運転への警告：①対向車線を走って対向車に向かっていく ②追い越して、うしろの車のすぐ前に割りこむ ③前の車にぴったりつけてあおる
+    c.behind = c.dir > 0 && ds < 0;
+    if (c.dir < 0 && S.lat > .6 && ds > 10 && ds < 95) warnCar(c, '対向車にパッシングとクラクションで警告された', true);
+    if (c.dir > 0 && ds < 0 && -ds < 2.45 + c.half + 3.2 && dl < 1.7 && S.v < (c.cur ?? c.v) + 3 && (S.cutT || 0) > 0) warnCar(c, '割りこまれたうしろの車に、パッシングとクラクションで警告された', false);
+    if (c.dir > 0 && ds > 0 && ds - 2.45 - c.half < 1.6 && dl < 1.7 && S.v > 5) { c.tailT = (c.tailT || 0) + dt; if (c.tailT > 1.5) { c.tailT = 0; warnCar(c, 'あおられた前の車に、クラクションで警告された', false); } } else c.tailT = 0;
+    flashStep(c.m, c, dt);
   }
 }
 // セダンは、横に並んでいる時に対向車が来ると、うしろへ下がる（＝車線を守りきった）
@@ -2354,6 +2374,7 @@ function mirror() {   // バックミラー：うしろの道と黒いセダン�
     drawSedanFront(x, cx, by, w, sed.gap < 9 && (S.t * 2.5) % 1 < .5);
   }
   if (side) { x.fillStyle = '#ED6D46'; x.fillRect(W - 14, 0, 14, H); }
+  if (S.mirFlash > 0 && (S.mirFlash * 7) % 1 < .55) { x.fillStyle = 'rgba(255,250,225,.95)'; for (const sd of [-1, 1]) { x.beginPath(); x.arc(W / 2 + sd * 34, H * .62, 14, 0, 7); x.fill(); } x.fillStyle = 'rgba(255,240,190,.35)'; x.fillRect(0, 0, W, H); }   // うしろの車のパッシングがミラーに映る
   // 追ってくるパトカー（12/1 矢貫「パトカーが追ってきたらバックミラーに映るように」）。うしろの巡回中のパトカーも映す
   const tp = TRAF.find(c => c.pol && c.s < S.s && S.s - c.s < 70), pg = PCH.on ? PCH.gap : tp ? S.s - tp.s : 0;
   if (pg > 0 && pg < 90) { const k = clamp(9 / Math.max(pg, 3), .08, 1.6), w = 130 * k, cx = W / 2 + ((PCH.on ? PCH.lat : (tp.lat ?? -1)) - S.lat) * w * .45, by = hz + 4 + (H - hz - 4) * clamp(k / 1.3, 0, 1);

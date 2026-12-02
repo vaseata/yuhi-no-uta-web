@@ -21,3 +21,10 @@
 | crash_truck.mp3 | 止めてある大きなトラックにぶつかる（重い金属の響き・2.5秒） | 8536676a-5b35-46f8-9270-69086c85d0b6 | Car slams into the side of a big parked truck… |
 
 元の 128kbps ステレオのファイルは、作業用の一時フォルダに一度落としただけで、ここには置いていません。作り直す時は、上の文で Runway の Sound Effects に頼んでください。
+
+## 2026-12-02 夜に足した音
+
+| ファイル | 中身 | Runway の task ID | 作った時の文（英語） |
+|---|---|---|---|
+| horn_short.mp3 | 乗用車のクラクション、短く2回（1.5秒）。割りこまれた車・横の車の警告 | 5c7f9d39-5747-4e3b-a846-e315ae515759 | Japanese passenger car horn, two short sharp angry honks "beep beep"… |
+| horn_long.mp3 | 対向車が長く鳴らすクラクション（2秒） | b5724bd7-3a56-437d-b27c-0c2cc1053d23 | Oncoming car leaning on its horn: one long loud continuous car horn blast… |
