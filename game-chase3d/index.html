@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202zg"></script>
+<script src="data.js?v=1202zh"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1224,11 +1224,11 @@ const SFX = (() => {
         return; }
       if (P[k]) P[k](); } catch (e) {} },
     // 12/2 矢貫「漁船らしいエンジン音と波の音を」：船の場面だけ。lv＝船の速さ（0〜1）
-    boat(lv, run) { if (!ac || !smp) return; const t = ac.currentTime;
+    boat(lv, run, calm) { if (!ac || !smp) return; const t = ac.currentTime; if (calm) { lv = 0; }   // calm：沖の夕焼け。エンジンは切って、波だけ
       const full = run ? Math.min(1, Math.max(0, (lv - .3) / .4)) : 0;   // 12/2 矢貫「船が全速で船を出しているようなエンジンの音」：港を出る時は全開の音（boat_full）へ切りかえる
-      if (smp.boat) { smp.boat.src.playbackRate.setTargetAtTime(.8 + lv * .55, t, .3); smp.boat.g.gain.setTargetAtTime(run ? (.28 + lv * .45) * (1 - full * .8) : 0, t, .25); }
-      if (smp.boat_full) { smp.boat_full.src.playbackRate.setTargetAtTime(.9 + lv * .15, t, .3); smp.boat_full.g.gain.setTargetAtTime(full * .85, t, .3); }
-      if (smp.waves) smp.waves.g.gain.setTargetAtTime(run ? .5 : 0, t, .4); },
+      if (smp.boat) { smp.boat.src.playbackRate.setTargetAtTime(.8 + lv * .55, t, .3); smp.boat.g.gain.setTargetAtTime(run && !calm ? (.28 + lv * .45) * (1 - full * .8) : 0, t, calm ? 1.2 : .25); }
+      if (smp.boat_full) { smp.boat_full.src.playbackRate.setTargetAtTime(.9 + lv * .15, t, .3); smp.boat_full.g.gain.setTargetAtTime(calm ? 0 : full * .85, t, calm ? 1.2 : .3); }
+      if (smp.waves) { smp.waves.g.gain.setTargetAtTime(run ? (calm ? .32 : .5) : 0, t, calm ? 1.5 : .4); smp.waves.src.playbackRate.setTargetAtTime(calm ? .85 : 1, t, 1); } },   // 静かな波は、少しゆっくり
     get on() { return on; }, get loaded() { return Object.keys(BUF); },
     toggle() { on = !on; try { localStorage.setItem('umiSfx', on ? '1' : '0'); } catch (e) {} init(); if (master) master.gain.setTargetAtTime(on ? .9 : 0, ac.currentTime, .05); return on; },
     drive(v, squeal, run, load = 0) {   // 毎こま：エンジンの音の高さと大きさ、タイヤの軋み。load＝アクセルの踏みこみ（全開で 1）
@@ -2307,7 +2307,9 @@ function boatStep(dt) {
   if (t > .05 && t < .1) caption(['会長と大谷さんを船室に潜り込ませた。']);
   if (t > 2.2 && t < 2.25) caption(['漁船は白波をあげてフルスロットルで港を離れた。', '追って来た黒いセダンの男たちは堤防に立っていた。']);
   if (t > 21 && !result.done) result();
-  SFX.drive(0, 0, false); SFX.boat(stage ? .55 : Math.min(1, .2 + t * .2), t < 20);   // 港を出る：トントンが速く・強く
+  SFX.drive(0, 0, false); SFX.boat(stage ? 0 : Math.min(1, .2 + t * .2), true, stage);   // 港を出る：トントンが速く・強く
+  // 12/2 矢貫「沖へ出て夕焼けのシーンでは船のエンジン音は切って、静かな波の音とトンビの鳴き声」：遠くのトンビが、ときどき
+  if (stage) { BT.tonbiT = (BT.tonbiT ?? 1.5) - dt; if (BT.tonbiT <= 0) { BT.tonbiT = 7 + Math.random() * 6; SFX.play('gull'); } } else BT.tonbiT = 1.5;
 }
 function boatCam(dt) {
   if (S.t < TB) {   // かけ乗る場面：防波堤の横の海の上（高さ約6m）から、防波堤と漁船と走る二人を見る
