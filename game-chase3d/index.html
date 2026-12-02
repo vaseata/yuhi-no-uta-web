@@ -41,6 +41,7 @@
   #jump p{font-size:18px;font-weight:bold;margin:0 0 8px}
   #jump small{color:#a39c90}
   .card{position:absolute;background:#efe8da;border-radius:14px;color:#141210}
+  #start .go{cursor:pointer;pointer-events:auto}
   #start{left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,86vw);padding:16px 18px;text-align:center}
   #start b{display:block;font-size:22px;margin:6px 0 8px}
   #start .kn{font-size:12px;color:#6b655d}
@@ -56,7 +57,7 @@
   #helpb{right:12px} #snd{right:48px;width:auto;border-radius:15px;padding:0 10px;font-size:12px}
   #brakeb{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 215px);width:84px;height:84px;border-radius:50%;border:0;background:#ED6D46;color:#efe8da;font:inherit;font-size:17px;font-weight:bold;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
   #brakeb small{display:block;font-size:10px;font-weight:normal;opacity:.85} #brakeb.on{background:#a33a20;transform:scale(.95)}
-  #start{max-height:calc(100% - 170px);overflow-y:auto}
+  #start{max-height:calc(100% - 170px);overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;pointer-events:auto}   /* 12/2：指でスクロールできるように */
   .role{font-size:12.5px;line-height:1.6;margin:6px 0;color:#7a3a22}
   .secs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0;font-size:12px} .secs span{width:100%;opacity:.7} .secs button{border:1px solid rgba(0,0,0,.25);background:transparent;border-radius:14px;padding:5px 10px;font:inherit;font-size:12px;color:inherit;pointer-events:auto}
   /* 12/2 マニュアルモードのペダル（下の左右・親指で押せる大きさ。視点ボタン・字幕・ゲージと重ならない高さ） */
@@ -137,7 +138,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　上＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202h"></script>
+<script src="data.js?v=1202i"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -215,7 +216,14 @@ const TAN = R.map((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(N 
 // 区間（点の番号から）と道の幅の半分（m）。路地は狭く、岸壁・埋立て地は広い
 const ZONE = new Array(N); { let k = 0; for (let i = 0; i < N; i++) { while (k + 1 < C.zones.length && i >= C.zones[k + 1][0]) k++; ZONE[i] = C.zones[k][1]; } }
 const ZHW = {shotengai: 2.4, kado: 4.0, bridge: 4.6, nada: 4.0, ikesu: 3.8, bridge2: 4.0, shitamachi: 2.4, port: 5.2, umetate: 6.5};
-const HW = (i) => R[i][5] ? 4.6 : ZHW[ZONE[i]];
+// 12/2 矢貫「三崎港バス停付近のロータリー周りは2車線ある」：ロータリー（行きの 0m）からミサキプレッソの角までと、帰りの同じ道は、
+//   細い路地（4.8m）ではなく 2車線の通り（約7m）。路地の家・軽トラ・電柱は置かず、地図の建物だけ
+const W2R = (() => { const K = 111320 * Math.cos(C.origin[0] * Math.PI / 180), cx = (139.61906 - C.origin[1]) * K, cz = -(35.14058 - C.origin[0]) * 110540;
+  const near = (z) => { let b = [1e9, 0]; for (let i = 0; i < N; i++) if (ZONE[i] === z) { const d = Math.hypot(R[i][0] - cx, R[i][1] - cz); if (d < b[0]) b = [d, i]; } return b[1]; };
+  const pz = C.zones.find(q => q[1] === 'port')[0], a = near('shotengai'), b = near('shitamachi');
+  return [[0, RS[a] - 6], [RS[b] + 6, RS[pz]]]; })();
+const W2 = (i) => W2R.some(([a, b]) => RS[i] >= a && RS[i] <= b);
+const HW = (i) => R[i][5] ? 4.6 : W2(i) ? 3.5 : ZHW[ZONE[i]];
 const NARROW_Z = {shotengai: 1, shitamachi: 1};
 const DECK = (i) => R[i][5] === 1;
 const HIGH = (i) => DECK(i) || (R[i][3] >= 0 && R[i][2] - R[i][3] > 2.5);   // 橋・高架
@@ -433,7 +441,7 @@ function buildAlley() {
   const WALL = [0xd6cdbb, 0xc9bfac, 0xbdb3a0, COL.hai, 0xb0a794, 0xd1c7b3], ROOF = [0x3a3630, 0x4a4f57, COL.ai, 0x5a5048];
   let r = 7;
   const rand = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
-  const narrowAt = (s) => { const i = at(s).i; return NARROW_Z[ZONE[i]] && !DECK(i) && !HIGH(i); };
+  const narrowAt = (s) => { const i = at(s).i; return NARROW_Z[ZONE[i]] && !DECK(i) && !HIGH(i) && !W2(i); };
   let s0 = 0; while (s0 < RS[N - 1] && !(ZONE[at(s0).i] === 'shitamachi')) s0 += 3;
   // 家：通りの両側に、間口 4〜6.5m の家を道ぎわ（路面の端から 0.3m）に
   for (const sd of [-1, 1]) {
@@ -1255,7 +1263,9 @@ $('help').addEventListener('pointerdown', e => { e.stopPropagation(); const k = 
   else if (k === '0' || e.target.id === 'help') { $('help').style.display = 'none'; paused = false; last = performance.now(); } });
 // 左右になぞる（置いた所から右へなぞると右へ）
 let drag = null;
-addEventListener('pointerdown', e => { SFX.init(); if (e.target.closest('button') || e.target.closest('#help') || e.target.closest('#endp') || e.target.closest('#over')) return; if (S.mode === 'ready') go(); drag = {x: e.clientX, lat: S.latT}; joyOn(e); hintOff(); });
+addEventListener('pointerdown', e => { SFX.init(); if (e.target.closest('button') || e.target.closest('#help') || e.target.closest('#endp') || e.target.closest('#over')) return; if (S.mode === 'ready' || e.target.closest('#start')) return; drag = {x: e.clientX, lat: S.latT}; joyOn(e); hintOff(); });
+// 12/2 矢貫「iPhone ではじめの画面をスクロールしようとタップするとゲームが開始されてしまう」：始めるのは「押して出発」を押した時だけ（click＝指を動かさずに離した時。スクロールでは始まらない）
+document.querySelector('#start .go').addEventListener('click', e => { e.stopPropagation(); SFX.init(); if (S.mode === 'ready') go(); });
 addEventListener('pointermove', e => { if (!drag) return; S.latT = drag.lat + (e.clientX - drag.x) / Math.min(innerWidth, 500) * 9; joyMove(e); });
 addEventListener('pointerup', () => { drag = null; joyOff(); }); addEventListener('pointercancel', () => { drag = null; joyOff(); });
 // 浮かぶジョイスティック（マニュアルの時）：指を置いた所が中心。上へ倒した量＝アクセル、下＝ブレーキ（遊び 10px・いっぱいは 46px）
