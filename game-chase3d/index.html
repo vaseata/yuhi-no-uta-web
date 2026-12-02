@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202ze"></script>
+<script src="data.js?v=1202zf"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -888,9 +888,12 @@ const CW = {s: 0, on: false, t: 0, peds: [], crowd: [], side: 1, done: false};
     g.box(0, 1.5, 0, .26, .28, .26, 0, 0xd9b48f); g.box(0, 1.76, 0, .3, .1, .3, 0, U); g.box(0, 1.76, .14, .3, .03, .14, 0, 0x1a1816); g.box(0, 1.85, 0, .24, .07, .24, 0, U);
     g.box(0, 1.02, .15, .5, .05, .02, 0, COL.kin); return g.mesh(); })();
   { const l = CW.side * (hw + 1.6), q = at(CW.s + 2), x = q.x - q.fz * l, z = q.z + q.fx * l; cop.position.set(x, q.y + .12, z); cop.rotation.y = Math.atan2(p.x - x, p.z - z); scene.add(cop); CW.cop = cop; }
-  // 渡る人（4人）と、バス停で待つ人（7人）
-  for (let k = 0; k < 4; k++) { const m = PERSON(k * 3 + 1); scene.add(m); CW.peds.push({m, k, lat: 0}); }
-  for (let k = 0; k < 7; k++) { const m = PERSON(k + 20), sd = k < 5 ? CW.side : -CW.side, q = at(CW.s - 14 + k * 4.5), l = sd * (hw + 1.2 + (k % 2) * .9), x = q.x - q.fz * l, z = q.z + q.fx * l;
+  // 12/2 矢貫「三崎港バス停、交番前に人が多すぎ。多くても5人程度で、横断歩道付近に群がってはいない」：
+  //   渡る人 2人（交番の側と向かいの側から1人ずつ）と、バス停（地図の位置）で待つ人 2人。おまわりさんを入れて5人
+  for (let k = 0; k < 2; k++) { const m = PERSON(k * 3 + 1); scene.add(m); CW.peds.push({m, k, lat: 0}); }
+  let sBS = CW.s - 25; if (bs) { let bb = 1e9; for (let s = CW.s - 80; s < CW.s + 10; s += 1) { const q = at(s), d = Math.hypot(q.x - bs[1], q.z - bs[2]); if (d < bb) { bb = d; sBS = s; } } }
+  const bsSide = bs ? ((-(bs[1] - at(sBS).x) * at(sBS).fz + (bs[2] - at(sBS).z) * at(sBS).fx) >= 0 ? 1 : -1) : CW.side;
+  for (let k = 0; k < 2; k++) { const m = PERSON(k + 20), sd = bsSide, q = at(sBS - 3 + k * 6), l = sd * (HW(q.i) + 1.3 + k * .6), x = q.x - q.fz * l, z = q.z + q.fx * l;
     m.position.set(x, q.y + .12, z); m.rotation.y = Math.atan2(q.fx, q.fz) + (k % 3 - 1) * .8; scene.add(m); CW.crowd.push({m, y: q.y + .12, ph: k}); }
   CW.place = () => { const q = at(CW.s), hw2 = HW(q.i);
     CW.peds.forEach((P, k) => { const from = (k % 2 ? 1 : -1) * CW.side * (hw2 + 1.4);   // 交番の側と向かいの側から、行きちがう
