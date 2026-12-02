@@ -144,7 +144,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202p"></script>
+<script src="data.js?v=1202q"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1256,11 +1256,17 @@ for (const [id, k] of [['gasp', 'gas'], ['brkp', 'pedal']]) { const el = $(id), 
   el.addEventListener('pointerdown', on(true)); el.addEventListener('pointerup', on(false)); el.addEventListener('pointercancel', on(false)); el.addEventListener('pointerleave', on(false)); }
 $('pauseb').addEventListener('pointerdown', e => { e.stopPropagation(); paused ? closePause() : openPause(false); });
 $('quitb').addEventListener('pointerdown', e => { e.stopPropagation(); openPause(true); });
-$('pausep').addEventListener('pointerdown', e => { e.stopPropagation(); const id = e.target.id;
+// 12/2 矢貫「自動チェイスのボタンが押せない」：押してもメニューが開いたままで文字が変わるだけだった（iPhone ではタッチの取りこぼしもありうる）。
+//   押したらメニューを閉じてすぐ走り出し、知らせを出す。指を離した時（click）でも効くように（0.5秒以内の二度押しは一度に数える）
+let dbgT = 0;
+function dbgBtn(id) { const now = performance.now(); if (now - dbgT < 500) return; dbgT = now;
+  if (id === 'p_auto') setAuto(!S.auto); else { S.spd = S.spd === 1 ? 2 : S.spd === 2 ? 4 : 1; if (!S.auto) setAuto(true); else setAuto(true); }
+  closePause(); say(S.auto ? `自動チェイス：入（${S.spd}倍）` : '自動チェイス：切'); msgT = 1.8; }
+['p_auto', 'p_spd'].forEach(id => $(id).addEventListener('click', e => { e.stopPropagation(); dbgBtn(id); }));
+$('pausep').addEventListener('pointerdown', e => { e.stopPropagation(); const id = (e.target.closest('button') || e.target).id;
   if (id === 'p_go' || id === 'pausep') closePause();
   else if (id === 'p_mode') setMode(S.manual ? 'auto' : 'manual');
-  else if (id === 'p_auto') setAuto(!S.auto);
-  else if (id === 'p_spd') { S.spd = S.spd === 1 ? 2 : S.spd === 2 ? 4 : 1; setAuto(S.auto); }
+  else if (id === 'p_auto' || id === 'p_spd') dbgBtn(id);
   else if (id === 'p_zone') { closePause(); S.catches--; restart(false); }
   else if (id === 'p_quit') { if (e.target.dataset.q) location.reload(); else openPause(true); } });
 addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'drive' && !paused && !Q.has('dbg')) openPause(false); });   // 画面を離れたら止める
