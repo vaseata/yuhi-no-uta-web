@@ -147,7 +147,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202za"></script>
+<script src="data.js?v=1202zb"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -1585,7 +1585,7 @@ function caughtShow(dt) {
     const tl = S.lat + (k % 2 ? 2.1 : -2.1), ta = at(S.s + (k < 2 ? 2.6 : -2.6)), tg = new THREE.Vector3(ta.x - ta.fz * tl, ta.y + .12, ta.z + ta.fx * tl);   // ベントレーの四隅
     const d = tg.clone().sub(ud.cp); d.y = 0; const L = d.length(); if (L > .1) ud.cp.addScaledVector(d.normalize(), Math.min(L, 3.6 * dt));
     m.position.set(ud.cp.x, ud.cp.y + (L > .2 ? Math.abs(Math.sin(S.t * 10 + k)) * .08 : 0), ud.cp.z); m.lookAt(car.position.x, m.position.y, car.position.z); m.rotateY(Math.PI); });
-  if (S.t > 4.6) { MEN.forEach(m => m.visible = false); S.mode = 'drive'; gameOver(S.caughtWhy); } }
+  if (S.t > 4.6) { S.mode = 'drive'; gameOver(S.caughtWhy); } }   // 12/2：終わりの札の下でも、黒服は車を囲んだまま（やり直す時に消す）
 function policeShow(dt) {
   const t = S.t, p = at(S.s), hw = HW(p.i);
   S.v = t < 1.2 ? S.v * (1 - .6 * dt) : Math.max(0, S.v - 5 * dt); S.s += S.v * dt;   // 操作がきかなくなり、ゆっくり止まる
@@ -2003,7 +2003,8 @@ function endShow(dt) {
   else { const a = at(S.s); KAI.set(a.x - a.fz * (S.lat - .4), a.y, a.z + a.fx * (S.lat - .4)); }   // 降りる前は、会長の座る左うしろの席
   // 12/2 矢貫「立ち入り禁止エリアで、セダンと距離が近い場合は、ベントレーから降りた時点で黒服に囲まれてつかまったとしてゲームを停止。船に走るシーンまでいかない」：
   //   行き止まりに着いた時の差（S.endGap）が 15m 未満なら、三人が降りたところで黒服4人が車を囲み、つかまる
-  if ((S.endGap ?? 30) < 15 && S.t > 2.7) { S.mode = 'drive'; return caught('埋立て地の行き止まりで、ベントレーを降りたところを黒服の男たちに囲まれた'); }
+  //   12/2 矢貫「降りる前に黒服にベントレーを包囲されて降りられない状況を描画」：三人が降りる前（車が止まった所）で囲まれ、ドアを開けられない
+  if ((S.endGap ?? 30) < 15 && S.t > 1) { S.mode = 'drive'; TWO.forEach(m => m.visible = false); caught('埋立て地の行き止まりで、降りる前に黒服の男たちにベントレーを囲まれ、降りられなかった'); say('黒服の男たちが降りてきて、ベントレーを囲む……\nドアを開けられない！'); msgT = 3; return; }
   if (S.menT0 === undefined && sed.gap < 14) S.menT0 = S.t;   // セダンが着いてから、黒服が降りる
   const mt = S.menT0 === undefined ? -1 : S.t - S.menT0 + 1.6;
   if (mt > 1.6) MEN.forEach((m, k) => { if (mt < 1.6 + k * .3) return;
