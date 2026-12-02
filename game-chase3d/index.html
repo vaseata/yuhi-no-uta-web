@@ -144,7 +144,7 @@
 <button id="view"></button><button id="skipb" style="display:none">とばす ▶</button><button id="brakeb" style="display:none">止まる<small>押したまま</small></button><div id="joy"><span class="up">▲ アクセル</span><b class="kb"></b><span class="dn">▼ ブレーキ</span></div><div id="joyg"><small>親指を置いて　前へ倒し続ける＝アクセル・下＝ブレーキ・左右＝ハンドル</small><b></b></div><button class="ped" id="brkp">ブレーキ<small>押したまま</small></button><button class="ped" id="gasp">アクセル<small>押したまま</small></button>
 <div id="note">地図 © OpenStreetMap contributors・標高 国土地理院・建物の高さは推定</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data.js?v=1202s"></script>
+<script src="data.js?v=1202t"></script>
 <script>
 'use strict';
 const C = window.CHASE3D;
@@ -900,14 +900,14 @@ function cwStep(dt) {
   }
   if (CW.on && !onRoad && CW.t > 2) { CW.on = false; CW.done = true; }
   CW.cross = CW.on && onRoad;
-  const showB = (S.mode === 'drive' && S.s > CW.s - 150 && S.s < CW.s + 4) || !!SIG.showB; if (showB !== CW.showB) { CW.showB = showB; $('brakeb').style.display = showB ? '' : 'none'; if (!showB) S.brakeBtn = false; }
+  const showB = !(S.manual && !S.auto) && ((S.mode === 'drive' && S.s > CW.s - 150 && S.s < CW.s + 4) || !!SIG.showB);   // 12/2 矢貫「マニュアルでは信号前に一時的に出るブレーキボタンは不要」 if (showB !== CW.showB) { CW.showB = showB; $('brakeb').style.display = showB ? '' : 'none'; if (!showB) S.brakeBtn = false; }
   for (const c of CW.crowd) c.m.position.y = c.y + Math.max(0, Math.sin(t * 1.3 + c.ph)) * .02;
   if (CW.cop) CW.cop.rotation.y = Math.atan2(car.position.x - CW.cop.position.x, car.position.z - CW.cop.position.z);
   // 判定：人が渡っているのに停止線（横断歩道の 3m 手前）を越えたら、おまわりさんに止められる
   if (S.mode === 'drive' && CW.cross && S.s > CW.s - 3 && S.s < CW.s + 3) {
     return policeStop('三崎港の横断歩道で、渡っている人がいるのに止まらなかった。交番のおまわりさんに止められる');
   }
-  if (S.mode === 'drive' && CW.cross && S.s > CW.s - 80 && S.s < CW.s - 3 && msgT < -1.2) { say(S.v < .6 ? '止まって待つ……（人が渡りきるまで）' : '横断歩道を人が渡っている！ 止まる（ボタンを押したまま）'); msgT = .4; }
+  if (S.mode === 'drive' && CW.cross && S.s > CW.s - 80 && S.s < CW.s - 3 && msgT < -1.2) { say(S.v < .6 ? '止まって待つ……（人が渡りきるまで）' : (S.manual && !S.auto ? '横断歩道を人が渡っている！ 下へ倒してブレーキ' : '横断歩道を人が渡っている！ 止まる（ボタンを押したまま）')); msgT = .4; }
 }
 function pedStep(dt) {
   const t = performance.now() / 1000;
