@@ -183,6 +183,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
 #ovseek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--shu);border:2.5px solid #f3eee4;margin-top:-8px}
 #ovseek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--shu);border:2.5px solid #f3eee4}
 #ov.noaud #ovbar{display:none}
+/* 上のボタンを下の列へ（12/9 矢貫）。絵の上に何も置かない。戻る・次へは、重なる層の左右と自動で足りるのでやめた */
+#back,#next{display:none!important}
+#meta{display:flex;justify-content:flex-end;margin-top:4px}
+#row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+#row #chap{position:static;z-index:auto}
+#row .mini{min-height:44px;padding:0 .2em;letter-spacing:.04em;font-size:12px;white-space:nowrap}
+.bg.cover{top:14px}
 </style>
 </head>
 <body>
@@ -192,12 +199,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
     <div class="bg cover" data-k="cover" style="background-image:url(cover.jpg)"></div>
     <div class="bg" data-k="hiku" style="background-image:url(hiku.jpg)"></div>
     <div class="bg" data-k="oppama" style="background-image:url(oppama.jpg)"></div>
-    <button type="button" id="chap" class="mini">目次</button>
-    <div id="top">
-      <button class="mini" id="bLog" type="button">読んだ所</button>
-      <button class="mini" id="bAuto" type="button" aria-pressed="false">自動で進む：切</button>
-      <button class="mini" id="bSnd" type="button" aria-pressed="false">朗読：切</button>
-    </div>
+
   </div>
   <div id="box" aria-live="polite">
     <div id="whorow"><span id="who"></span><span id="playing" class="hide">♪ 朗読が流れています</span></div>
@@ -209,9 +211,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
       <input type="range" class="kseek" id="kseek" min="0" max="1000" step="1" value="0" aria-label="朗読の位置（戻す・進める）。字幕もその位置へ移ります"/>
     </div>
     <div id="line"></div>
-    <div id="row">
+    <div id="meta"><span id="count"></span></div>
+    <div id="row" role="toolbar" aria-label="読むための操作">
+      <button type="button" id="chap" class="mini">目次</button>
+      <button class="mini" id="bLog" type="button">読んだ所</button>
+      <button class="mini" id="bAuto" type="button" aria-pressed="false">自動：切</button>
+      <button class="mini" id="bSnd" type="button" aria-pressed="false">朗読：切</button>
       <button class="mini" id="bView" type="button" aria-label="文字の大きさ・絵だけ見る">Aa 表示</button>
-      <span id="count"></span>
       <button class="btn" id="back" type="button">戻る</button>
       <button class="btn tkt sm" id="next" type="button" data-stub="›">次へ</button>
     </div>
@@ -304,7 +310,7 @@ function tick(){
 }
 /* 一時停止中は、ボタンを ⏸ に変えて押しこんだままにする（止めた＝■ や行の終わりとは見分けがつくように） */
 function state(on){if(on)held=false;deck.classList.toggle('on',on);deck.classList.toggle('held',held);kplay.setAttribute('aria-pressed',String(on||held));kplay.querySelector('span').textContent=held?'⏸':'▶';kplay.setAttribute('aria-label',on?'一時停止する':held?'一時停止中。押すと続きから再生':'再生する');$('#playing').classList.toggle('hide',!on&&!held);$('#playing').textContent=on?'♪ 朗読が流れています':'⏸ 一時停止中（画面を押すと操作）';ovSync()}
-function label(){$('#bSnd').textContent='朗読：'+(snd?'入':'切');$('#bSnd').setAttribute('aria-pressed',snd);$('#bAuto').textContent='自動で進む：'+(auto?'入':'切');$('#bAuto').setAttribute('aria-pressed',auto);deck.classList.toggle('hide',!(snd&&audio))}
+function label(){$('#bSnd').textContent='朗読：'+(snd?'入':'切');$('#bSnd').setAttribute('aria-pressed',snd);$('#bAuto').textContent='自動：'+(auto?'入':'切');$('#bAuto').setAttribute('aria-pressed',auto);deck.classList.toggle('hide',!(snd&&audio))}
 function setBg(k){bgs.forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
 function finishType(){if(typing){clearInterval(typing);typing=null;line.textContent=full;}}
 /* スライダー：朗読の位置を動かすと、その位置で読まれている行へ字幕も移る */
@@ -362,7 +368,7 @@ $('#sSnd').addEventListener('click',()=>begin(true));
 $('#sTxt').addEventListener('click',()=>begin(false));
 $('#next').addEventListener('click',e=>{e.stopPropagation();next()});
 $('#back').addEventListener('click',e=>{e.stopPropagation();if(i>0)show(i-1)});
-$('#box').addEventListener('click',e=>{ovOpen()});
+$('#box').addEventListener('click',e=>{if(e.target.closest('#row'))return;ovOpen()});
 $('#stage').addEventListener('click',e=>{if($('#app').classList.contains('pic')){picOff();return}if(!e.target.closest('#top'))ovOpen()});
 /* 表示の設定：文字の大きさ（端末に覚える）と、絵だけ見る */
 let fs=18;try{fs=+localStorage.getItem('yuhi_story_fs')||18}catch(e){}
