@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>夕日の歌 第一話（見本）</title>
+<meta name="claude:search" content="小説の第一話の冒頭を、絵と字幕で一行ずつ読み進める見本。朗読を聴きながら読むか字だけで読むかを選び、次へで進む。ノベルゲームのストーリー画面のような縦長の画面。">
+<style>
+:root{--shu:#ED6D46;--ink:#f3eee4;--sub:#b9b2a5;--bg:#0e0d0c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.75 "Hiragino Mincho ProN","Noto Serif JP",serif;overflow:hidden}
+#app{position:relative;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;user-select:none}
+#stage{position:relative;flex:1;overflow:hidden;background:#151311}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease}
+.bg.on{opacity:1}
+.bg.none{background:radial-gradient(ellipse at 50% 40%,#2a2622 0%,#121110 75%)}
+#stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,var(--bg))}
+#chap{position:absolute;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:3}
+#top{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;z-index:3}
+.mini{font:13px "Hiragino Sans",sans-serif;color:var(--ink);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:0 12px;height:36px;cursor:pointer}
+.mini[aria-pressed=true]{border-color:var(--shu);color:#fff;background:rgba(237,109,70,.35)}
+#box{position:relative;padding:12px 18px calc(14px + env(safe-area-inset-bottom));min-height:270px;display:flex;flex-direction:column;background:var(--bg);cursor:pointer}
+#whorow{height:26px;display:flex;justify-content:space-between;align-items:center}#who{font:600 14px "Hiragino Sans",sans-serif;color:var(--shu);letter-spacing:.06em}#playing{font:12px "Hiragino Sans",sans-serif;color:var(--sub);animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.4}}
+#line{flex:1;font-size:18px;line-height:1.85;min-height:100px}
+#line.narr{color:#e9e3d7}
+#row{display:flex;align-items:center;gap:10px;margin-top:6px}
+#count{font:12px "Hiragino Sans",sans-serif;color:var(--sub);flex:1}
+.btn{font:600 16px "Hiragino Sans",sans-serif;height:48px;border-radius:24px;border:0;cursor:pointer;padding:0 22px}
+#next{background:var(--shu);color:#fff;min-width:132px}
+#back{background:transparent;color:var(--sub);border:1px solid #3a3530}
+.btn:focus-visible,.mini:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#start,#end{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 35%,#2a2622,#0e0d0c 75%)}
+#start h1,#end h2{font-weight:600;font-size:34px;margin:0;letter-spacing:.12em}
+#start p,#end p{margin:0;color:var(--sub);font-size:14px}
+#start .btn{width:240px}
+.on-shu{background:var(--shu);color:#fff}
+.ghost{background:transparent;color:var(--ink);border:1px solid #5a534b!important}
+.note{font:12px "Hiragino Sans",sans-serif;color:#8d857a;margin-top:10px}
+#log{position:absolute;inset:0;z-index:20;background:#0e0d0c;overflow-y:auto;padding:60px 20px 30px;display:none}
+#log.open{display:block}
+#toc{position:absolute;inset:0;z-index:21;background:#0e0d0c;overflow-y:auto;padding:56px 20px 30px;display:none}#toc.open{display:block}#toc h2{font-size:22px;margin:0 0 14px;letter-spacing:.1em}#tocx{position:absolute;right:16px;top:12px}
+.ep{margin:0 0 18px}.ep h3{font:600 15px "Hiragino Sans",sans-serif;color:var(--shu);margin:0 0 6px;letter-spacing:.06em}.ep.off h3{color:#6b655b}
+.sc{display:block;width:100%;text-align:left;background:#1a1816;border:1px solid #2e2a26;border-radius:6px;color:var(--ink);padding:10px 12px;margin:0 0 8px;cursor:pointer;font:15px/1.5 "Hiragino Mincho ProN",serif;min-height:44px}.sc small{display:block;color:var(--sub);font:12px "Hiragino Sans",sans-serif;margin-bottom:2px}.sc.cur{border-color:var(--shu)}.sc:focus-visible{outline:2px solid #fff}
+.offnote{font:13px "Hiragino Sans",sans-serif;color:#6b655b;margin:0}
+#log p{margin:0 0 14px;font-size:15px}#log b{color:var(--shu);font:600 12px "Hiragino Sans",sans-serif;display:block}
+#logx{position:fixed;right:16px;top:12px}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){.bg{transition:none}}
+
+/* 販売サイトの朗読プレイヤー（卓の手元のテープのリモコン）と同じ部品：pipeline/lp_shop_std.py の .spk .key .dmeter .lamp */
+.deck{display:flex;align-items:center;gap:10px;margin:4px 0 8px;padding:6px 8px;border-radius:2px;background:linear-gradient(180deg,#efe6cc,#e4d8b8);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.16),0 4px 10px rgba(0,0,0,.4);cursor:default}
+.spk{flex:none;width:40px;height:40px;/* 販売サイトと同じ：縁から同じ余白で穴を8×8にそろえる */border-radius:2px;box-sizing:border-box;padding:4px;background:radial-gradient(circle,#3a302a 1.15px,transparent 1.5px) 0 0/4px 4px content-box,linear-gradient(180deg,#bfb6a5,#aaa08f) border-box;background-origin:content-box,border-box;background-clip:content-box,border-box;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+.deck.on .spk{animation:kspk .18s linear infinite alternate}@keyframes kspk{to{transform:scale(1.035)}}
+.keys{display:flex;gap:4px}
+.key{display:flex;align-items:center;justify-content:center;width:44px;height:38px;padding:0;border:0;border-radius:1px 1px 2px 2px;cursor:pointer;font:inherit;color:#2b2522;background:linear-gradient(180deg,#f6f1e6,#e2d9c7);box-shadow:0 4px 0 #9c9182,0 5px 8px rgba(0,0,0,.3),inset 0 1px 0 #fff;transition:transform .08s,box-shadow .08s}
+.key span{font-size:14px;line-height:1}.kplay span{color:#c4522f}.deck.held .kplay span{font-size:18px;font-weight:700}.deck.held .lamp{background:#ff6a3d;animation:lb 1s steps(1) infinite}@keyframes lb{50%{background:#4a1d12;box-shadow:none}}
+.key:active,.key[aria-pressed="true"]{transform:translateY(3px);box-shadow:0 1px 0 #9c9182,0 2px 3px rgba(0,0,0,.3),inset 0 2px 3px rgba(0,0,0,.15)}
+.key:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+.dmeter{flex:none;display:flex;align-items:center;gap:6px;margin:0;padding:5px 8px;border-radius:1px;background:#1b1715;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.lamp{width:7px;height:7px;border-radius:50%;background:#4a1d12}.deck.on .lamp{background:#ff6a3d;box-shadow:0 0 7px #ff6a3d}
+.cnt{font:700 14px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#f2e6c9;display:inline-block;min-width:4ch;text-align:right}
+.dhint{flex:1;text-align:right;font:11px "Hiragino Sans",sans-serif;color:#6a5d53;margin-left:auto}.kspd{width:56px;margin-left:0}.kspd span{font:700 13px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#2b2522}
+@media(max-width:360px){.dhint{display:none}}
+@media(prefers-reduced-motion:reduce){.deck.on .spk{animation:none}}
+
+/* ===== ボタンは販売サイト（pipeline/lp_shop_std.py）を踏襲 12/9 矢貫さん =====
+   主ボタン＝券（.cta：生成り地・朱の細枠・右に点線の半券）／副ボタン＝朱の細枠だけ（.fbgo）／
+   画面に浮かぶ小さなボタン＝黒の半透明・白の細枠（.smzoom）。角は丸めない。字は明朝 */
+.btn,.mini,.sc{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;border-radius:0!important}
+.tkt{--stub:46px;--k:#efe6d2;--r:#ED6D46;position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ height:auto;min-height:0;padding:1.3em calc(var(--stub) + 1.4em) .65em 1.5em;border:0;
+ background:var(--k)!important;color:#1d1715!important;font-size:15px;font-weight:700;letter-spacing:.28em;
+ box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .25s,box-shadow .25s}
+.tkt::before{content:"夕日の歌";position:absolute;top:4px;left:4px;bottom:4px;right:calc(var(--stub) + 4px);border:1.5px solid var(--r);
+ display:flex;justify-content:center;padding-top:.4em;box-sizing:border-box;font-size:9px;font-weight:700;letter-spacing:.35em;color:var(--r);pointer-events:none}
+.tkt::after{content:attr(data-stub);white-space:pre;position:absolute;top:4px;right:4px;bottom:4px;width:var(--stub);box-sizing:border-box;
+ display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.5;
+ border:1.5px solid var(--r);border-left:2px dashed var(--r);background:var(--k);
+ font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--r);transform-origin:0 0;transition:transform .25s}
+.tkt:hover{transform:rotate(-1.2deg)}.tkt:hover::after{transform:translate(4px,2px) rotate(4deg)}
+.tkt:active{transform:translateY(1px);box-shadow:0 1px 5px rgba(0,0,0,.4)}
+/* 小さな券（販売サイトの画面下の追従バーと同じ：見出しなし） */
+.tkt.sm{--stub:34px;font-size:14px;letter-spacing:.2em;padding:.6em calc(var(--stub) + 1em) .6em 1.1em}
+.tkt.sm::before{content:""}
+#start .tkt{width:260px}
+.ghost,#back{min-height:44px;height:auto;padding:.4em 1em;border:1px solid rgba(243,154,120,.7)!important;background:transparent!important;color:#efe6d2!important;font-size:14px;font-weight:400;letter-spacing:.2em;transition:background .2s,opacity .2s}
+.ghost:hover,#back:hover{background:rgba(243,154,120,.12)!important}
+#start .ghost{width:260px}
+.mini{height:auto;min-height:36px;padding:0 .9em;font-size:12px;letter-spacing:.12em;color:var(--ink);background:rgba(14,14,15,.84);border:1px solid rgba(255,255,255,.32)}
+.mini[aria-pressed=true]{background:#c4522f;border-color:#c4522f;color:#fff}
+#next{min-width:0}
+
+/* 表示の設定（文字の大きさ・絵だけ）。下から出る板。選択肢は販売サイトの感想フォームの選択肢（.kopt）と同じ、角なしの細枠・選ぶと塗る */
+#view{position:absolute;left:0;right:0;bottom:0;z-index:22;background:#141210;border-top:1px solid rgba(243,154,120,.5);padding:14px 20px calc(22px + env(safe-area-inset-bottom));display:none;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+#view.open{display:block}
+.vhead{display:flex;justify-content:space-between;align-items:center}.vhead h2{font-size:18px;margin:0;letter-spacing:.14em}
+.vlab{margin:14px 0 8px;font-size:13px;color:var(--shu);letter-spacing:.14em}
+.vopts{display:flex;gap:8px}
+.vopt{flex:1;min-height:48px;border:1px solid #333;background:transparent;color:var(--ink);font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;cursor:pointer;border-radius:0;transition:background .2s,color .2s,border-color .2s}
+.vopt[aria-pressed=true]{background:#F39A78;border-color:#F39A78;color:#1a0f07;font-weight:700}
+.vopt:focus-visible{outline:2px solid #F39A78;outline-offset:2px}
+.vprev{margin:10px 0 0;padding:10px 12px;border:1px dashed #333;line-height:1.85;color:#e9e3d7}
+.vnote{margin:8px 0 0;font:12px/1.7 "Hiragino Sans",sans-serif;color:var(--sub)}
+#bPic{width:100%}
+/* 絵だけ見る */
+#app.pic #box,#app.pic #top,#app.pic #chap{display:none}
+#app.pic #stage::after{display:none}
+#app.pic #stage{cursor:zoom-out;background:#000}#app.pic .bg{background-size:contain;background-repeat:no-repeat;background-position:center}
+#pichint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;padding:.4em 1em;background:rgba(14,14,15,.84);border:1px solid rgba(255,255,255,.32);font-size:12px;letter-spacing:.12em;color:var(--ink);pointer-events:none;animation:ph 3s forwards}
+@keyframes ph{0%,70%{opacity:1}100%{opacity:0}}
+#bView{flex:none}
+
+/* 字幕の枠の濃さ：濃い＝いまの形（絵の下に字幕）／ふつう・うすい＝絵を画面いっぱいにして、字幕の枠を半透明で重ねる */
+#app.bx-mid #stage,#app.bx-thin #stage{position:absolute;inset:0}
+#app.bx-mid #stage::after,#app.bx-thin #stage::after{display:none}
+#app.bx-mid #box,#app.bx-thin #box{margin-top:auto;min-height:0}
+#app.bx-mid #box{background:rgba(14,13,12,.72)}
+#app.bx-thin #box{background:rgba(14,13,12,.38)}
+#app.bx-mid #line,#app.bx-thin #line,#app.bx-thin #who,#app.bx-thin #count{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7)}
+#app.pic #box{display:none}
+
+/* 押しこんだボタン：下がるだけだと「ずれた」ように見える（12/9 矢貫さん）。
+   面を一段暗くし、上の縁に影を落として「沈んでいる」と分かるようにする。下がる幅は 2px に抑える */
+.key:active,.key[aria-pressed="true"]{transform:translateY(2px);
+ background:linear-gradient(180deg,#cfc5b1,#ddd3bf);
+ box-shadow:0 2px 0 #8a8070,inset 0 3px 5px rgba(0,0,0,.38),inset 0 -1px 0 rgba(255,255,255,.35)}
+.key[aria-pressed="true"] span{transform:translateY(1px)}
+
+/* 朗読の位置のスライダー：販売サイトの朗読プレイヤー（lp_shop_std.py）と同じ部品 */
+.deck{flex-wrap:wrap;row-gap:6px}
+.kseek{flex:1 0 100%;-webkit-appearance:none;appearance:none;height:26px;margin:0 2px;cursor:pointer;--kp:0%;
+ background:repeating-linear-gradient(90deg,#7d7366 0 1px,transparent 1px 10%) 0 100%/100% 4px no-repeat}
+.kseek::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,rgba(196,82,47,.55) var(--kp),transparent var(--kp)),#2b2522;
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.55)}
+.kseek::-moz-range-track{height:5px;border-radius:3px;background:#2b2522;box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.55)}
+.kseek::-moz-range-progress{height:5px;border-radius:3px;background:rgba(196,82,47,.55)}
+.kseek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;margin-top:-8.5px;border:0;border-radius:2px;
+ background:linear-gradient(90deg,transparent 7px,#c4522f 7px 9px,transparent 9px),repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px) 0 3px/100% 16px no-repeat,linear-gradient(180deg,#fbf7ee,#d8cfbd);
+ box-shadow:0 2px 0 #8a7f70,0 3px 5px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.kseek::-moz-range-thumb{width:16px;height:22px;border:0;border-radius:2px;
+ background:linear-gradient(90deg,transparent 7px,#c4522f 7px 9px,transparent 9px),repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px) 0 3px/100% 16px no-repeat,linear-gradient(180deg,#fbf7ee,#d8cfbd);
+ box-shadow:0 2px 0 #8a7f70,0 3px 5px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.kseek:active::-webkit-slider-thumb{box-shadow:0 1px 0 #8a7f70,0 2px 3px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.kseek:focus-visible{outline:2px solid #c4522f;outline-offset:2px}
+
+/* 時間は動画の再生プレイヤーのように「いまの時間 / 全体の長さ」（12/9 矢貫さん）。販売サイトの .dmeter small と同じ並び。欄の幅は先に取っておく */
+.dmeter small{display:inline-block;min-width:5.5ch;white-space:nowrap;font:600 12px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#a89c88;margin-left:1px}
+
+/* 時間の欄が広がった分、「速さ」の字は外し（ボタンの読み上げ名に残す）、間を詰めて1段に収める */
+.deck{gap:8px}.kspd{width:50px;margin-left:auto!important}
+
+/* 終わりの画面：全編を聴きたい人を、販売サイトの購入欄へ（12/9 矢貫さん「全編を聴きたい場合は」で決済へ） */
+#end .endq{margin:18px 0 8px;font-size:15px;color:var(--ink);letter-spacing:.12em}
+#end .tkt{text-decoration:none;width:280px;margin:0 auto}
+#end .note{margin:10px 0 18px;line-height:1.8}
+
+/* ネットだけの入口（12/9 決定：1,200円・朗読だけで始める）。紙の本の券より一段控えめに、副ボタンの形 */
+#end .endor{margin:6px 0 0;font-size:13px;color:var(--sub);letter-spacing:.1em}
+#end #buyNet{width:280px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+#end .soon{color:var(--shu)}
+#end{overflow-y:auto;justify-content:safe center}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div class="bg none on" data-k="none"></div>
+    <div class="bg" data-k="hiku" style="background-image:url(hiku.jpg)"></div>
+    <div class="bg" data-k="oppama" style="background-image:url(oppama.jpg)"></div>
+    <button type="button" id="chap" class="mini">目次</button>
+    <div id="top">
+      <button class="mini" id="bLog" type="button">読んだ所</button>
+      <button class="mini" id="bAuto" type="button" aria-pressed="false">自動で進む：切</button>
+      <button class="mini" id="bSnd" type="button" aria-pressed="false">朗読：切</button>
+    </div>
+  </div>
+  <div id="box" aria-live="polite">
+    <div id="whorow"><span id="who"></span><span id="playing" class="hide">♪ 朗読が流れています</span></div>
+    <div class="deck hide" id="deck" role="group" aria-label="朗読の操作">
+      <span class="spk" aria-hidden="true"></span>
+      <div class="keys"><button type="button" class="key kplay" id="kplay" aria-label="再生する" aria-pressed="false"><span>▶</span></button><button type="button" class="key" id="kstop" aria-label="止めて、この行の頭へ"><span>■</span></button></div>
+      <p class="dmeter"><i class="lamp" aria-hidden="true"></i><span class="cnt" id="kcnt">0:00</span><small id="kdur" aria-label="全体の長さ">/ -:--</small></p>
+      <button type="button" class="key kspd" id="kspd" aria-label="朗読の速さ。いまは 1.0 倍。押すと変わる"><span>1.0×</span></button>
+      <input type="range" class="kseek" id="kseek" min="0" max="1000" step="1" value="0" aria-label="朗読の位置（戻す・進める）。字幕もその位置へ移ります"/>
+    </div>
+    <div id="line"></div>
+    <div id="row">
+      <button class="mini" id="bView" type="button" aria-label="文字の大きさ・絵だけ見る">Aa 表示</button>
+      <span id="count"></span>
+      <button class="btn" id="back" type="button">戻る</button>
+      <button class="btn tkt sm" id="next" type="button" data-stub="›">次へ</button>
+    </div>
+  </div>
+  <div id="view" role="dialog" aria-label="表示の設定">
+    <div class="vhead"><h2>表示</h2><button class="mini" id="viewx" type="button">閉じる</button></div>
+    <p class="vlab">文字の大きさ</p>
+    <div class="vopts" id="vsize">
+      <button type="button" class="vopt" data-s="16" aria-pressed="false"><span style="font-size:14px">小</span></button>
+      <button type="button" class="vopt" data-s="18" aria-pressed="true"><span style="font-size:16px">中</span></button>
+      <button type="button" class="vopt" data-s="21" aria-pressed="false"><span style="font-size:19px">大</span></button>
+      <button type="button" class="vopt" data-s="25" aria-pressed="false"><span style="font-size:22px">特大</span></button>
+    </div>
+    <p class="vprev" id="vprev">殺風景なプレハブの小屋のパイプ椅子に座って待つこと２０分。</p>
+    <p class="vlab">字幕の枠の濃さ</p>
+    <div class="vopts" id="vbox">
+      <button type="button" class="vopt" data-b="thin" aria-pressed="false"><span>うすい</span></button>
+      <button type="button" class="vopt" data-b="mid" aria-pressed="false"><span>ふつう</span></button>
+      <button type="button" class="vopt" data-b="solid" aria-pressed="true"><span>濃い</span></button>
+    </div>
+    <p class="vnote">うすい・ふつうにすると、字幕が絵の上に重なり、絵が大きく見えます。</p>
+    <p class="vlab">絵</p>
+    <button type="button" class="btn ghost" id="bPic">絵だけを見る</button>
+    <p class="vnote">字幕と操作を隠して、絵を画面いっぱいに出します。画面を押すと戻ります。</p>
+  </div>
+  <div id="pichint" class="hide">押すと字幕に戻ります</div>
+  <div id="toc"><button class="mini" id="tocx" type="button">閉じる</button><h2>目次</h2><div id="tocBody"></div></div>
+  <div id="log"><button class="mini" id="logx" type="button">閉じる</button><div id="logBody"></div></div>
+  <div id="start">
+    <p>梶町よん</p>
+    <h1>夕日の歌</h1>
+    <p>第一話　冒頭</p>
+    <div style="height:18px"></div>
+    <button class="btn tkt hide" id="sCont" type="button" data-stub="続き">続きから読む</button><p class="note hide" id="sContNote" style="margin-top:-6px"></p>
+    <button class="btn tkt" id="sSnd" type="button" data-stub="朗読&#10;つき">朗読を聴きながら読む</button>
+    <button class="btn ghost" id="sTxt" type="button">字だけで読む</button>
+    <p style="font-size:15px;color:var(--ink)">画面のどこを押しても、次へ進みます。</p><p class="note">朗読は音が出ます。音量にご注意ください。</p>
+    <p class="note" id="load"></p>
+  </div>
+  <div id="end" class="hide">
+    <h2>つづく</h2>
+    <p>ここまでが試し読みです。</p>
+    <p class="endq">全編を聴きたい場合は</p>
+    <a class="btn tkt" id="buy" href="https://kajimachiyon.com/?f=story#buy" target="_blank" rel="noopener" data-stub="全十話">本を購入する</a>
+    <p class="note">本に、全十話の朗読（約4時間11分）を聴けるカードがついています。<br>税込 2,530円＋送料 440円</p>
+    <p class="endor">紙の本はいらない場合は</p>
+    <a class="btn ghost" id="buyNet" href="#" aria-disabled="true">ネットだけで全編を聴く　1,200円</a>
+    <p class="note">お支払いのあと、メールで届くリンクから全十話をすぐ聴けます。<br><span class="soon">（見本：まだ買えません）</span></p>
+    <button class="btn ghost" id="again" type="button">はじめから</button>
+  </div>
+</div>
+<script>
+{
+const L=[{"t": "殺風景なプレハブの小屋のパイプ椅子に座って待つこと２０分。", "who": "", "s": 1.53, "e": 5.7, "bg": "none"}, {"t": "やがて作業着を着た３０歳過ぎの面接官らしき男が現れた。", "who": "", "s": 5.7, "e": 11.7, "bg": "none"}, {"t": "僕は立ち上がって深々と頭を下げた。", "who": "", "s": 11.7, "e": 16.7, "bg": "none"}, {"t": "面接官は履歴書を斜めに見ながら", "who": "", "s": 16.7, "e": 19.7, "bg": "none"}, {"t": "青木智也さん４５歳ね、前職は音楽制作とありますが、どんな仕事だったの？", "who": "面接官", "s": 19.7, "e": 27.7, "bg": "hiku"}, {"t": "ＣＤ作品を作る現場にいました", "who": "僕", "s": 27.7, "e": 31.7, "bg": "hiku"}, {"t": "ＣＤをプレスする工場かなにかに？", "who": "面接官", "s": 31.7, "e": 34.94, "bg": "hiku"}, {"t": "いえ、音楽そのものを録音する現場での仕事でした", "who": "僕", "s": 34.94, "e": 39.7, "bg": "hiku"}, {"t": "はあー、というとそういう施設の保守管理とか", "who": "面接官", "s": 39.7, "e": 45.2, "bg": "hiku"}, {"t": "いえいえ音楽そのものを録音する現場にいました", "who": "僕", "s": 45.2, "e": 49.7, "bg": "hiku"}, {"t": "具体的にはどのような？", "who": "面接官", "s": 49.7, "e": 52.05, "bg": "hiku"}, {"t": "ミュージシャンにああ弾けとか、こう弾けとかいいます", "who": "僕", "s": 52.05, "e": 56.7, "bg": "hiku"}, {"t": "ほう…", "who": "面接官", "s": 56.7, "e": 57.58, "bg": "hiku"}, {"t": "学歴をみると音楽学校卒とかではないですよね？", "who": "面接官", "s": 57.58, "e": 63.7, "bg": "hiku"}, {"t": "はい、学校そのものにあんまり行っていないです、高校も含めて", "who": "僕", "s": 63.7, "e": 69.7, "bg": "hiku"}, {"t": "それでも音楽業界に就職できたんですか？コネとかあったの？", "who": "面接官", "s": 69.7, "e": 75.95, "bg": "hiku"}, {"t": "なにもないですよ、なんとなく流れで…", "who": "僕", "s": 75.95, "e": 79.7, "bg": "hiku"}, {"t": "そんなんで言えるんですか？ああ弾けとか、こう弾けとか", "who": "面接官", "s": 79.7, "e": 84.7, "bg": "hiku"}, {"t": "まあ、言ってました…、すみません", "who": "僕", "s": 84.7, "e": 88.7, "bg": "hiku"}, {"t": "おかしな業界だなあ、音楽業界ってのは", "who": "面接官", "s": 88.7, "e": 92.7, "bg": "hiku"}, {"t": "まあ不思議なんですけど、この世界ではちょいちょいあるんです", "who": "僕", "s": 92.7, "e": 97.7, "bg": "hiku"}, {"t": "なんで辞めてしまったの？不祥事とか？", "who": "面接官", "s": 97.7, "e": 102.81, "bg": "hiku"}, {"t": "辞めたかった訳ではなかったんですけど、仕事がだんだん減って、とうとうどうしようもなくなって仕方なく", "who": "僕", "s": 102.81, "e": 110.7, "bg": "hiku"}, {"t": "なるほど、それで仕方なくここに来たと", "who": "面接官", "s": 110.7, "e": 114.7, "bg": "hiku"}, {"t": "いやいや、そんなことはなくて、一所懸命働きますのでなんとかよろしくお願いします", "who": "僕", "s": 114.7, "e": 120.7, "bg": "hiku"}, {"t": "翌々日、朝８時半に横須賀の追浜にある日産自動車の追浜工場に着いた。", "who": "", "s": 120.7, "e": 131.87, "bg": "oppama"}, {"t": "東京ドーム３７個分？どんだけ広いんだよ。", "who": "", "s": 131.87, "e": 136.87, "bg": "oppama"}, {"t": "メモをたよりに事務室に行くと黄色いヘルメットと青木智也と書かれた名札を渡された。", "who": "", "s": 136.87, "e": 144.87, "bg": "oppama"}, {"t": "詰所のパイプ椅子に座っていると「アシはこっちに集合！」と声がかかった。", "who": "", "s": 144.87, "e": 152.12, "bg": "oppama"}, {"t": "アシ？アシってなんだろ？", "who": "", "s": 152.12, "e": 153.87, "bg": "oppama"}, {"t": "３０歳代くらいの社員さんが仕事の説明を始めた。", "who": "", "s": 153.87, "e": 159.05, "bg": "oppama"}, {"t": "アシは車両を指定の場所に移動させるのが仕事だ、バックは禁止、停車位置を間違えた場合はその場に立って右手を上げて巡回している監督車両に合図を送ること、以上！", "who": "社員さん", "s": 159.05, "e": 173.87, "bg": "oppama"}, {"t": "僕は今日からアシなのか…。", "who": "", "s": 173.87, "e": 176.87, "bg": "oppama"}, {"t": "僕も含めて６名のアシ達は雨合羽を着てワゴン車に乗せられ、数千台の新車が前後の幅３０センチ間隔で並んだＡブロックに連れてこられた。", "who": "", "s": 176.87, "e": 188.87, "bg": "oppama"}, {"t": "若い社員さんが「アシっ！３人降りろ！」", "who": "", "s": 188.87, "e": 192.87, "bg": "oppama"}, {"t": "はい…", "who": "僕", "s": 192.87, "e": 194.87, "bg": "oppama"}, {"t": "僕といかにも肉体労働者風の中年の男と学生がワゴン車を降りた。", "who": "", "s": 194.87, "e": 200.9, "bg": "oppama"}, {"t": "真冬の追浜海岸には横殴りの粉雪が舞っていた。", "who": "", "s": 200.9, "e": 205.7, "bg": "oppama"}];
+const $=s=>document.querySelector(s);
+const line=$('#line'),who=$('#who'),count=$('#count'),bgs=[...document.querySelectorAll('.bg')];
+const deck=$('#deck'),kplay=$('#kplay'),kcnt=$('#kcnt');
+let rate=1;try{rate=+localStorage.getItem('yuhi_story_rate')||1}catch(e){}
+const RATES=[0.75,1,1.25,1.5,2];
+let held=false,i=-1,snd=false,auto=false,typing=null,full='',audio=null,stopAt=0,autoT=null,raf=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mm=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)};
+
+async function loadAudio(){
+  $('#load').textContent='朗読を読みこんでいます…';
+  try{
+    const r=await fetch('rodoku_ep1_head.mp3');const b=await r.blob();
+    audio=new Audio(URL.createObjectURL(b));audio.preload='auto';audio.playbackRate=rate;const sd=()=>{if(audio.duration)$('#kdur').textContent='/ '+mm(audio.duration)};audio.addEventListener('loadedmetadata',sd);audio.addEventListener('durationchange',sd);
+    audio.addEventListener('play',()=>{state(true);tick()});
+    audio.addEventListener('pause',()=>{state(false);cancelAnimationFrame(raf)});
+    $('#load').textContent='';
+  }catch(e){$('#load').textContent='朗読を読みこめませんでした。字だけで読めます。';snd=false;}
+}
+/* 朗読の位置を毎フレーム見る。自動のときは止めずに流し、位置に合わせて字幕を送る（行ごとに止めて巻き戻すと頭がだぶるため） */
+function tick(){
+  if(!audio||audio.paused)return;
+  const t=audio.currentTime;kcnt.textContent=mm(t);drawSeek();
+  if(auto){
+    while(i+1<L.length&&t>=L[i+1].s)show(i+1,true);
+    if(i===L.length-1&&t>=L[i].e){audio.pause();setTimeout(end,600);return}
+  }else if(stopAt&&t>=stopAt){audio.pause();stopAt=0;return}
+  raf=requestAnimationFrame(tick);
+}
+/* 一時停止中は、ボタンを ⏸ に変えて押しこんだままにする（止めた＝■ や行の終わりとは見分けがつくように） */
+function state(on){if(on)held=false;deck.classList.toggle('on',on);deck.classList.toggle('held',held);kplay.setAttribute('aria-pressed',String(on||held));kplay.querySelector('span').textContent=held?'⏸':'▶';kplay.setAttribute('aria-label',on?'一時停止する':held?'一時停止中。押すと続きから再生':'再生する');$('#playing').classList.toggle('hide',!on);$('#playing').textContent='♪ 朗読が流れています'}
+function label(){$('#bSnd').textContent='朗読：'+(snd?'入':'切');$('#bSnd').setAttribute('aria-pressed',snd);$('#bAuto').textContent='自動で進む：'+(auto?'入':'切');$('#bAuto').setAttribute('aria-pressed',auto);deck.classList.toggle('hide',!(snd&&audio))}
+function setBg(k){bgs.forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+function finishType(){if(typing){clearInterval(typing);typing=null;line.textContent=full;}}
+/* スライダー：朗読の位置を動かすと、その位置で読まれている行へ字幕も移る */
+const sk=$('#kseek');let drag=false;
+function drawSeek(){if(!audio||!audio.duration||drag)return;const f=audio.currentTime/audio.duration;sk.value=Math.round(f*1000);sk.style.setProperty('--kp',(f*100).toFixed(1)+'%')}
+function lineAt(tm){let k=0;for(let j=0;j<L.length;j++){if(L[j].s<=tm+0.05)k=j;else break}return k}
+sk.addEventListener('click',e=>e.stopPropagation());sk.addEventListener('pointerdown',e=>e.stopPropagation());
+sk.addEventListener('input',e=>{e.stopPropagation();if(!audio||!audio.duration)return;drag=true;const tm=audio.duration*sk.value/1000;sk.style.setProperty('--kp',sk.value/10+'%');audio.currentTime=tm;kcnt.textContent=mm(tm);const k=lineAt(tm);if(k!==i)show(k,true);if(!auto)stopAt=L[k].e});
+sk.addEventListener('change',e=>{drag=false;drawSeek()});
+function playLine(){const x=L[i];audio.currentTime=x.s;stopAt=auto?0:x.e;audio.play().catch(()=>{})}
+/* fromAudio: 朗読の位置から送られたとき（巻き戻さない） */
+function show(n,fromAudio){
+  clearTimeout(autoT);finishType();
+  if(n>=L.length){end();return}
+  i=Math.max(0,n);const x=L[i];savePos();
+  setBg(x.bg);who.textContent=x.who;line.className=x.who?'':'narr';
+  count.textContent=(i+1)+' / '+L.length;$('#back').style.opacity=i===0?.35:1;
+  full=x.t;
+  const sp=snd&&audio?Math.min(60,(x.e-x.s)*1000/rate/full.length*0.8):38;
+  if(reduce){line.textContent=full}else{let k=0;line.textContent='';typing=setInterval(()=>{k+=1;line.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=null;if(!(snd&&audio))textDone();}},sp);}
+  if(snd&&audio&&!fromAudio)playLine();
+  else if(!(snd&&audio)&&reduce)textDone();
+}
+function textDone(){if(auto){clearTimeout(autoT);autoT=setTimeout(()=>show(i+1),1600);}}
+function next(){if(typing&&!(snd&&audio)){finishType();textDone();return}show(i+1)}
+function end(){if(audio)audio.pause();$('#end').classList.remove('hide')}
+async function begin(withSound,from){
+  snd=withSound;
+  if(snd&&!audio){await loadAudio()}
+  auto=!!(snd&&audio);label();
+  $('#start').classList.add('hide');show(from||0);
+}
+
+/* 続きから読む：読んだ行を端末に覚えておく（ほかの読み物アプリでは当たり前。事例の調査 12/9） */
+const KEY='yuhi_story_ep1';
+function savePos(){try{localStorage.setItem(KEY,JSON.stringify({i:i,snd:snd}))}catch(e){}}
+function loadPos(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+/* 目次：見本は第一話の冒頭だけ。場面は、場所が変わる所（面接→追浜の工場）で分けた */
+const SCENES=[{n:'場面 1',i:0},{n:'場面 2',i:25}];
+function openToc(){
+  const b=$('#tocBody');b.innerHTML='';
+  const ep=document.createElement('div');ep.className='ep';const h=document.createElement('h3');h.textContent='第一話（冒頭）';ep.append(h);
+  SCENES.forEach((s,k)=>{const nx=SCENES[k+1]?SCENES[k+1].i:L.length;const btn=document.createElement('button');btn.type='button';btn.className='sc'+(i>=s.i&&i<nx?' cur':'');
+    const sm=document.createElement('small');sm.textContent=s.n+'・'+(s.i+1)+'〜'+nx+'行目'+(i>=s.i&&i<nx?'（いまここ）':'');btn.append(sm,L[s.i].t.slice(0,22)+'…');
+    btn.addEventListener('click',()=>{$('#toc').classList.remove('open');if(!$('#start').classList.contains('hide')){begin(snd||false,s.i)}else{$('#end').classList.add('hide');show(s.i)}});ep.append(btn)});
+  b.append(ep);
+  const off=document.createElement('div');off.className='ep off';const h2=document.createElement('h3');h2.textContent='第二話〜第十話';const p=document.createElement('p');p.className='offnote';p.textContent='この見本には入っていません。';off.append(h2,p);b.append(off);
+  $('#toc').classList.add('open');
+}
+$('#chap').addEventListener('click',e=>{e.stopPropagation();openToc()});
+$('#tocx').addEventListener('click',()=>$('#toc').classList.remove('open'));
+(function(){const s=loadPos();if(s&&s.i>0&&s.i<L.length){$('#sCont').classList.remove('hide');$('#sContNote').classList.remove('hide');$('#sContNote').textContent=(s.i+1)+'行目から（'+(s.snd?'朗読つき':'字だけ')+'）';$('#sSnd').classList.replace('tkt','ghost');$('#sSnd').textContent='はじめから（朗読つき）';$('#sTxt').textContent='はじめから（字だけ）';
+  $('#sCont').addEventListener('click',()=>begin(!!s.snd,s.i));}})();
+$('#sSnd').addEventListener('click',()=>begin(true));
+$('#sTxt').addEventListener('click',()=>begin(false));
+$('#next').addEventListener('click',e=>{e.stopPropagation();next()});
+$('#back').addEventListener('click',e=>{e.stopPropagation();if(i>0)show(i-1)});
+$('#box').addEventListener('click',e=>{if(!e.target.closest('#deck'))next()});
+$('#stage').addEventListener('click',e=>{if($('#app').classList.contains('pic')){picOff();return}if(!e.target.closest('#top'))next()});
+/* 表示の設定：文字の大きさ（端末に覚える）と、絵だけ見る */
+let fs=18;try{fs=+localStorage.getItem('yuhi_story_fs')||18}catch(e){}
+function setFs(s){fs=s;line.style.fontSize=s+'px';$('#vprev').style.fontSize=s+'px';document.querySelectorAll('#vsize .vopt').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===s)));try{localStorage.setItem('yuhi_story_fs',s)}catch(e){}}
+setFs([16,18,21,25].includes(fs)?fs:18);
+document.querySelectorAll('#vsize .vopt').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setFs(+b.dataset.s)}));
+$('#bView').addEventListener('click',e=>{e.stopPropagation();$('#view').classList.add('open')});
+$('#viewx').addEventListener('click',e=>{e.stopPropagation();$('#view').classList.remove('open')});
+$('#view').addEventListener('click',e=>e.stopPropagation());
+function picOn(){$('#view').classList.remove('open');$('#app').classList.add('pic');const h=$('#pichint');h.classList.remove('hide');h.style.animation='none';h.offsetWidth;h.style.animation=''}
+function picOff(){$('#app').classList.remove('pic');$('#pichint').classList.add('hide')}
+let bx='solid';try{bx=localStorage.getItem('yuhi_story_bx')||'solid'}catch(e){}
+function setBx(v){bx=v;const a=$('#app');a.classList.remove('bx-mid','bx-thin');if(v!=='solid')a.classList.add('bx-'+v);document.querySelectorAll('#vbox .vopt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.b===v)));try{localStorage.setItem('yuhi_story_bx',v)}catch(e){}}
+setBx(['thin','mid','solid'].includes(bx)?bx:'solid');
+document.querySelectorAll('#vbox .vopt').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setBx(b.dataset.b)}));
+$('#bPic').addEventListener('click',e=>{e.stopPropagation();picOn()});
+/* 機材のボタン：▶ は押すと再生、もう一度で一時停止（販売サイトの朗読プレイヤーと同じ）。■ は止めて、この行の頭へ */
+kplay.addEventListener('click',e=>{e.stopPropagation();if(!audio)return;if(audio.paused){if(!auto&&(audio.currentTime>=L[i].e-.05||audio.currentTime<L[i].s-.05)){playLine()}else{stopAt=auto?0:L[i].e;audio.play().catch(()=>{})}}else{held=true;audio.pause()}});
+/* 速さ：0.75→1.0→1.25→1.5→2.0 と押すたびに変わる。声の高さは変えない */
+function setRate(r){rate=r;if(audio){audio.playbackRate=r;audio.preservesPitch=true}$('#kspd span').textContent=r.toFixed(r%1&&r!==1.25&&r!==0.75?1:(r===1.25||r===0.75?2:1))+'×';$('#kspd').setAttribute('aria-label','朗読の速さ。いまは '+r+' 倍。押すと変わる');try{localStorage.setItem('yuhi_story_rate',r)}catch(e){}}
+$('#kspd').addEventListener('click',e=>{e.stopPropagation();setRate(RATES[(RATES.indexOf(rate)+1)%RATES.length]||1)});
+setRate(RATES.includes(rate)?rate:1);
+$('#kstop').addEventListener('click',e=>{e.stopPropagation();if(!audio)return;held=false;audio.pause();state(false);audio.currentTime=L[i].s;kcnt.textContent=mm(L[i].s);drawSeek()});
+$('#bAuto').addEventListener('click',()=>{auto=!auto;label();if(snd&&audio){stopAt=auto?0:L[i].e}else if(auto&&!typing)textDone();else clearTimeout(autoT)});
+$('#bSnd').addEventListener('click',async()=>{snd=!snd;if(snd&&!audio)await loadAudio();label();if(snd&&audio&&i>=0)playLine();else if(audio)audio.pause()});
+$('#bLog').addEventListener('click',()=>{$('#logBody').innerHTML='';L.slice(0,i+1).forEach(x=>{const p=document.createElement('p');if(x.who){const b=document.createElement('b');b.textContent=x.who;p.append(b)}p.append(x.t);$('#logBody').append(p)});$('#log').classList.add('open');$('#log').scrollTop=1e6});
+$('#logx').addEventListener('click',()=>$('#log').classList.remove('open'));
+$('#buyNet').addEventListener('click',e=>e.preventDefault());
+$('#again').addEventListener('click',()=>{$('#end').classList.add('hide');show(0)});
+document.addEventListener('keydown',e=>{if($('#app').classList.contains('pic')){picOff();e.preventDefault();return}if(e.key==='Escape'){$('#view').classList.remove('open')}
+if($('#start').classList.contains('hide')&&$('#end').classList.contains('hide')){if(e.key===' '&&audio&&snd){e.preventDefault();kplay.click()}else if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'&&i>0)show(i-1)}});
+}
+</script>
+</body>
+</html>
