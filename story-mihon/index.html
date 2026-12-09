@@ -200,15 +200,14 @@ html,body{touch-action:manipulation}
 #more.on{opacity:1;animation:mo 2.4s ease-in-out infinite}@keyframes mo{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){#more.on{animation:none}}
 #row{grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:6px}
-#row .mini{min-height:52px;font-size:14px;letter-spacing:.04em;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;white-space:nowrap;background:rgba(14,14,15,.84);border:1px solid rgba(255,255,255,.5);color:var(--ink)}
-#row #bLog{margin-right:6px}
+#row .mini{min-height:52px;font-size:14px;letter-spacing:0;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;white-space:nowrap;background:rgba(14,14,15,.84);border:1px solid rgba(255,255,255,.5);color:var(--ink)}
 #row .tg .ts{display:flex;align-items:center;gap:5px;font:12px "Hiragino Sans",sans-serif;color:var(--sub)}
 #row .tg .ts b{font-weight:400}
 #row .tg .ts i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
 #row .tg[aria-pressed=true]{background:rgba(14,14,15,.84);border:2px solid var(--shu);color:#fff}
 #row .tg[aria-pressed=true] .ts{color:var(--shu);font-weight:600}
 #row .tg[aria-pressed=true] .ts i{background:currentColor;box-shadow:0 0 6px currentColor}
-@media (max-width:359px){#box{padding-left:12px;padding-right:12px}#row{gap:4px}#row .mini{font-size:12.5px;letter-spacing:0}#row #bLog{margin-right:2px}}
+@media (max-width:359px){#box{padding-left:12px;padding-right:12px}#row{gap:4px}#row .mini{font-size:12.5px;letter-spacing:0}}
 #ov{bottom:0}
 #ovbar{bottom:12px}
 #ovspd{min-height:40px;padding:6px 16px}
