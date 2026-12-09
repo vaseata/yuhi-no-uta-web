@@ -190,6 +190,32 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
 #row #chap{position:static;z-index:auto}
 #row .mini{min-height:44px;padding:0 .2em;letter-spacing:.04em;font-size:12px;white-space:nowrap}
 .bg.cover{top:14px}
+/* 12/9 討議で直した所：字の所＝次への印・入切は形でも分ける・字を大きく・層は下の列にかぶせない */
+html,body{touch-action:manipulation}
+.sro{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;border:0}
+#back,#next{display:block!important;position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;overflow:hidden;clip:rect(0 0 0 0);padding:0!important;border:0!important}
+#meta{justify-content:space-between;align-items:center;min-height:20px}
+#count{flex:none;font-size:13px}
+#more{font:12px "Hiragino Sans",sans-serif;color:var(--shu);letter-spacing:.06em;opacity:0;transition:opacity .3s}
+#more.on{opacity:1;animation:mo 2.4s ease-in-out infinite}@keyframes mo{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#more.on{animation:none}}
+#row{grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:6px}
+#row .mini{min-height:52px;font-size:14px;letter-spacing:.04em;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;white-space:nowrap;background:rgba(14,14,15,.84);border:1px solid rgba(255,255,255,.5);color:var(--ink)}
+#row #bLog{margin-right:6px}
+#row .tg .ts{display:flex;align-items:center;gap:5px;font:12px "Hiragino Sans",sans-serif;color:var(--sub)}
+#row .tg .ts b{font-weight:400}
+#row .tg .ts i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
+#row .tg[aria-pressed=true]{background:rgba(14,14,15,.84);border:2px solid var(--shu);color:#fff}
+#row .tg[aria-pressed=true] .ts{color:var(--shu);font-weight:600}
+#row .tg[aria-pressed=true] .ts i{background:currentColor;box-shadow:0 0 6px currentColor}
+@media (max-width:359px){#box{padding-left:12px;padding-right:12px}#row{gap:4px}#row .mini{font-size:12.5px;letter-spacing:0}#row #bLog{margin-right:2px}}
+#ov{bottom:0}
+#ovbar{bottom:12px}
+#ovspd{min-height:40px;padding:6px 16px}
+#ovskip{font-size:12px}
+#tocx,#logx{top:calc(12px + env(safe-area-inset-top));min-height:44px}
+#start .howto{font-size:14px;line-height:1.9;color:var(--ink);word-break:keep-all;margin:4px 0 0}
+#start .howto b{color:var(--shu);font-weight:600}
 </style>
 </head>
 <body>
@@ -201,7 +227,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
     <div class="bg" data-k="oppama" style="background-image:url(oppama.jpg)"></div>
 
   </div>
-  <div id="box" aria-live="polite">
+  <div id="box">
     <div id="whorow"><span id="who"></span><span id="playing" class="hide">♪ 朗読が流れています</span></div>
     <div class="deck hide" id="deck" role="group" aria-label="朗読の操作">
       <span class="spk" aria-hidden="true"></span>
@@ -211,19 +237,20 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
       <input type="range" class="kseek" id="kseek" min="0" max="1000" step="1" value="0" aria-label="朗読の位置（戻す・進める）。字幕もその位置へ移ります"/>
     </div>
     <div id="line"></div>
-    <div id="meta"><span id="count"></span></div>
-    <div id="row" role="toolbar" aria-label="読むための操作">
+    <div id="meta"><span id="more" aria-hidden="true"></span><span id="count"></span></div>
+    <p id="sr" class="sro" aria-live="polite"></p>
+    <div id="row" role="group" aria-label="読むための操作">
       <button type="button" id="chap" class="mini">目次</button>
-      <button class="mini" id="bLog" type="button">読んだ所</button>
-      <button class="mini" id="bAuto" type="button" aria-pressed="false">自動：切</button>
-      <button class="mini" id="bSnd" type="button" aria-pressed="false">朗読：切</button>
-      <button class="mini" id="bView" type="button" aria-label="文字の大きさ・絵だけ見る">Aa 表示</button>
-      <button class="btn" id="back" type="button">戻る</button>
-      <button class="btn tkt sm" id="next" type="button" data-stub="›">次へ</button>
+      <button class="mini" id="bLog" type="button">読み返す</button>
+      <button class="mini tg" id="bSnd" type="button" aria-pressed="false" aria-label="朗読"><span class="tn" aria-hidden="true">朗読</span><span class="ts" aria-hidden="true"><i></i><b>切</b></span></button>
+      <button class="mini tg" id="bAuto" type="button" aria-pressed="false" aria-label="自動で進む"><span class="tn" aria-hidden="true">自動</span><span class="ts" aria-hidden="true"><i></i><b>切</b></span></button>
+      <button class="mini" id="bView" type="button" aria-label="文字・絵（文字の大きさ・字幕の枠・絵だけ見る）">文字・絵</button>
+      <button class="btn" id="back" type="button" aria-label="前の文へ">戻る</button>
+      <button class="btn tkt sm" id="next" type="button" data-stub="›" aria-label="次の文へ">次へ</button>
     </div>
   </div>
   <div id="ov" aria-label="朗読の操作">
-    <button type="button" id="ovskip" aria-label="とばして、試し読みの終わりへ"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5.5v13l9.5-6.5z" fill="currentColor"/><rect x="16" y="5.5" width="3" height="13" rx=".8" fill="currentColor"/></svg></span>スキップ</button>
+    <button type="button" id="ovskip" aria-label="試し読みの最後へとばす"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5.5v13l9.5-6.5z" fill="currentColor"/><rect x="16" y="5.5" width="3" height="13" rx=".8" fill="currentColor"/></svg></span>最後へ</button>
     <p id="ovhint"></p>
     <div id="ovl" class="ovside" aria-hidden="true">‹</div><div id="ovr" class="ovside" aria-hidden="true">›</div>
     <div id="ovc"><button type="button" id="ovplay"></button><button type="button" id="ovspd" aria-label="朗読の速さ。押すと変わる">1.0×</button></div>
@@ -261,7 +288,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
     <button class="btn tkt hide" id="sCont" type="button" data-stub="続き">続きから読む</button><p class="note hide" id="sContNote" style="margin-top:-6px"></p>
     <button class="btn tkt" id="sSnd" type="button" data-stub="朗読&#10;つき">朗読を聴きながら読む</button>
     <button class="btn ghost" id="sTxt" type="button">字だけで読む</button>
-    <p style="font-size:15px;color:var(--ink)">画面を押すと、一時停止・速さ・スキップの操作が出ます。</p><p class="note">朗読は音が出ます。音量にご注意ください。</p>
+    <p class="howto"><b>朗読つき</b>　朗読に合わせて進みます。<wbr>止めるときは画面を押します。<br><b>字だけ</b>　字の所を押すと、<wbr>次の文へ進みます。</p><p class="note">朗読は音が出ます。音量にご注意ください。</p>
     <p class="note" id="load"></p>
   </div>
   <div id="end" class="hide">
@@ -296,7 +323,7 @@ async function loadAudio(){
     audio.addEventListener('play',()=>{state(true);tick()});
     audio.addEventListener('pause',()=>{state(false);cancelAnimationFrame(raf)});
     $('#load').textContent='';
-  }catch(e){$('#load').textContent='朗読を読みこめませんでした。字だけで読めます。';snd=false;}
+  }catch(e){$('#load').textContent='朗読を読みこめませんでした。字だけで読めます（字の所を押すと次の文へ）。';snd=false;}
 }
 /* 朗読の位置を毎フレーム見る。自動のときは止めずに流し、位置に合わせて字幕を送る（行ごとに止めて巻き戻すと頭がだぶるため） */
 function tick(){
@@ -309,10 +336,11 @@ function tick(){
   raf=requestAnimationFrame(tick);
 }
 /* 一時停止中は、ボタンを ⏸ に変えて押しこんだままにする（止めた＝■ や行の終わりとは見分けがつくように） */
-function state(on){if(on)held=false;deck.classList.toggle('on',on);deck.classList.toggle('held',held);kplay.setAttribute('aria-pressed',String(on||held));kplay.querySelector('span').textContent=held?'⏸':'▶';kplay.setAttribute('aria-label',on?'一時停止する':held?'一時停止中。押すと続きから再生':'再生する');$('#playing').classList.toggle('hide',!on&&!held);$('#playing').textContent=on?'♪ 朗読が流れています':'⏸ 一時停止中（画面を押すと操作）';ovSync()}
-function label(){$('#bSnd').textContent='朗読：'+(snd?'入':'切');$('#bSnd').setAttribute('aria-pressed',snd);$('#bAuto').textContent='自動：'+(auto?'入':'切');$('#bAuto').setAttribute('aria-pressed',auto);deck.classList.toggle('hide',!(snd&&audio))}
+function state(on){if(on)held=false;deck.classList.toggle('on',on);deck.classList.toggle('held',held);kplay.setAttribute('aria-pressed',String(on||held));kplay.querySelector('span').textContent=held?'⏸':'▶';kplay.setAttribute('aria-label',on?'一時停止する':held?'一時停止中。押すと続きから再生':'再生する');$('#playing').classList.toggle('hide',!held);$('#playing').textContent='⏸ 一時停止中（画面を押すと操作）';updMore();ovSync()}
+function tg(id,on){const b=$(id);b.querySelector('.ts b').textContent=on?'入':'切';b.setAttribute('aria-pressed',String(on))}
+function label(){tg('#bSnd',snd);tg('#bAuto',auto);updMore();deck.classList.toggle('hide',!(snd&&audio))}
 function setBg(k){bgs.forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
-function finishType(){if(typing){clearInterval(typing);typing=null;line.textContent=full;}}
+function finishType(){if(typing){clearInterval(typing);typing=null;line.textContent=full;updMore()}}
 /* スライダー：朗読の位置を動かすと、その位置で読まれている行へ字幕も移る */
 const sk=$('#kseek');let drag=false;
 function drawSeek(){if(!audio||!audio.duration||drag)return;const f=audio.currentTime/audio.duration;sk.value=Math.round(f*1000);sk.style.setProperty('--kp',(f*100).toFixed(1)+'%')}
@@ -328,13 +356,14 @@ function show(n,fromAudio){
   i=Math.max(0,n);const x=L[i];savePos();
   setBg(x.bg);who.textContent=x.who;line.className=x.who?'':'narr';
   count.textContent=(i+1)+' / '+L.length;$('#back').style.opacity=i===0?.35:1;
-  full=x.t;
+  full=x.t;if(!(snd&&audio&&auto))$('#sr').textContent=(x.who?x.who+'、':'')+x.t;
   const sp=snd&&audio?Math.min(60,(x.e-x.s)*1000/rate/full.length*0.8):38;
-  if(reduce){line.textContent=full}else{let k=0;line.textContent='';typing=setInterval(()=>{k+=1;line.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=null;if(!(snd&&audio))textDone();}},sp);}
+  if(reduce){line.textContent=full}else{let k=0;line.textContent='';typing=setInterval(()=>{k+=1;line.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=null;updMore();if(!(snd&&audio))textDone();}},sp);}
   if(snd&&audio&&!fromAudio)playLine();
   else if(!(snd&&audio)&&reduce)textDone();
 }
-function textDone(){if(auto){clearTimeout(autoT);autoT=setTimeout(()=>show(i+1),1600);}}
+/* 字だけの自動：文の長さに合わせて待つ（12/9 討議：1.6秒一定では長い文が読み切れない） */
+function textDone(){updMore();if(auto){clearTimeout(autoT);autoT=setTimeout(()=>show(i+1),1000+full.length*110);}}
 function next(){if(typing&&!(snd&&audio)){finishType();textDone();return}show(i+1)}
 function end(){if(audio)audio.pause();$('#end').classList.remove('hide')}
 async function begin(withSound,from){
@@ -368,7 +397,9 @@ $('#sSnd').addEventListener('click',()=>begin(true));
 $('#sTxt').addEventListener('click',()=>begin(false));
 $('#next').addEventListener('click',e=>{e.stopPropagation();next()});
 $('#back').addEventListener('click',e=>{e.stopPropagation();if(i>0)show(i-1)});
-$('#box').addEventListener('click',e=>{if(e.target.closest('#row'))return;ovOpen()});
+/* 字の所を押す：自動が切なら次の文へ（字だけ・1文ずつ止める時）。自動で流れている時は操作の層（12/9 討議） */
+let lastTap=0;
+$('#box').addEventListener('click',e=>{if(e.target.closest('#row'))return;const n=Date.now();if(n-lastTap<300)return;lastTap=n;if(!auto){next();return}ovOpen()});
 $('#stage').addEventListener('click',e=>{if($('#app').classList.contains('pic')){picOff();return}if(!e.target.closest('#top'))ovOpen()});
 /* 表示の設定：文字の大きさ（端末に覚える）と、絵だけ見る */
 let fs=18;try{fs=+localStorage.getItem('yuhi_story_fs')||18}catch(e){}
@@ -393,12 +424,13 @@ $('#kspd').addEventListener('click',e=>{e.stopPropagation();setRate(RATES[(RATES
 setRate(RATES.includes(rate)?rate:1);
 $('#kstop').addEventListener('click',e=>{e.stopPropagation();if(!audio)return;held=false;audio.pause();state(false);audio.currentTime=L[i].s;kcnt.textContent=mm(L[i].s);drawSeek()});
 $('#bAuto').addEventListener('click',()=>{auto=!auto;label();if(snd&&audio){stopAt=auto?0:L[i].e}else if(auto&&!typing)textDone();else clearTimeout(autoT)});
-$('#bSnd').addEventListener('click',async()=>{snd=!snd;if(snd&&!audio)await loadAudio();label();if(snd&&audio&&i>=0)playLine();else if(audio)audio.pause()});
+$('#bSnd').addEventListener('click',async()=>{snd=!snd;if(snd&&!audio)await loadAudio();if(snd&&audio)auto=true;label();if(snd&&audio&&i>=0)playLine();else if(audio)audio.pause()});
 $('#bLog').addEventListener('click',()=>{$('#logBody').innerHTML='';L.slice(0,i+1).forEach(x=>{const p=document.createElement('p');if(x.who){const b=document.createElement('b');b.textContent=x.who;p.append(b)}p.append(x.t);$('#logBody').append(p)});$('#log').classList.add('open');$('#log').scrollTop=1e6});
 $('#logx').addEventListener('click',()=>$('#log').classList.remove('open'));
 $('#buyNet').addEventListener('click',e=>e.preventDefault());
 $('#again').addEventListener('click',()=>{$('#end').classList.add('hide');show(0)});
-document.addEventListener('keydown',e=>{if($('#app').classList.contains('pic')){picOff();e.preventDefault();return}if(e.key==='Escape'){$('#view').classList.remove('open')}
+document.addEventListener('keydown',e=>{if($('#app').classList.contains('pic')){picOff();e.preventDefault();return}if(e.key==='Escape'){['#view','#toc','#log'].forEach(s=>$(s).classList.remove('open'));ovClose();return}
+if(e.target.closest&&e.target.closest('button,input,a'))return;if(['#toc','#log','#view'].some(s=>$(s).classList.contains('open')))return;
 if($('#start').classList.contains('hide')&&$('#end').classList.contains('hide')){if(e.key===' '){e.preventDefault();ovToggle()}else if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'&&i>0)show(i-1)}});
 /* 画面に重なる操作の層（12/9）。⏸／▶・速さ・スキップ・位置。左右を押すと前・次のセリフ、まん中で閉じる。再生になったら3秒で消える（12/9 矢貫） */
 const ov=$('#ov'),ovplay=$('#ovplay'),ovseek=$('#ovseek');let ovT=0,ovDrag=false;
@@ -407,9 +439,10 @@ function hasA(){return !!(snd&&audio)}
 function isPlaying(){return hasA()?!audio.paused:auto}
 function ovDraw(){if(!ov.classList.contains('open')||ovDrag||!hasA()||!audio.duration)return;const f=audio.currentTime/audio.duration;ovseek.value=Math.round(f*1000);ovseek.style.setProperty('--p',(f*100).toFixed(1)+'%');$('#ovt').textContent=mm(audio.currentTime)}
 function ovSync(){const p=isPlaying();ovplay.innerHTML=p?IC.pause:IC.play;ovplay.setAttribute('aria-label',p?'一時停止する':'再生する');ov.classList.toggle('noaud',!hasA());$('#ovspd').textContent=$('#kspd span').textContent;$('#ovspd').style.display=hasA()?'':'none';if(hasA()&&audio.duration)$('#ovd').textContent=mm(audio.duration);
-  $('#ovhint').textContent=hasA()?'朗読に合わせて、ひとりでに進みます。\n左右を押すと、前・次のセリフへ。':'▶ を押すと、ひとりでに進みます。\n左右を押すと、前・次のセリフへ。';ovDraw()}
+  $('#ovhint').textContent=hasA()?'朗読に合わせて、ひとりでに進みます。\n左右を押すと、前・次の文へ。':'▶ を押すと、ひとりでに進みます。\n字の所を押すと、次の文へ。';ovDraw()}
 function ovArm(){clearTimeout(ovT);if(isPlaying())ovT=setTimeout(ovClose,3000)}
-function ovOpen(){if($('#app').classList.contains('pic'))return;ov.classList.add('open');ovSync();ovArm()}
+function ovFit(){const a=$('#app').getBoundingClientRect(),r=$('#row').getBoundingClientRect();ov.style.bottom=Math.max(0,a.bottom-r.top+8)+'px'}
+function ovOpen(){if($('#app').classList.contains('pic'))return;ovFit();ov.classList.add('open');ovSync();ovArm()}
 function ovClose(){ov.classList.remove('open');clearTimeout(ovT)}
 function ovToggle(){if(hasA()){if(audio.paused){if(!auto&&(audio.currentTime>=L[i].e-.05||audio.currentTime<L[i].s-.05)){playLine()}else{stopAt=auto?0:L[i].e;audio.play().catch(()=>{})}}else{held=true;audio.pause()}}else{auto=!auto;label();if(auto){if(!typing)textDone()}else clearTimeout(autoT)}ovSync();ovArm()}
 ovplay.addEventListener('click',e=>{e.stopPropagation();ovToggle()});
@@ -418,7 +451,10 @@ $('#ovskip').addEventListener('click',e=>{e.stopPropagation();ovClose();clearTim
 ['pointerdown','click'].forEach(k=>ovseek.addEventListener(k,e=>e.stopPropagation()));
 ovseek.addEventListener('input',e=>{if(!hasA()||!audio.duration)return;ovDrag=true;clearTimeout(ovT);const tm=audio.duration*ovseek.value/1000;ovseek.style.setProperty('--p',ovseek.value/10+'%');audio.currentTime=tm;$('#ovt').textContent=mm(tm);const k=lineAt(tm);if(k!==i)show(k,true);if(!auto)stopAt=L[k].e});
 ovseek.addEventListener('change',()=>{ovDrag=false;ovDraw();ovArm()});
-ov.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('button,input'))return;const r=ov.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.3){if(i>0)show(i-1);ovSync();ovArm()}else if(x>.7){next();ovSync();ovArm()}else ovClose()});
+ov.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('button,input'))return;const r=ov.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.3){if(i>0)show(i-1);ovClose()}else if(x>.7){next();ovClose()}else ovClose()});
+/* 「押すと次へ」の印（▼）：自動が切で、文が出きって待っている時だけ。最初の2回は言葉も添える */
+let moreN=0,moreLast=-1;
+function updMore(){const m=$('#more');if(!m)return;const wait=!auto&&!typing&&i>=0&&!(snd&&audio&&!audio.paused);m.classList.toggle('on',wait);if(wait&&moreLast!==i){moreLast=i;moreN++}m.textContent=wait?(moreN<=2?'字を押すと次へ ▼':'▼'):''}
 }
 </script>
 </body>
