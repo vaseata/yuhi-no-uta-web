@@ -202,15 +202,16 @@ html,body{touch-action:manipulation}
 /* 下の列（12/9 矢貫「世界観に影響しない、ミニマルでシンプルに」）：枠も地も無い文字だけのボタン。押せる広さは高さ44px＋左右の余白で取る。入っている朗読・自動だけ、朱の塗り（入・切の字は出さない） */
 #row{display:flex;justify-content:space-between;align-items:center;gap:0;margin:10px 0 0;padding-top:4px}
 #row .mini{position:relative;flex:none;min-height:44px;height:44px;padding:0;margin:0;border:0;background:transparent;color:rgba(243,238,228,.72);font-size:14px;letter-spacing:.14em;line-height:44px;white-space:nowrap;transition:color .2s,background-color .2s}
-#row .mini:not(.tg){margin-right:-.14em}
+#row .mini:not([aria-pressed=true]){margin-right:-.14em}
 #row .mini:hover{color:var(--ink)}
 #row .mini:active{color:var(--ink);background:rgba(243,238,228,.06)}
 /* 間隔は一定（12/9 矢貫）：見えている端（字の端・朱の帯の端）どうしが等しく空くよう、朗読・自動は帯の分だけ左右に余白を持ち、列は端から端へ均等に配る。押せる広さは見えない ::before で左右に広げる */
-#row .tg{padding:0 10px}
+#row .tg{padding:0;transition:color .2s,padding .2s}
+#row .tg[aria-pressed=true]{padding:0 10px}
 #row .mini::before{content:"";position:absolute;inset:0 -7px}
 #row .tg[aria-pressed=true]{background:linear-gradient(#c4522f,#c4522f) center/100% 30px no-repeat;color:#fff;border:0}
 #row .tg[aria-pressed=true]:active{background:linear-gradient(#b34a29,#b34a29) center/100% 30px no-repeat}
-@media (max-width:359px){#box{padding-left:12px;padding-right:12px}#row .mini{font-size:13px;letter-spacing:.08em}#row .tg{padding:0 8px}#row .mini::before{inset:0 -5px}}
+@media (max-width:359px){#box{padding-left:12px;padding-right:12px}#row .mini{font-size:13px;letter-spacing:.08em}#row .mini:not([aria-pressed=true]){margin-right:-.08em}#row .tg[aria-pressed=true]{padding:0 8px}#row .mini::before{inset:0 -5px}}
 #ov{bottom:0}
 #ovbar{bottom:12px}
 #ovspd{min-height:40px;padding:6px 16px}
