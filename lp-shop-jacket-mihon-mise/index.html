@@ -1268,15 +1268,15 @@ html.js .in .fpr:nth-child(2){transition-delay:.05s}html.js .in .fpr:nth-child(3
 /* 雪の分だけ、ボタンの字を少し下げる */
 .jsnowy.tk-g a.cta.xl{padding-top:16px}
 /* 取り扱い店舗のクリスマス（2026-12-09）: 軒先の豆電球・写真に積もった雪・紙の札「贈りものに」 */
-.sxmas{position:relative;padding-top:168px!important}
-.sgar{position:absolute;left:0;right:0;top:0;height:160px;overflow:hidden;pointer-events:none;z-index:3}
+.sxmas{position:relative;padding-top:104px!important}   /* 電飾の下に少しだけ間（矢貫 2026-12-09「上部の空きが広すぎ」） */
+.sgar{position:absolute;left:0;right:0;top:0;height:64px;overflow:hidden;pointer-events:none;z-index:3}
 .sgar .jgar{position:absolute;top:0;height:64px;filter:drop-shadow(0 1px 1.5px rgba(29,27,25,.3))}
 .smk{position:absolute;top:16px;width:var(--s);margin-left:calc(var(--s)/-2);transform-origin:50% 0;transform:rotate(var(--r));animation:ssw 7s ease-in-out var(--dl) infinite}
 .smk::before{content:"";display:block;width:1px;height:var(--l);margin:0 auto;background:rgba(29,27,25,.45)}
 .smk svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px rgba(29,27,25,.2))}
 @keyframes ssw{0%,100%{transform:rotate(var(--r))}50%{transform:rotate(calc(var(--r) * -1))}}
 @media(prefers-reduced-motion:reduce){.smk{animation:none}}
-@media(max-width:899px){.sxmas{padding-top:150px!important}.smk:not(.smk-m){display:none}}
+@media(max-width:899px){.sxmas{padding-top:88px!important}.smk:not(.smk-m){display:none}}
 /* 降る紋切り（2026-12-09）: 欄の全体に、中身より下の層で。白い札や写真の下をくぐって落ちる */
 .sxmas>.wrap{position:relative;z-index:1}
 .sfall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
