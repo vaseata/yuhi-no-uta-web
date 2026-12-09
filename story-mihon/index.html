@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
 #stage{position:relative;flex:1;overflow:hidden;background:#151311}
 .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease}
 .bg.on{opacity:1}
-.bg.cover{background-size:contain;background-repeat:no-repeat;background-color:#121110}
+.bg.cover{top:58px;background-size:contain;background-repeat:no-repeat;background-position:center top;background-color:transparent}
 .bg.none{background:radial-gradient(ellipse at 50% 40%,#2a2622 0%,#121110 75%)}
 #stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,var(--bg))}
 #chap{position:absolute;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:3}
