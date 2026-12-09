@@ -199,15 +199,14 @@ html,body{touch-action:manipulation}
 #more{font:12px "Hiragino Sans",sans-serif;color:var(--shu);letter-spacing:.06em;opacity:0;transition:opacity .3s}
 #more.on{opacity:1;animation:mo 2.4s ease-in-out infinite}@keyframes mo{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){#more.on{animation:none}}
-#row{grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:6px}
-#row .mini{min-height:52px;font-size:14px;letter-spacing:0;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;white-space:nowrap;background:rgba(14,14,15,.84);border:1px solid rgba(255,255,255,.5);color:var(--ink)}
-#row .tg .ts{display:flex;align-items:center;gap:5px;font:12px "Hiragino Sans",sans-serif;color:var(--sub)}
-#row .tg .ts b{font-weight:400}
-#row .tg .ts i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
-#row .tg[aria-pressed=true]{background:rgba(14,14,15,.84);border:2px solid var(--shu);color:#fff}
-#row .tg[aria-pressed=true] .ts{color:var(--shu);font-weight:600}
-#row .tg[aria-pressed=true] .ts i{background:currentColor;box-shadow:0 0 6px currentColor}
-@media (max-width:359px){#box{padding-left:12px;padding-right:12px}#row{gap:4px}#row .mini{font-size:12.5px;letter-spacing:0}}
+/* 下の列（12/9 矢貫「世界観に影響しない、ミニマルでシンプルに」）：枠も地も無い文字だけのボタン。押せる広さは高さ44px＋左右の余白で取る。入っている朗読・自動だけ、朱の塗り（入・切の字は出さない） */
+#row{display:flex;justify-content:space-between;align-items:center;gap:0;margin:10px -13px 0;padding-top:8px;border-top:1px solid rgba(243,238,228,.1)}
+#row .mini{flex:none;min-height:44px;height:44px;padding:0 13px;margin:0;border:0;background:transparent;color:rgba(243,238,228,.72);font-size:14px;letter-spacing:.14em;line-height:44px;white-space:nowrap;transition:color .2s,background-color .2s}
+#row .mini:hover{color:var(--ink)}
+#row .mini:active{color:var(--ink);background:rgba(243,238,228,.06)}
+#row .tg[aria-pressed=true]{background:#c4522f;color:#fff;border:0}
+#row .tg[aria-pressed=true]:active{background:#b34a29}
+@media (max-width:359px){#box{padding-left:12px;padding-right:12px}#row{margin-left:-9px;margin-right:-9px}#row .mini{padding:0 9px;font-size:13px;letter-spacing:.08em}}
 #ov{bottom:0}
 #ovbar{bottom:12px}
 #ovspd{min-height:40px;padding:6px 16px}
@@ -241,8 +240,8 @@ html,body{touch-action:manipulation}
     <div id="row" role="group" aria-label="読むための操作">
       <button type="button" id="chap" class="mini">目次</button>
       <button class="mini" id="bLog" type="button">読み返す</button>
-      <button class="mini tg" id="bSnd" type="button" aria-pressed="false" aria-label="朗読"><span class="tn" aria-hidden="true">朗読</span><span class="ts" aria-hidden="true"><i></i><b>切</b></span></button>
-      <button class="mini tg" id="bAuto" type="button" aria-pressed="false" aria-label="自動で進む"><span class="tn" aria-hidden="true">自動</span><span class="ts" aria-hidden="true"><i></i><b>切</b></span></button>
+      <button class="mini tg" id="bSnd" type="button" aria-pressed="false">朗読</button>
+      <button class="mini tg" id="bAuto" type="button" aria-pressed="false" aria-label="自動で進む">自動</button>
       <button class="mini" id="bView" type="button" aria-label="文字・絵（文字の大きさ・字幕の枠・絵だけ見る）">文字・絵</button>
       <button class="btn" id="back" type="button" aria-label="前の文へ">戻る</button>
       <button class="btn tkt sm" id="next" type="button" data-stub="›" aria-label="次の文へ">次へ</button>
@@ -336,7 +335,7 @@ function tick(){
 }
 /* 一時停止中は、ボタンを ⏸ に変えて押しこんだままにする（止めた＝■ や行の終わりとは見分けがつくように） */
 function state(on){if(on)held=false;deck.classList.toggle('on',on);deck.classList.toggle('held',held);kplay.setAttribute('aria-pressed',String(on||held));kplay.querySelector('span').textContent=held?'⏸':'▶';kplay.setAttribute('aria-label',on?'一時停止する':held?'一時停止中。押すと続きから再生':'再生する');$('#playing').classList.toggle('hide',!held);$('#playing').textContent='⏸ 一時停止中（画面を押すと操作）';updMore();ovSync()}
-function tg(id,on){const b=$(id);b.querySelector('.ts b').textContent=on?'入':'切';b.setAttribute('aria-pressed',String(on))}
+function tg(id,on){$(id).setAttribute('aria-pressed',String(on))}
 function label(){tg('#bSnd',snd);tg('#bAuto',auto);updMore();deck.classList.toggle('hide',!(snd&&audio))}
 function setBg(k){bgs.forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
 function finishType(){if(typing){clearInterval(typing);typing=null;line.textContent=full;updMore()}}
