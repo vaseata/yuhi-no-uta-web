@@ -394,7 +394,7 @@ $('#buyNet').addEventListener('click',e=>e.preventDefault());
 $('#again').addEventListener('click',()=>{$('#end').classList.add('hide');show(0)});
 document.addEventListener('keydown',e=>{if($('#app').classList.contains('pic')){picOff();e.preventDefault();return}if(e.key==='Escape'){$('#view').classList.remove('open')}
 if($('#start').classList.contains('hide')&&$('#end').classList.contains('hide')){if(e.key===' '){e.preventDefault();ovToggle()}else if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'&&i>0)show(i-1)}});
-/* 画面に重なる操作の層（12/9）。⏸／▶・速さ・スキップ・位置。左右を押すと前・次のセリフ、まん中で閉じる。再生中は5秒で消える */
+/* 画面に重なる操作の層（12/9）。⏸／▶・速さ・スキップ・位置。左右を押すと前・次のセリフ、まん中で閉じる。再生になったら3秒で消える（12/9 矢貫） */
 const ov=$('#ov'),ovplay=$('#ovplay'),ovseek=$('#ovseek');let ovT=0,ovDrag=false;
 const IC={play:'<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M8 4.8v14.4L19.5 12z" fill="currentColor"/></svg>',pause:'<svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><rect x="6.2" y="4.8" width="4" height="14.4" rx="1" fill="currentColor"/><rect x="13.8" y="4.8" width="4" height="14.4" rx="1" fill="currentColor"/></svg>'};
 function hasA(){return !!(snd&&audio)}
@@ -402,7 +402,7 @@ function isPlaying(){return hasA()?!audio.paused:auto}
 function ovDraw(){if(!ov.classList.contains('open')||ovDrag||!hasA()||!audio.duration)return;const f=audio.currentTime/audio.duration;ovseek.value=Math.round(f*1000);ovseek.style.setProperty('--p',(f*100).toFixed(1)+'%');$('#ovt').textContent=mm(audio.currentTime)}
 function ovSync(){const p=isPlaying();ovplay.innerHTML=p?IC.pause:IC.play;ovplay.setAttribute('aria-label',p?'一時停止する':'再生する');ov.classList.toggle('noaud',!hasA());$('#ovspd').textContent=$('#kspd span').textContent;$('#ovspd').style.display=hasA()?'':'none';if(hasA()&&audio.duration)$('#ovd').textContent=mm(audio.duration);
   $('#ovhint').textContent=hasA()?'朗読に合わせて、ひとりでに進みます。\n左右を押すと、前・次のセリフへ。':'▶ を押すと、ひとりでに進みます。\n左右を押すと、前・次のセリフへ。';ovDraw()}
-function ovArm(){clearTimeout(ovT);if(isPlaying())ovT=setTimeout(ovClose,5000)}
+function ovArm(){clearTimeout(ovT);if(isPlaying())ovT=setTimeout(ovClose,3000)}
 function ovOpen(){if($('#app').classList.contains('pic'))return;ov.classList.add('open');ovSync();ovArm()}
 function ovClose(){ov.classList.remove('open');clearTimeout(ovT)}
 function ovToggle(){if(hasA()){if(audio.paused){if(!auto&&(audio.currentTime>=L[i].e-.05||audio.currentTime<L[i].s-.05)){playLine()}else{stopAt=auto?0:L[i].e;audio.play().catch(()=>{})}}else{held=true;audio.pause()}}else{auto=!auto;label();if(auto){if(!typing)textDone()}else clearTimeout(autoT)}ovSync();ovArm()}
