@@ -162,6 +162,27 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
 #end #buyNet{width:280px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 #end .soon{color:var(--shu)}
 #end{overflow-y:auto;justify-content:safe center}
+/* 機材の UI はやめた（12/9 矢貫「世界観に没入させるため」）。画面を押すと、画面全体に重なる層で操作する（スマホのゲームのストーリー再生にならう） */
+#deck{display:none!important}
+#ov{position:absolute;inset:0;z-index:8;background:rgba(10,9,8,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#f3eee4;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility .22s}
+#ov.open{opacity:1;visibility:visible;pointer-events:auto}
+#ovhint{position:absolute;left:0;right:0;top:calc(72px + env(safe-area-inset-top));margin:0;padding:0 28px;text-align:center;font-size:12.5px;line-height:1.7;letter-spacing:.05em;color:rgba(243,238,228,.88)}
+#ovskip{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#f3eee4;font:600 11px "Hiragino Sans",sans-serif;letter-spacing:.08em;padding:4px;cursor:pointer}
+#ovskip .ic{width:40px;height:40px;border:2px solid #f3eee4;border-radius:50%;display:grid;place-items:center}
+.ovside{position:absolute;top:28%;bottom:30%;width:26%;display:flex;align-items:center;font-size:38px;color:rgba(243,238,228,.42);pointer-events:none}
+#ovl{left:0;justify-content:flex-start;padding-left:14px}#ovr{right:0;justify-content:flex-end;padding-right:14px}
+#ovc{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:16px}
+#ovplay{width:88px;height:88px;border-radius:50%;border:2.5px solid #f3eee4;background:rgba(243,238,228,.08);color:#f3eee4;display:grid;place-items:center;cursor:pointer;padding:0}
+#ovplay:active{transform:scale(.95)}
+#ovspd{border:1.6px solid #f3eee4;border-radius:999px;background:none;color:#f3eee4;font:700 16px "Hiragino Sans",sans-serif;padding:3px 14px;cursor:pointer;min-width:66px}
+#ovbar{position:absolute;left:18px;right:18px;bottom:calc(26px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;row-gap:6px;font:600 14px "Hiragino Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#ovd{text-align:right}
+#ovseek{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+#ovseek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--shu) var(--p,0%),rgba(243,238,228,.85) var(--p,0%))}
+#ovseek::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--shu) var(--p,0%),rgba(243,238,228,.85) var(--p,0%))}
+#ovseek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--shu);border:2.5px solid #f3eee4;margin-top:-8px}
+#ovseek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--shu);border:2.5px solid #f3eee4}
+#ov.noaud #ovbar{display:none}
 </style>
 </head>
 <body>
@@ -195,6 +216,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
       <button class="btn tkt sm" id="next" type="button" data-stub="›">次へ</button>
     </div>
   </div>
+  <div id="ov" aria-label="朗読の操作">
+    <button type="button" id="ovskip" aria-label="とばして、試し読みの終わりへ"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5.5v13l9.5-6.5z" fill="currentColor"/><rect x="16" y="5.5" width="3" height="13" rx=".8" fill="currentColor"/></svg></span>スキップ</button>
+    <p id="ovhint"></p>
+    <div id="ovl" class="ovside" aria-hidden="true">‹</div><div id="ovr" class="ovside" aria-hidden="true">›</div>
+    <div id="ovc"><button type="button" id="ovplay"></button><button type="button" id="ovspd" aria-label="朗読の速さ。押すと変わる">1.0×</button></div>
+    <div id="ovbar"><span id="ovt">0:00</span><span id="ovd">-:--</span><input type="range" id="ovseek" min="0" max="1000" step="1" value="0" aria-label="朗読の位置（戻す・進める）"></div>
+  </div>
   <div id="view" role="dialog" aria-label="表示の設定">
     <div class="vhead"><h2>表示</h2><button class="mini" id="viewx" type="button">閉じる</button></div>
     <p class="vlab">文字の大きさ</p>
@@ -227,7 +255,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
     <button class="btn tkt hide" id="sCont" type="button" data-stub="続き">続きから読む</button><p class="note hide" id="sContNote" style="margin-top:-6px"></p>
     <button class="btn tkt" id="sSnd" type="button" data-stub="朗読&#10;つき">朗読を聴きながら読む</button>
     <button class="btn ghost" id="sTxt" type="button">字だけで読む</button>
-    <p style="font-size:15px;color:var(--ink)">画面のどこを押しても、次へ進みます。</p><p class="note">朗読は音が出ます。音量にご注意ください。</p>
+    <p style="font-size:15px;color:var(--ink)">画面を押すと、一時停止・速さ・スキップの操作が出ます。</p><p class="note">朗読は音が出ます。音量にご注意ください。</p>
     <p class="note" id="load"></p>
   </div>
   <div id="end" class="hide">
@@ -267,7 +295,7 @@ async function loadAudio(){
 /* 朗読の位置を毎フレーム見る。自動のときは止めずに流し、位置に合わせて字幕を送る（行ごとに止めて巻き戻すと頭がだぶるため） */
 function tick(){
   if(!audio||audio.paused)return;
-  const t=audio.currentTime;kcnt.textContent=mm(t);drawSeek();
+  const t=audio.currentTime;kcnt.textContent=mm(t);drawSeek();ovDraw();
   if(auto){
     while(i+1<L.length&&t>=L[i+1].s)show(i+1,true);
     if(i===L.length-1&&t>=L[i].e){audio.pause();setTimeout(end,600);return}
@@ -275,7 +303,7 @@ function tick(){
   raf=requestAnimationFrame(tick);
 }
 /* 一時停止中は、ボタンを ⏸ に変えて押しこんだままにする（止めた＝■ や行の終わりとは見分けがつくように） */
-function state(on){if(on)held=false;deck.classList.toggle('on',on);deck.classList.toggle('held',held);kplay.setAttribute('aria-pressed',String(on||held));kplay.querySelector('span').textContent=held?'⏸':'▶';kplay.setAttribute('aria-label',on?'一時停止する':held?'一時停止中。押すと続きから再生':'再生する');$('#playing').classList.toggle('hide',!on);$('#playing').textContent='♪ 朗読が流れています'}
+function state(on){if(on)held=false;deck.classList.toggle('on',on);deck.classList.toggle('held',held);kplay.setAttribute('aria-pressed',String(on||held));kplay.querySelector('span').textContent=held?'⏸':'▶';kplay.setAttribute('aria-label',on?'一時停止する':held?'一時停止中。押すと続きから再生':'再生する');$('#playing').classList.toggle('hide',!on&&!held);$('#playing').textContent=on?'♪ 朗読が流れています':'⏸ 一時停止中（画面を押すと操作）';ovSync()}
 function label(){$('#bSnd').textContent='朗読：'+(snd?'入':'切');$('#bSnd').setAttribute('aria-pressed',snd);$('#bAuto').textContent='自動で進む：'+(auto?'入':'切');$('#bAuto').setAttribute('aria-pressed',auto);deck.classList.toggle('hide',!(snd&&audio))}
 function setBg(k){bgs.forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
 function finishType(){if(typing){clearInterval(typing);typing=null;line.textContent=full;}}
@@ -334,8 +362,8 @@ $('#sSnd').addEventListener('click',()=>begin(true));
 $('#sTxt').addEventListener('click',()=>begin(false));
 $('#next').addEventListener('click',e=>{e.stopPropagation();next()});
 $('#back').addEventListener('click',e=>{e.stopPropagation();if(i>0)show(i-1)});
-$('#box').addEventListener('click',e=>{if(!e.target.closest('#deck'))next()});
-$('#stage').addEventListener('click',e=>{if($('#app').classList.contains('pic')){picOff();return}if(!e.target.closest('#top'))next()});
+$('#box').addEventListener('click',e=>{ovOpen()});
+$('#stage').addEventListener('click',e=>{if($('#app').classList.contains('pic')){picOff();return}if(!e.target.closest('#top'))ovOpen()});
 /* 表示の設定：文字の大きさ（端末に覚える）と、絵だけ見る */
 let fs=18;try{fs=+localStorage.getItem('yuhi_story_fs')||18}catch(e){}
 function setFs(s){fs=s;line.style.fontSize=s+'px';$('#vprev').style.fontSize=s+'px';document.querySelectorAll('#vsize .vopt').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===s)));try{localStorage.setItem('yuhi_story_fs',s)}catch(e){}}
@@ -365,7 +393,26 @@ $('#logx').addEventListener('click',()=>$('#log').classList.remove('open'));
 $('#buyNet').addEventListener('click',e=>e.preventDefault());
 $('#again').addEventListener('click',()=>{$('#end').classList.add('hide');show(0)});
 document.addEventListener('keydown',e=>{if($('#app').classList.contains('pic')){picOff();e.preventDefault();return}if(e.key==='Escape'){$('#view').classList.remove('open')}
-if($('#start').classList.contains('hide')&&$('#end').classList.contains('hide')){if(e.key===' '&&audio&&snd){e.preventDefault();kplay.click()}else if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'&&i>0)show(i-1)}});
+if($('#start').classList.contains('hide')&&$('#end').classList.contains('hide')){if(e.key===' '){e.preventDefault();ovToggle()}else if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'&&i>0)show(i-1)}});
+/* 画面に重なる操作の層（12/9）。⏸／▶・速さ・スキップ・位置。左右を押すと前・次のセリフ、まん中で閉じる。再生中は3.5秒で消える */
+const ov=$('#ov'),ovplay=$('#ovplay'),ovseek=$('#ovseek');let ovT=0,ovDrag=false;
+const IC={play:'<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M8 4.8v14.4L19.5 12z" fill="currentColor"/></svg>',pause:'<svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><rect x="6.2" y="4.8" width="4" height="14.4" rx="1" fill="currentColor"/><rect x="13.8" y="4.8" width="4" height="14.4" rx="1" fill="currentColor"/></svg>'};
+function hasA(){return !!(snd&&audio)}
+function isPlaying(){return hasA()?!audio.paused:auto}
+function ovDraw(){if(!ov.classList.contains('open')||ovDrag||!hasA()||!audio.duration)return;const f=audio.currentTime/audio.duration;ovseek.value=Math.round(f*1000);ovseek.style.setProperty('--p',(f*100).toFixed(1)+'%');$('#ovt').textContent=mm(audio.currentTime)}
+function ovSync(){const p=isPlaying();ovplay.innerHTML=p?IC.pause:IC.play;ovplay.setAttribute('aria-label',p?'一時停止する':'再生する');ov.classList.toggle('noaud',!hasA());$('#ovspd').textContent=$('#kspd span').textContent;$('#ovspd').style.display=hasA()?'':'none';if(hasA()&&audio.duration)$('#ovd').textContent=mm(audio.duration);
+  $('#ovhint').textContent=hasA()?'朗読に合わせて、ひとりでに進みます。左右を押すと、前・次のセリフへ。':'▶ を押すと、ひとりでに進みます。左右を押すと、前・次のセリフへ。';ovDraw()}
+function ovArm(){clearTimeout(ovT);if(isPlaying())ovT=setTimeout(ovClose,3500)}
+function ovOpen(){if($('#app').classList.contains('pic'))return;ov.classList.add('open');ovSync();ovArm()}
+function ovClose(){ov.classList.remove('open');clearTimeout(ovT)}
+function ovToggle(){if(hasA()){if(audio.paused){if(!auto&&(audio.currentTime>=L[i].e-.05||audio.currentTime<L[i].s-.05)){playLine()}else{stopAt=auto?0:L[i].e;audio.play().catch(()=>{})}}else{held=true;audio.pause()}}else{auto=!auto;label();if(auto){if(!typing)textDone()}else clearTimeout(autoT)}ovSync();ovArm()}
+ovplay.addEventListener('click',e=>{e.stopPropagation();ovToggle()});
+$('#ovspd').addEventListener('click',e=>{e.stopPropagation();$('#kspd').click();ovSync();ovArm()});
+$('#ovskip').addEventListener('click',e=>{e.stopPropagation();ovClose();clearTimeout(autoT);finishType();end()});
+['pointerdown','click'].forEach(k=>ovseek.addEventListener(k,e=>e.stopPropagation()));
+ovseek.addEventListener('input',e=>{if(!hasA()||!audio.duration)return;ovDrag=true;clearTimeout(ovT);const tm=audio.duration*ovseek.value/1000;ovseek.style.setProperty('--p',ovseek.value/10+'%');audio.currentTime=tm;$('#ovt').textContent=mm(tm);const k=lineAt(tm);if(k!==i)show(k,true);if(!auto)stopAt=L[k].e});
+ovseek.addEventListener('change',()=>{ovDrag=false;ovDraw();ovArm()});
+ov.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('button,input'))return;const r=ov.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.3){if(i>0)show(i-1);ovSync();ovArm()}else if(x>.7){next();ovSync();ovArm()}else ovClose()});
 }
 </script>
 </body>
