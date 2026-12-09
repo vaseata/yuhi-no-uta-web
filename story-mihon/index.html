@@ -32,6 +32,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
 .btn:focus-visible,.mini:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #start,#end{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 35%,#2a2622,#0e0d0c 75%)}
 #start h1,#end h2{font-weight:600;font-size:34px;margin:0;letter-spacing:.12em}
+#start h1.logo{line-height:0;margin:6px 0 4px}#start h1.logo img{width:min(230px,62vw);height:auto;display:inline-block}
 #start p,#end p{margin:0;color:var(--sub);font-size:14px}
 #start .btn{width:240px}
 .on-shu{background:var(--shu);color:#fff}
@@ -218,7 +219,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
   <div id="log"><button class="mini" id="logx" type="button">閉じる</button><div id="logBody"></div></div>
   <div id="start">
     <p>梶町よん</p>
-    <h1>夕日の歌</h1>
+    <h1 class="logo"><img src="logo_title_yoko.svg" alt="夕日の歌"></h1>
     <p>第一話　冒頭</p>
     <div style="height:18px"></div>
     <button class="btn tkt hide" id="sCont" type="button" data-stub="続き">続きから読む</button><p class="note hide" id="sContNote" style="margin-top:-6px"></p>
