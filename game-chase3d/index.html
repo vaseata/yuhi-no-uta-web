@@ -2043,11 +2043,20 @@ function trafficStep(dt) {
     // 同じ向きの車：前の車にはつかえる。こちらの車線（左）を走る
     if (!c.jq) {   // 渋滞の列に入った車は jamStep が動かす
     if (c.dir < 0) {   // 対向車は、自分の車線に黒いセダン（やこちら）がいると、ブレーキをかける
-      const ss = S.s - sed.gap, blockS = (sed.lat > S.lat + 1 && c.s - ss > 0 && c.s - ss < (sed.reck ? 2.5 : 45)) || (S.lat > 0 && c.s - S.s > 0 && c.s - S.s < 25);
-      let tgo = blockS ? 0 : c.v;   // 前（こちらへ向かう向きで先）の対向車に追突しない
+      // 12/10 矢貫「ベントレーやセダンが反対車線を逆走している時、対向車は現実的に、原則衝突しないように（パッシングはする）」：
+      //   自分の車線に向かってくる車を、近づく速さに合わせて早めに見つけ（20m＋2.2秒ぶん先）、強めのブレーキをかけながら自分の左の路肩へ寄る。
+      //   寄っても横のすきまが足りなければ止まって待ち、足りれば歩くほどの速さですれちがう。無理に寄せ続ける黒いセダン（sed.reck）には気づくのが遅れる
+      const ss = S.s - sed.gap, vC = c.cur ?? c.v, pp = at(c.s), hwc = HW(pp.i), lwc = ZONE[pp.i] === 'port' ? 2.2 : hwc / 2, evMax = ZONE[pp.i] === 'port' ? 0 : Math.max(0, hwc - 1.0 - lwc);
+      const dP = c.s - S.s, dS = c.s - ss;
+      const thP = S.mode === 'drive' && S.lat > 0 && dP > 0 && dP < 20 + (S.v + vC) * 2.2;
+      const thS = sed.st !== 'wait' && !sed.lost && sed.lat > .3 && dS > 0 && dS < (sed.reck ? 9 : 20 + (S.v + vC) * 2.2);
+      c.ev = toward(c.ev || 0, thP || thS ? evMax : 0, (thP || thS ? 2.4 : 1.2) * dt);
+      const room = Math.min(thP ? lwc + c.ev - S.lat : 9, thS ? lwc + c.ev - sed.lat : 9);   // 寄ったあとの横のすきま（車のまん中どうし）
+      const blockS = (thP || thS) && room < (c.bus ? 2.6 : 2.3);   // 当たりの幅（1.85／バス2.2）より広めに取って、足りなければ止まる
+      let tgo = blockS ? 0 : (thP || thS) ? Math.min(c.v, 3) : c.v;   // 前（こちらへ向かう向きで先）の対向車に追突しない
       for (const o of TRAF) if (o !== c && o.dir < 0) { const g = c.s - o.s - c.half - o.half; if (g > -1 && g < 60) tgo = Math.min(tgo, Math.max(0, (o.cur ?? o.v) + (g - 8 - (c.cur ?? c.v)) * .6)); }   // 12/2 矢貫「一般車両は車間距離を十分にとる」：8m＋1秒ぶん
       if (c.jamCap != null) tgo = Math.min(tgo, c.jamCap);   // 渋滞の列の最後尾
-      c.cur = toward(c.cur ?? c.v, tgo, (tgo < (c.cur ?? c.v) ? 9 : 3) * dt);
+      c.cur = toward(c.cur ?? c.v, tgo, (tgo < (c.cur ?? c.v) ? ((thP || thS) ? 8 : 6) : 3) * dt);
     } else {   // 同じ向きの車：前（こちら・セダン・ほかの車）が近いと、速さを合わせて車間をあける（追突しない）
       let tgt = c.v; const mine = c.lat ?? -1;
       const ahead = [[S.s, S.v, S.lat, 2.45], [S.s - sed.gap, S.v + (sed.rv || 0), sed.lat, 2.45], ...TRAF.filter(o => o !== c && o.dir > 0).map(o => [o.s, o.cur ?? o.v, o.lat ?? -1, o.half])];
@@ -2061,7 +2070,7 @@ function trafficStep(dt) {
     c.s += c.dir * c.cur * dt;
     if (c.s < S.s - 140 || c.s > S.s + 650 || !isWide(c.s)) { c.m.visible = false; TRAF.splice(k, 1); continue; }
     }
-    const p = at(c.s), hw = HW(p.i), lw = ZONE[p.i] === 'port' ? 2.2 : hw / 2; c.lat = c.dir > 0 ? -lw : lw;   // 本港は、道の端に停まったトラックの内側を走る
+    const p = at(c.s), hw = HW(p.i), lw = ZONE[p.i] === 'port' ? 2.2 : hw / 2; c.lat = c.dir > 0 ? -lw : lw + (c.ev || 0);   /* 対向車は、逆走してくる車をよけて路肩へ寄る */   // 本港は、道の端に停まったトラックの内側を走る
     c.m.position.set(p.x - p.fz * c.lat, p.y + .12, p.z + p.fx * c.lat); c.m.rotation.y = Math.atan2(-p.fx, -p.fz) + (c.dir < 0 ? Math.PI : 0);
     // こちらとの接触（車の長さ・幅で重なったら）
     const ds = c.s - S.s, dl = Math.abs(c.lat - S.lat);
@@ -2075,7 +2084,7 @@ function trafficStep(dt) {
     if (c.dir < 0 && ds > 0 && ds < 90 && S.lat > 0 && msgT < -1) say('対向車！');
     // 危ない運転への警告：①対向車線を走って対向車に向かっていく ②追い越して、うしろの車のすぐ前に割りこむ ③前の車にぴったりつけてあおる
     c.behind = c.dir > 0 && ds < 0;
-    if (c.dir < 0 && S.lat > .6 && ds > 10 && ds < 95) warnCar(c, '対向車にパッシングとクラクションで警告された', true);
+    if (c.dir < 0 && S.lat > .3 && ds > 6 && ds < 110) warnCar(c, '対向車にパッシングとクラクションで警告された', true);
     if (c.dir > 0 && ds < 0 && -ds < 2.45 + c.half + 3.2 && dl < 1.7 && S.v < (c.cur ?? c.v) + 3 && (S.cutT || 0) > 0) warnCar(c, '割りこまれたうしろの車に、パッシングとクラクションで警告された', false);
     if (c.dir > 0 && ds > 0 && ds - 2.45 - c.half < 1.6 && dl < 1.7 && S.v > 5) { c.tailT = (c.tailT || 0) + dt; if (c.tailT > 1.5) { c.tailT = 0; warnCar(c, 'あおられた前の車に、クラクションで警告された', false); } } else c.tailT = 0;
     { const ss = S.s - sed.gap, dsS = c.s - ss, dlS = Math.abs((c.lat ?? 0) - sed.lat);   // 黒いセダンの危ない運転にも：対向車線を走る・割りこむ・あおる
